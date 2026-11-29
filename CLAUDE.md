@@ -2,15 +2,16 @@
 
 App iOS học **viết chữ Nhật** mỗi ngày: một từ mới, một câu (thành ngữ / câu nói hay), luyện **thứ tự nét** trên ô viết, ôn tập SRS, và **nhật ký** (viết tiếng Anh → dịch sang tiếng Nhật → chép tay). Tên: **ShoInk** = 書 *sho* (chữ viết) + *ink* (mực). Luôn viết "ShoInk", không viết "Shoink".
 
-## Cách làm việc (quan trọng)
-- Chủ dự án **tự code tay 100%** app Swift. Claude đóng vai **mentor + reviewer**: hướng dẫn từng bước (mục tiêu, file cần tạo, API nên dùng, tiêu chí xong), trả lời câu hỏi, review code khi được nhờ.
-- **Không tự viết/sửa code Swift trong `ShoInk/`** trừ khi được yêu cầu rõ. Được phép đưa snippet ngắn minh hoạ API/khái niệm, không đưa nguyên file làm sẵn.
-- Review: đọc file thật, đối chiếu `docs/architecture/ARCHITECTURE.md` + `docs/DESIGN_SYSTEM.md`, nêu lỗi theo mức độ (bug → vi phạm kiến trúc → style), chỉ dòng cụ thể, giải thích vì sao và gợi ý hướng sửa — để người code tự sửa.
-- Hiện tại làm **frontend trước** với dữ liệu giả (mock); database (SwiftData) và backend làm sau.
-- Lộ trình & checklist: `docs/ROADMAP.md` — 4 phase (1 Frontend · 2 Data & Logic · 3 Backend · 4 Phát hành), task có mã (vd. `1.B2`); dòng "👉 Task tiếp theo" ở đầu file là việc hiện tại. Khi một task được review xong, tick `[x]` và cập nhật dòng 👉.
+## Cách làm việc (quan trọng) — vibe code (từ 2026-11-26)
+- **Claude viết code**; chủ dự án là **product owner**: duyệt kế hoạch từng đợt, xem app trên Simulator, góp ý, chấp nhận.
+- Làm theo **đợt** trong `docs/ROADMAP.md` (B0…B9 cho Phase 1; C*, D*, E* cho Phase 2–4). Dòng "👉 Đợt tiếp theo" ở đầu file là việc hiện tại.
+- Mỗi đợt: nói trước phạm vi → code đúng `docs/architecture/ARCHITECTURE.md` + `docs/DESIGN_SYSTEM.md` → **build sạch không warning**, chạy test → chạy Simulator, chụp màn hình so với `docs/design/screens/*.dc.html` → báo cáo (ảnh, file thay đổi, phần chưa xong) → sửa theo góp ý → **chỉ commit khi chủ dự án chấp nhận** → tick ROADMAP, chuyển dòng 👉.
+- Nhánh: mỗi phase một nhánh (`feature/phase-1-frontend`…), commit theo đợt (`feat(B2): …`), xong phase mở PR vào `develop`. Không push/merge khi chưa được yêu cầu.
+- Phase 1 dùng **dữ liệu giả (mock)**; SwiftData ở Phase 2; backend ở Phase 3 (dự kiến CloudKit + serverless dịch nhật ký — chưa chốt).
+- Build kiểm tra: `xcodebuild -project ShoInk.xcodeproj -scheme ShoInk -destination 'generic/platform=iOS Simulator' build CODE_SIGNING_ALLOWED=NO`.
 
 ## Quyết định đã chốt
-- Nền tảng: **iOS native, SwiftUI**. Xcode project `ShoInk.xcodeproj`, bundle `Daz.ShoInk`, deployment target iOS 26.2, template có sẵn Core Data (`Persistence.swift`).
+- Nền tảng: **iOS native, SwiftUI**. Xcode project `ShoInk.xcodeproj`, bundle `Daz.ShoInk`, deployment target iOS 26.2. Không dùng Core Data (đã gỡ template); lưu trữ dùng SwiftData từ Phase 2. App khoá giao diện sáng (`UIUserInterfaceStyle = Light`).
 - Người dùng: **đã biết kana**, muốn học từ vựng nhanh + cách viết, phiên ~**15 phút/ngày**: Từ mới (3') → Luyện viết (5') → Chép câu (4') → Ôn tập (3').
 - Thị trường **nước ngoài** → UI **tiếng Anh** trước; dùng String Catalog để thêm tiếng Việt sau.
 - Đăng nhập: **Sign in with Apple** (dùng `SignInWithAppleButton` của hệ thống), đồng bộ tiến độ qua iCloud/CloudKit.
@@ -50,7 +51,7 @@ Rule tóm tắt:
 ## Kỹ thuật cốt lõi
 - Ô viết: SwiftUI `Canvas` + `DragGesture` tự thu điểm từng nét (không dùng PencilKit). Chấm nét: resample ~32 điểm, so điểm đầu/cuối/hướng + DTW với path KanjiVG; ngưỡng theo cài đặt Gentle/Standard/Strict.
 - Render nét mẫu: parse path SVG của KanjiVG → `Path`, animate `trim(from:to:)`.
-- Lưu trữ: Core Data (template sẵn) hoặc SwiftData; tiến độ SRS (SM-2/FSRS).
+- Lưu trữ: SwiftData (Phase 2); tiến độ SRS (SM-2/FSRS).
 
 ## Tài liệu trong repo
 - `docs/PLAN.md` — kế hoạch đầy đủ, lộ trình, rủi ro.
@@ -59,8 +60,5 @@ Rule tóm tắt:
 - `docs/design/screens/` — HTML từng màn (+ `canvas.json`).
 - `docs/brand/logo/` — logo SVG/PNG. **Logo chính = bản nền sáng** (Paper, nét bút Ai, mặt trời Shu); bản nền Ai là `*-dark-*`. App icon: Any = sáng, Dark = tối (đã gắn vào `Assets.xcassets/AppIcon.appiconset`).
 
-## Bước tiếp theo đề xuất
-1. Theme trong code: `Color.sho`, `Font.sho`, `Spacing`, `Radius`, shadow modifiers, bundle 3 font.
-2. Prototype chấm nét với vài chữ KanjiVG (phần rủi ro nhất).
-3. Pipeline data (script build SQLite/JSON từ KanjiVG + jmdict-simplified + kanji-data).
-4. Dựng các màn theo thứ tự: Today → Word → Writing → Phrase → Review → Journal.
+## Bước tiếp theo
+Xem dòng "👉 Đợt tiếp theo" trong `docs/ROADMAP.md`.

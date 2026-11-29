@@ -20,12 +20,10 @@ enum FontRegistrar {
                 .process,
                 &error
             )
-            let cfError = error?.takeRetainedValue()
             if !ok {
-                print(url.lastPathComponent)
-                print(cfError.hashValue)
+                let cfError = error?.takeRetainedValue()
+                print("⚠️ FontRegistrar: không đăng ký được \(url.lastPathComponent): \(String(describing: cfError))")
             }
         }
-
     }
 }
