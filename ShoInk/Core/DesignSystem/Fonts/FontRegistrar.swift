@@ -1,29 +1,38 @@
 import CoreText
 import Foundation
+import os
 
+/// Đăng ký các font OFL đóng gói trong app (Shippori Mincho, Klee One, Zen Kaku Gothic New).
+/// Gọi được nhiều lần (app init, `#Preview`) — chỉ đăng ký một lần.
 enum FontRegistrar {
 
-    static func registerAll() {
-        let urls = Bundle.main.urls(
-            forResourcesWithExtension: "ttf",
-            subdirectory: nil
-        )
+    private static let logger = Logger(subsystem: "Daz.ShoInk", category: "FontRegistrar")
+    private static var didRegister = false
 
-        guard let urls else {
-            print("Không tìm thấy font nào.")
+    static func registerAll() {
+        guard !didRegister else { return }
+        didRegister = true
+
+        let bundles = [Bundle.main, Bundle(for: BundleToken.self)]
+        let urls = Set(bundles.flatMap { $0.urls(forResourcesWithExtension: "ttf", subdirectory: nil) ?? [] })
+        guard !urls.isEmpty else {
+            logger.error("No bundled .ttf fonts found.")
             return
         }
         for url in urls {
             var error: Unmanaged<CFError>?
-            let ok = CTFontManagerRegisterFontsForURL(
-                url as CFURL,
-                .process,
-                &error
-            )
-            if !ok {
+            if !CTFontManagerRegisterFontsForURL(url as CFURL, .process, &error) {
                 let cfError = error?.takeRetainedValue()
-                print("⚠️ FontRegistrar: không đăng ký được \(url.lastPathComponent): \(String(describing: cfError))")
+                // Đã đăng ký trước đó (vd. Preview reload) thì bỏ qua.
+                if let cfError, CFErrorGetCode(cfError) == CTFontManagerError.alreadyRegistered.rawValue {
+                    continue
+                }
+                logger.error(
+                    "Cannot register \(url.lastPathComponent, privacy: .public): \(String(describing: cfError), privacy: .public)"
+                )
             }
         }
     }
 }
+
+private final class BundleToken {}

@@ -1,0 +1,72 @@
+# Phase 1 — tiến trình (cập nhật 2026-12-01, tạm dừng theo yêu cầu)
+
+Nhánh: `feature/phase-1-frontend` (tạo từ `develop`). **Chưa commit** gì trên nhánh này — mọi thay đổi đang nằm trong working tree, chờ chủ dự án duyệt.
+Build: `xcodebuild … build CODE_SIGNING_ALLOWED=NO` → **BUILD SUCCEEDED, 0 warning** (lần build cuối, sau các sửa ở mục "Đã sửa sau review").
+
+## Đã làm
+| Đợt | Nội dung | Trạng thái |
+|---|---|---|
+| B0 | Khoá giao diện sáng (thêm lại `UIUserInterfaceStyle = Light` — commit `1f92437` đã lỡ xoá), gán icon sáng/tối đúng ô, `.gitignore`, `FontRegistrar` dùng `os.Logger` + gọi nhiều lần an toàn | Xong |
+| B1 | `Font+Sho` (21 style + 5 style bổ sung), `Spacing`, `Radius`, `ShoSize`, `Shadow`, `ShoBorder`, `ShoIcon`, `DesignSystemGallery` | Xong |
+| B2/B3 + Writing | Components: Buttons, Chips, Cards, Navigation (TopBar, BrandHeader, FloatingTabBar), Rows, Inputs, Feedback, Motifs, Writing (WritingPad, StrokePath parser, StrokeAnimationView, StrokeOrderTile, CharacterTile, Manuscript, ToolPill, FuriganaText) | Xong, cần sửa theo review |
+| B4 | Models, protocol repository, Mock repository đọc `MockData.json` (dời ngày theo `anchorDate`), `AppContainer`, `AppState`, `Router`, `Route`, `AppTab`, `MainTabView`, `RootView`, `ScreenFactory` + factory từng feature, `SpeechService`, `AppError`, `DebugLaunch` | Xong |
+| B5–B8 | 12 màn + Credits đã code, chạy được trên Simulator | Xong bản đầu, cần sửa theo review |
+| B9 | String Catalog, test ViewModel, rà kiến trúc → PR | Chưa làm |
+
+Cách làm: 3 agent làm component song song, rồi 4 agent làm màn hình song song (B5/B6/B7/B8), rồi 3 agent review (kiến trúc + design system; đối chiếu thiết kế màn 0–5; màn 6–11).
+
+## Đã sửa sau review (chưa chụp lại Simulator để kiểm)
+- `FloatingTabBar` giãn hết màn hình → thêm `.fixedSize(vertical:)`.
+- Tab bar cao hơn thiết kế → `MainTabView` đặt tab bar trong overlay bỏ qua safe area đáy (28pt tính từ mép màn hình).
+- Bóng đổ in lên từng chữ con → `.shoShadow` thêm `.compositingGroup()`.
+- `SessionRecord` → `SessionSummary` (hậu tố `Record` dành cho `@Model` SwiftData).
+- Thêm token: `ShoBorder.hairline/emphasis`; text style `jpVertical`, `jpCaption`, `kanjiAnswer`, `uiButtonBold`, `uiCalloutBold` (cần bổ sung vào Figma).
+- Xoá `PlaceholderScreen` (không còn dùng).
+
+## Việc còn lại — sửa theo review (làm tiếp ngày mai)
+
+### A. Component dùng chung (`Core/DesignSystem`)
+1. **[major]** Mặt trời bị che: các thẻ nền Ai gọi `.background(bgBrand)` trước `.sunMotif` → đổi thứ tự (Journal CTA, JournalEntry card, Me profile). Nên làm `ShoCard(style: .brand, sun:)` dùng chung thay 5 bản tự dựng (PhraseOfTheDayCard, PhraseView, JournalView, JournalEntryView, SettingsView).
+2. **[major]** `ShoToggleStyle` luôn vẽ label → toggle ở Me hiện nhãn 2 lần. Bỏ label khi `labelsHidden`/thêm tuỳ chọn chỉ có công tắc.
+3. **[major]** `SelectableWord`: kanji bị xuống dòng (忙し/い) → `lineLimit(1)`, Klee SemiBold 22, thẻ cùng hàng cao bằng nhau.
+4. **[major]** `BrandHeader`: nền Ai không tràn lên status bar (trong ScrollView `ignoresSafeArea` vô tác dụng) → mặt trời đè "5-day streak"; thiếu shippo trên nền Ai; chữ: eyebrow 13 Medium Kin, tiêu đề EN 16 Regular Mist, JP 40; mặt trời dùng `.sunMotif` thay `.offset`.
+5. `StrokeOrderTile`: số thứ tự nét đè lên nét → đặt lệch vuông góc với hướng nét.
+6. Touch target < 44pt: `ShoSegmentedControl` (36), `CharacterTile(compact:)` (34) → giữ hình, mở rộng vùng chạm.
+7. `WordRow.dueLabel` nhận `String`/`Text` (tránh key rác `"%@"`).
+8. `ShoButton`: cỡ small/medium bỏ shadow, chữ 12/14 theo thiết kế; thêm `isLoading`; cân nhắc size 52/58 (Done, Translate, Start writing).
+9. Component mới nên có: `ErrorState`/`InlineError` (lặp 10 lần), `ShoLoadingView` (9 lần), `SectionHeader`, `FlowLayout` (gộp WrappingHStack + FuriganaFlowLayout), `VerticalText` (Today + Sign in), `ShoDivider`. Cân nhắc chuyển `RatingButton`, `CalendarDay` lên DesignSystem (có trong Figma).
+10. Chuỗi UI cứng trong DesignSystem (ShoStepState, ShoProgressBar "Progress", RepetitionDots, SessionProgress, StrokeOrderTile, WritingPad, ManuscriptColumn, CharacterTile) → nhận label từ ngoài hoặc ghi ngoại lệ vào ARCHITECTURE.
+
+### B. Theo màn
+- **Sign in:** wordmark 26 Bold tracking 4%; 一日一字 dọc khoảng cách ~24pt, Mincho Medium (`jpVertical`); tagline 17 Regular; "CHOOSE YOUR LEVEL" 12 Regular Mist; pill đang chọn Bold; bỏ `.mincho(size: 15)`, opacity 0.92 literal.
+- **Today:** [major] câu dọc 七転び八起き quá cao (41pt/chữ, thiết kế ~28) → dùng `jpVertical`, đẩy "Copy it out" + hàng Review khỏi màn; padding thẻ 20/22; "Learn & write" 14 Medium không shadow; nghĩa câu 16 Medium; nhãn loại câu trùng/không nhất quán với PhraseViewModel ("Proverb" vs "proverb") → một nguồn `Phrase.Kind` title; `Text("\(kind) · \(explanation)")` tạo key rác.
+- **Word:** [major] mặt trời bị cắt dưới TopBar → `.scrollClipDisabled()` hoặc đặt ở nền màn; furigana từng chữ (data mock chưa có — cân nhắc thêm `furigana` theo ký tự vào schema); nút Listen 34pt; ô thứ tự nét dạng lưới 4 cột lấp đầy chiều ngang; `partOfSpeech` là chuỗi tiếng Anh → cần localize.
+- **Writing:** dòng đọc thiếu romaji ("き · ki") → cần `RomajiConverter` trong `Logic/` + test hoặc thêm romaji vào data; tự viết lại `ShoStepState.states`; task tự chuyển (450ms) không huỷ khi vuốt back → huỷ trong `.onDisappear`.
+- **Copy phrase:** [major] pad phải là `.trace` (hiện cả chữ mờ), không phải `.guided`; nghĩa nối bằng " — "; cột manuscript cao bằng pad; câu nhật ký dài dùng style nhỏ hơn + chừa chỗ mặt trời; cùng lỗi task không huỷ như Writing.
+- **Review:** "How well did you remember it?" đặt ngay dưới thẻ; nút đáy cách đáy 36; bỏ `.kanji(size: 30)` → `kanjiAnswer`; RatingButton bỏ `.bold()` → `uiCalloutBold`; **nghiệp vụ:** không có thẻ đến hạn thì bước Review không bao giờ xong → phiên không hoàn thành (cần quyết định: tự đánh dấu xong khi không có thẻ).
+- **Session complete:** nút "Back to Today" 16 Bold (`uiButtonBold`), nút viền 52pt; StatCard radius 20, padding 14/16, giá trị không tracking; `.tracking(2.4)` literal.
+- **Notebook:** CalendarDay bỏ `.mincho(size: 12)` → `jpCaption`, bỏ `.bold()`, radius 10 literal; "Review now" 32pt không shadow; WordRow nghĩa 14.
+- **Journal:** chip "N new words" 11 Regular; câu JP Mincho 17; seal 26pt.
+- **New entry:** ô nhập 19 Regular; nút Translate 58pt Bold, "あ" Mincho 18; `sourceLanguage: "en"` cứng → lấy theo ngôn ngữ người dùng; task dịch không huỷ khi vuốt back.
+- **Entry in Japanese:** [major] nút "Add N to review" bị bóp thành cột dọc (do `layoutPriority`) → tỉ lệ 1 : 1.4, `lineLimit(1)`; furigana màu washi (không phải kin); bỏ dấu 書 thừa cạnh Listen.
+- **Me:** tên 17 Bold; "Sign out" 14.
+- **Chung:** `Date.now` dùng trực tiếp ở Review/Notebook/SessionComplete/Settings VM → inject `now`; quy tắc "đủ nét = xong" lặp ở Writing + Phrase, độ chính xác giả 0.9 vs 0.92 → một hằng/helper chung (sau này là `StrokeMatcher`, C4); `sentenceCase` và ghép kana đọc lặp → `JournalEntry.reading`.
+
+### C. B9
+- String Catalog: hiện chỉ có 4 key (có cả chữ Nhật — sai §3.13). Build trong Xcode để đồng bộ key, xoá key rác/Nhật, thêm plural cho: "%lld words due", "%lld-day streak", "%lld characters · %lld strokes", "%lld entries", "%lld new words", "%lld selected", "Add %lld to review", "Tomorrow: %lld reviews and a new word", "Finish all %lld…", "You wrote all %lld characters by hand.", "%lld strokes written", "%lld min".
+- Chưa có test target → tạo `ShoInkTests` (test ViewModel với mock).
+
+### D. Câu hỏi cho chủ dự án
+1. Spacing ngoài thang Figma xuất hiện nhiều (2, 6, 10, 14, 22, 28) và radius 24 → thêm vào Figma/token hay ép về thang hiện tại?
+2. Hôm nay không có thẻ ôn đến hạn → coi bước Review là xong?
+3. Thêm furigana theo từng ký tự + romaji vào schema data?
+
+## Công cụ (trong `tools/dev/`)
+- `typecheck.sh <paths…>` — typecheck một phần mã nguồn với đúng cài đặt của target (dùng khi nhiều agent cùng sửa).
+- `shoot.sh [screen…]` — build sẵn rồi chụp màn hình từng màn qua tham số DEBUG `-ShoInkScreen <tên>` (xem `App/DebugLaunch.swift`). Cần build trước với `-derivedDataPath build/dd`.
+- `gen_mock.py <out.json>` — sinh + kiểm tra `MockData.json`.
+
+## Bắt đầu lại ngày mai
+1. Chủ dự án xem bản hiện tại (chạy app hoặc `tools/dev/shoot.sh`), trả lời mục D.
+2. Sửa mục A (component dùng chung) trước, rồi mục B theo từng nhóm màn (có thể song song B5/B6/B7/B8 vì tách file).
+3. Build 0 warning → chụp lại 12 màn → review lại → chủ dự án duyệt → commit theo đợt (B0…B8) → B9.

@@ -1,0 +1,60 @@
+import Observation
+
+/// Nơi DUY NHẤT khởi tạo Repository/Service. Inject qua `.environment(container)`;
+/// factory trong `App/Factories` lấy dependency từ đây để tạo ViewModel.
+/// Phase 1: mọi repository là mock đọc `MockData.json`.
+@Observable
+final class AppContainer {
+    let router: Router
+    let appState: AppState
+
+    let words: any WordRepository
+    let phrases: any PhraseRepository
+    let reviews: any ReviewRepository
+    let sessions: any SessionRepository
+    let journal: any JournalRepository
+    let auth: any AuthRepository
+    let settings: any SettingsRepository
+
+    let speech: any SpeechServicing
+
+    init(
+        router: Router, appState: AppState, words: any WordRepository, phrases: any PhraseRepository,
+        reviews: any ReviewRepository, sessions: any SessionRepository, journal: any JournalRepository,
+        auth: any AuthRepository, settings: any SettingsRepository, speech: any SpeechServicing
+    ) {
+        self.router = router
+        self.appState = appState
+        self.words = words
+        self.phrases = phrases
+        self.reviews = reviews
+        self.sessions = sessions
+        self.journal = journal
+        self.auth = auth
+        self.settings = settings
+        self.speech = speech
+    }
+
+    /// Container dùng khi chạy app (Phase 1: dữ liệu giả).
+    static func live() -> AppContainer {
+        mock()
+    }
+
+    /// Container mới, dữ liệu giả độc lập — dùng cho `#Preview`.
+    static var preview: AppContainer { mock() }
+
+    private static func mock() -> AppContainer {
+        let database = MockDatabase()
+        return AppContainer(
+            router: Router(), appState: AppState(),
+            words: MockWordRepository(database: database),
+            phrases: MockPhraseRepository(database: database),
+            reviews: MockReviewRepository(database: database),
+            sessions: MockSessionRepository(database: database),
+            journal: MockJournalRepository(database: database),
+            auth: MockAuthRepository(database: database),
+            settings: MockSettingsRepository(database: database),
+            speech: SpeechService()
+        )
+    }
+}

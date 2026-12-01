@@ -1,0 +1,41 @@
+#if DEBUG
+import Foundation
+
+/// Chỉ bản DEBUG: mở thẳng một màn khi khởi động, để chụp màn hình / kiểm tra nhanh.
+/// `xcrun simctl launch <device> Daz.ShoInk -ShoInkScreen word`
+/// Giá trị: signIn, today, word, writing, phrase, notebook, review, sessionComplete,
+/// journal, journalNew, journalEntry, journalCopy, me, credits.
+enum DebugLaunch {
+    static var screen: String? {
+        UserDefaults.standard.string(forKey: "ShoInkScreen")
+    }
+
+    static func apply(to container: AppContainer) async {
+        guard let screen else { return }
+        let router = container.router
+        if screen == "signIn" {
+            try? await container.auth.signOut()
+            container.appState.didSignOut()
+            return
+        }
+        let session = try? await container.sessions.session(on: .now)
+        let firstEntry = try? await container.journal.entries().first
+        switch screen {
+        case "today": router.select(.today)
+        case "review": router.select(.review)
+        case "journal": router.select(.journal)
+        case "notebook": router.select(.notebook)
+        case "me": router.select(.me)
+        case "word": session.map { router.open(.word(id: $0.wordId), in: .today) }
+        case "writing": session.map { router.open(.writing(wordId: $0.wordId), in: .today) }
+        case "phrase": session.map { router.open(.phrase(id: $0.phraseId), in: .today) }
+        case "sessionComplete": router.open(.sessionComplete, in: .review)
+        case "journalNew": router.open(.journalNew, in: .journal)
+        case "journalEntry": firstEntry.map { router.open(.journalEntry(id: $0.id), in: .journal) }
+        case "journalCopy": firstEntry.map { router.open(.journalCopy(entryId: $0.id), in: .journal) }
+        case "credits": router.open(.credits, in: .me)
+        default: break
+        }
+    }
+}
+#endif

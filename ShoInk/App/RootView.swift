@@ -1,15 +1,33 @@
 import SwiftUI
 
+/// Chưa đăng nhập → Sign in; đã đăng nhập → MainTabView.
 struct RootView: View {
+    @Environment(AppContainer.self) private var container
+
     var body: some View {
-        VStack {
-            Text("今日").font(Font.custom("KleeOne-Regular", size: 20))
-            Text("木漏れ日").font(Font.custom("ShipporiMincho-Bold", size: 100))
-            Text("Today").font(Font.custom("ZenKakuGothicNew-Bold", size: 20))
+        Group {
+            switch container.appState.phase {
+            case .launching:
+                Color.sho.bgApp.ignoresSafeArea()
+            case .signedOut:
+                ScreenFactory.signIn(container: container)
+            case .signedIn:
+                MainTabView()
+            }
+        }
+        .animation(.easeInOut(duration: 0.25), value: container.appState.phase)
+        .task {
+            await container.appState.restore(using: container.auth)
+            #if DEBUG
+                await DebugLaunch.apply(to: container)
+            #endif
+        }
+        .onChange(of: container.appState.phase) { _, phase in
+            if phase == .signedOut { container.router.reset() }
         }
     }
 }
 
 #Preview {
-    RootView()
+    RootView().environment(AppContainer.preview)
 }

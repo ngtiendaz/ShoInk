@@ -5,8 +5,8 @@ App iOS học **viết chữ Nhật** mỗi ngày: một từ mới, một câu 
 ## Cách làm việc (quan trọng) — vibe code (từ 2026-11-26)
 - **Claude viết code**; chủ dự án là **product owner**: duyệt kế hoạch từng đợt, xem app trên Simulator, góp ý, chấp nhận.
 - Làm theo **đợt** trong `docs/ROADMAP.md` (B0…B9 cho Phase 1; C*, D*, E* cho Phase 2–4). Dòng "👉 Đợt tiếp theo" ở đầu file là việc hiện tại.
-- Mỗi đợt: nói trước phạm vi → code đúng `docs/architecture/ARCHITECTURE.md` + `docs/DESIGN_SYSTEM.md` → **build sạch không warning**, chạy test → chạy Simulator, chụp màn hình so với `docs/design/screens/*.dc.html` → báo cáo (ảnh, file thay đổi, phần chưa xong) → sửa theo góp ý → **chỉ commit khi chủ dự án chấp nhận** → tick ROADMAP, chuyển dòng 👉.
-- Nhánh: mỗi phase một nhánh (`feature/phase-1-frontend`…), commit theo đợt (`feat(B2): …`), xong phase mở PR vào `develop`. Không push/merge khi chưa được yêu cầu.
+- Mỗi đợt: nói trước phạm vi → code đúng `docs/architecture/ARCHITECTURE.md` + `docs/DESIGN_SYSTEM.md` → **build sạch không warning**, chạy test → chạy Simulator, chụp màn hình so với `docs/design/screens/*.dc.html` → báo cáo (ảnh, file thay đổi, phần chưa xong) → sửa theo góp ý → commit + push lên nhánh làm việc → tick ROADMAP, chuyển dòng 👉.
+- **Git: theo `docs/GIT_RULES.md`.** Nhánh `feature/<đợt>_<mô-tả>` · `refactor/` · `chore/` · `fixbug/`; commit title 1 dòng tiếng Anh. Trên các nhánh làm việc này agent **được tự commit + push** khi xong task (build sạch, test qua). Commit/push/merge/PR vào `main`, `develop`, `release/*`, `hotfix/*` → **phải hỏi chủ dự án**.
 - Phase 1 dùng **dữ liệu giả (mock)** — một file `Resources/MockData/MockData.json` (schema ở `docs/DATA_SCHEMA.md`); SwiftData + CloudKit ở Phase 2–3; serverless dịch nhật ký ở Phase 3.
 - Build kiểm tra: `xcodebuild -project ShoInk.xcodeproj -scheme ShoInk -destination 'generic/platform=iOS Simulator' build CODE_SIGNING_ALLOWED=NO`.
 

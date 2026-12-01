@@ -1,0 +1,98 @@
+import SwiftUI
+
+/// 19 icon của Figma (trang Assets) → SF Symbols weight regular.
+/// Dùng: `ShoIcon.back.image` hoặc `ShoIconView(.back, size: ShoSize.iconLarge)`.
+enum ShoIcon: String, CaseIterable, Sendable {
+    // Hành động
+    case next          // arrow.right
+    case back          // chevron.left
+    case forward       // chevron.right
+    case close         // xmark
+    case check         // checkmark
+    case add           // plus
+    case save          // bookmark
+    case listen        // speaker.wave.1
+    case edit          // pencil
+    case undo          // arrow.uturn.backward
+    case play          // play
+    case clear         // trash
+    case hint          // lightbulb
+    case info          // info.circle
+
+    // Tab bar
+    case tabToday
+    case tabReview
+    case tabJournal
+    case tabNotebook
+    case tabMe
+
+    var systemName: String {
+        switch self {
+        case .next: "arrow.right"
+        case .back: "chevron.left"
+        case .forward: "chevron.right"
+        case .close: "xmark"
+        case .check: "checkmark"
+        case .add: "plus"
+        case .save: "bookmark"
+        case .listen: "speaker.wave.1"
+        case .edit: "pencil"
+        case .undo: "arrow.uturn.backward"
+        case .play: "play"
+        case .clear: "trash"
+        case .hint: "lightbulb"
+        case .info: "info.circle"
+        case .tabToday: "smallcircle.filled.circle"
+        case .tabReview: "arrow.counterclockwise"
+        case .tabJournal: "pencil"
+        case .tabNotebook: "book.closed"
+        case .tabMe: "person"
+        }
+    }
+
+    /// Bản "đã chọn" (tab đang mở, bookmark đã lưu).
+    var filledSystemName: String {
+        switch self {
+        case .save: "bookmark.fill"
+        case .tabNotebook: "book.closed.fill"
+        case .tabMe: "person.fill"
+        case .play: "play.fill"
+        default: systemName
+        }
+    }
+
+    var image: Image { Image(systemName: systemName) }
+}
+
+/// Icon theo kích thước Figma (16/20/24), nét regular.
+struct ShoIconView: View {
+    let icon: ShoIcon
+    var size: CGFloat = ShoSize.iconLarge
+    var filled = false
+
+    init(_ icon: ShoIcon, size: CGFloat = ShoSize.iconLarge, filled: Bool = false) {
+        self.icon = icon
+        self.size = size
+        self.filled = filled
+    }
+
+    var body: some View {
+        Image(systemName: filled ? icon.filledSystemName : icon.systemName)
+            .font(.system(size: size * 0.8, weight: .regular))
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
+    }
+}
+
+#Preview {
+    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 5), spacing: Spacing.md) {
+        ForEach(ShoIcon.allCases, id: \.self) { icon in
+            VStack(spacing: Spacing.xxs) {
+                ShoIconView(icon).foregroundStyle(Color.sho.iconPrimary)
+                Text(verbatim: icon.rawValue).font(.sho.uiFurigana).foregroundStyle(Color.sho.textSecondary)
+            }
+        }
+    }
+    .padding()
+    .background(Color.sho.bgApp)
+}
