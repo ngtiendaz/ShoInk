@@ -7,14 +7,16 @@ App iOS học **viết chữ Nhật** mỗi ngày: một từ mới, một câu 
 - Làm theo **đợt** trong `docs/ROADMAP.md` (B0…B9 cho Phase 1; C*, D*, E* cho Phase 2–4). Dòng "👉 Đợt tiếp theo" ở đầu file là việc hiện tại.
 - Mỗi đợt: nói trước phạm vi → code đúng `docs/architecture/ARCHITECTURE.md` + `docs/DESIGN_SYSTEM.md` → **build sạch không warning**, chạy test → chạy Simulator, chụp màn hình so với `docs/design/screens/*.dc.html` → báo cáo (ảnh, file thay đổi, phần chưa xong) → sửa theo góp ý → **chỉ commit khi chủ dự án chấp nhận** → tick ROADMAP, chuyển dòng 👉.
 - Nhánh: mỗi phase một nhánh (`feature/phase-1-frontend`…), commit theo đợt (`feat(B2): …`), xong phase mở PR vào `develop`. Không push/merge khi chưa được yêu cầu.
-- Phase 1 dùng **dữ liệu giả (mock)**; SwiftData ở Phase 2; backend ở Phase 3 (dự kiến CloudKit + serverless dịch nhật ký — chưa chốt).
+- Phase 1 dùng **dữ liệu giả (mock)** — một file `Resources/MockData/MockData.json` (schema ở `docs/DATA_SCHEMA.md`); SwiftData + CloudKit ở Phase 2–3; serverless dịch nhật ký ở Phase 3.
 - Build kiểm tra: `xcodebuild -project ShoInk.xcodeproj -scheme ShoInk -destination 'generic/platform=iOS Simulator' build CODE_SIGNING_ALLOWED=NO`.
 
 ## Quyết định đã chốt
-- Nền tảng: **iOS native, SwiftUI**. Xcode project `ShoInk.xcodeproj`, bundle `Daz.ShoInk`, deployment target iOS 26.2. Không dùng Core Data (đã gỡ template); lưu trữ dùng SwiftData từ Phase 2. App khoá giao diện sáng (`UIUserInterfaceStyle = Light`).
+- Nền tảng: **iOS native, SwiftUI**. Xcode project `ShoInk.xcodeproj`, bundle `Daz.ShoInk`, deployment target iOS 26.2. Không dùng Core Data (đã gỡ template). App khoá giao diện sáng (`UIUserInterfaceStyle = Light`).
 - Người dùng: **đã biết kana**, muốn học từ vựng nhanh + cách viết, phiên ~**15 phút/ngày**: Từ mới (3') → Luyện viết (5') → Chép câu (4') → Ôn tập (3').
 - Thị trường **nước ngoài** → UI **tiếng Anh** trước; dùng String Catalog để thêm tiếng Việt sau.
-- Đăng nhập: **Sign in with Apple** (dùng `SignInWithAppleButton` của hệ thống), đồng bộ tiến độ qua iCloud/CloudKit.
+- **Kiến trúc: MVVM + Repository** (chốt 2026-12-01).
+- **Lưu trữ dữ liệu người dùng: CloudKit** (chốt 2026-12-01) — SwiftData đồng bộ vào CloudKit **private database** (`iCloud.Daz.ShoInk`); không tự dựng server lưu trữ. Nội dung học (từ, chữ, nét, câu) đóng gói trong app, không nằm trên CloudKit. Chi tiết: ARCHITECTURE.md §8.
+- Đăng nhập: **Sign in with Apple** (dùng `SignInWithAppleButton` của hệ thống).
 - Câu mỗi ngày: ことわざ + câu nói hay, câu ngắn 4–12 chữ.
 - Data đóng gói sẵn trong app (offline). "Từ của ngày" chọn bằng seed theo ngày + cấp JLPT, không cần server.
 
@@ -51,7 +53,7 @@ Rule tóm tắt:
 ## Kỹ thuật cốt lõi
 - Ô viết: SwiftUI `Canvas` + `DragGesture` tự thu điểm từng nét (không dùng PencilKit). Chấm nét: resample ~32 điểm, so điểm đầu/cuối/hướng + DTW với path KanjiVG; ngưỡng theo cài đặt Gentle/Standard/Strict.
 - Render nét mẫu: parse path SVG của KanjiVG → `Path`, animate `trim(from:to:)`.
-- Lưu trữ: SwiftData (Phase 2); tiến độ SRS (SM-2/FSRS).
+- Lưu trữ: SwiftData + CloudKit private database; tiến độ SRS (SM-2/FSRS).
 
 ## Tài liệu trong repo
 - `docs/PLAN.md` — kế hoạch đầy đủ, lộ trình, rủi ro.

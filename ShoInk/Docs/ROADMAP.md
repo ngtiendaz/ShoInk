@@ -34,7 +34,7 @@ Claude viết code, chủ dự án duyệt. Mỗi đợt: **phạm vi → code �
 - [ ] **C3** Parse path KanjiVG → `Path`, animate thứ tự nét (Word, Writing).
 - [ ] **C4** `StrokeMatcher` (test) gắn vào Writing, ngưỡng Gentle/Standard/Strict.
 - [ ] **C5** `SRSScheduler` (test) gắn vào Review.
-- [ ] **C6** SwiftData: tiến độ, streak, lịch con dấu, nhật ký.
+- [ ] **C6** SwiftData (cấu hình sẵn CloudKit private DB): tiến độ, streak, lịch con dấu, nhật ký.
 - [ ] **C7** 365 câu + thông báo nhắc học buổi sáng.
 
 ## Phase 3 — Backend & tích hợp

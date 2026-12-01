@@ -15,7 +15,7 @@ ViewModel (@Observable, @MainActor)
 Repository (protocol + impl)     Logic (StrokeMatcher, SRSScheduler, DailyPicker)
    │
    ├─ APIClient (RESTful API)
-   ├─ SwiftData (dữ liệu người dùng)
+   ├─ SwiftData + CloudKit private DB (dữ liệu người dùng)
    └─ BundledDataStore (data đóng gói sẵn: KanjiVG, từ vựng, câu)
 
 Core/DesignSystem ← mọi View chỉ dựng UI từ đây
@@ -353,8 +353,16 @@ Một file — một kiểu chính. Tên file trùng tên kiểu.
 - [ ] Chuỗi mới vào `Resources/Localization/Localizable.xcstrings` (có comment, plural nếu là số đếm); nội dung học có bản `en` + key theo ngôn ngữ.
 - [ ] `#Preview` chạy được với mock.
 
-## 8. Còn để mở
+## 8. Lưu trữ & backend
 
-- **Lưu trữ:** dự kiến **SwiftData** (template hiện tại là Core Data `Persistence.swift`, sẽ thay khi bắt đầu code).
-- **Đồng bộ tiến độ:** CloudKit hay server REST — chưa chốt.
-- **Backend dịch nhật ký:** endpoint `POST /journal/translate` (dự kiến), trả câu theo cấp JLPT + furigana + danh sách từ.
+### Đã chốt (2026-12-01)
+- **Kiến trúc:** MVVM + Repository như mô tả ở trên.
+- **Dữ liệu người dùng lưu bằng CloudKit:** SwiftData với `ModelConfiguration(cloudKitDatabase: .private("iCloud.Daz.ShoInk"))`. Gồm hồ sơ, cài đặt, thẻ ôn SRS, lịch sử phiên học (streak, con dấu), nhật ký. Không tự dựng server lưu trữ, không REST cho phần này.
+  - Ràng buộc SwiftData + CloudKit: **không** dùng `@Attribute(.unique)`; mọi thuộc tính phải optional hoặc có giá trị mặc định; quan hệ phải optional. Định danh dùng `id: UUID`/`String` thường, tự kiểm tra trùng trong Repository.
+  - Không có iCloud (chưa đăng nhập iCloud hoặc tắt iCloud cho app) → vẫn lưu trên máy, đồng bộ khi có lại. Hiện trạng thái ở màn Me ("synced" / "on this device only").
+  - CloudKit container cần bật capability iCloud + CloudKit và Background Modes › Remote notifications (làm ở D5).
+- **Nội dung học** (chữ, nét KanjiVG, từ, câu) **đóng gói trong app**, chỉ đọc qua `BundledDataStore`, không nằm trên CloudKit.
+- **Phase 1:** mọi repository dùng mock đọc từ `Resources/MockData/MockData.json` (schema: `docs/DATA_SCHEMA.md`). Phần `content` của file mock có cùng schema với data thật mà script cào/build data (C1) sẽ sinh ra → khi có data thật chỉ thay file, không sửa Model.
+
+### Còn để mở
+- **Dịch nhật ký:** CloudKit không chạy được code phía server, và API key LLM không được nằm trong app → vẫn cần **một serverless function** `POST /journal/translate` (trả câu theo cấp JLPT + furigana + danh sách từ). Chưa chốt nhà cung cấp. Dự phòng offline: Apple Translation framework.

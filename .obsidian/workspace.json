@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "ShoInk/Docs/architecture/ARCHITECTURE.md",
+                "file": "CLAUDE.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "ARCHITECTURE"
+              "title": "CLAUDE"
             }
           }
         ]
@@ -99,7 +99,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "ShoInk/Docs/architecture/ARCHITECTURE.md",
+                "file": "CLAUDE.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -118,7 +118,7 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "ShoInk/Docs/architecture/ARCHITECTURE.md",
+                "file": "CLAUDE.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               },
@@ -161,7 +161,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "ShoInk/Docs/architecture/ARCHITECTURE.md",
+                "file": "CLAUDE.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -190,17 +190,38 @@
   },
   "active": "a6c54045533c1af1",
   "lastOpenFiles": [
-    "CLAUDE.md",
-    "ShoInk/Docs/ROADMAP.md",
-    "ShoInk/Docs/PLAN.md",
-    "ShoInk/Docs/brand/logo/shoink-app-icon-dark-1024.png",
-    "ShoInk/Docs/architecture/ARCHITECTURE.md",
+    "ShoInk/Docs/DATA_SCHEMA.md",
+    "ShoInk/Resources/MockData/MockData.json",
+    "ShoInk/Resources/MockData",
+    "ShoInk/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
+    "ShoInk/README.md",
+    "ShoInk/Docs/design/screens/canvas.json",
+    "ShoInk/Docs/design/screens/Write.dc.html",
+    "ShoInk/Docs/design/screens/Word.dc.html",
+    "ShoInk/Docs/design/screens/Review.dc.html",
+    "ShoInk/Docs/design/screens/Phrase.dc.html",
+    "ShoInk/Docs/design/screens/Notebook.dc.html",
+    "ShoInk/Docs/design/screens/Me.dc.html",
+    "ShoInk/Docs/design/screens/Main.dc.html",
+    "ShoInk/Docs/brand/logo/shoink-logo.svg",
+    "ShoInk/Docs/brand/logo/shoink-logo-rounded.svg",
+    "ShoInk/Docs/brand/logo/shoink-logo-rounded-512.png",
+    "ShoInk/Docs/brand/logo/shoink-logo-rounded-1024.png",
+    "ShoInk/Docs/brand/logo/shoink-logo-dark.svg",
+    "ShoInk/Docs/brand/logo/shoink-logo-dark-rounded.svg",
     "ShoInk/Docs/brand/logo/shoink-logo-dark-rounded-512.png",
     "ShoInk/Docs/brand/logo/shoink-logo-dark-rounded-1024.png",
-    "ShoInk/Docs/brand/logo/shoink-logo-dark-rounded.svg",
-    "ShoInk/Docs/brand/logo/shoink-logo.svg",
-    "ShoInk/Docs/brand/logo/shoink-app-icon-1024.png",
+    "ShoInk/Docs/brand/logo/shoink-app-icon-dark-1024.png",
+    "ShoInk/Docs/architecture/ARCHITECTURE.md",
+    "ShoInk/Docs/ROADMAP.md",
+    "ShoInk/Docs/PLAN.md",
     "ShoInk/Docs/DESIGN_SYSTEM.md",
+    "ShoInk/CLAUDE.md",
+    "docs/architecture/ARCHITECTURE.md",
+    "docs/ROADMAP.md",
+    "docs/PLAN.md",
+    "docs/DESIGN_SYSTEM.md",
+    "CLAUDE.md",
     "README.md"
   ]
 }

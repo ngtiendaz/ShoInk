@@ -1,0 +1,76 @@
+# ShoInk — Schema dữ liệu & file mock
+
+File mock duy nhất của Phase 1: **`ShoInk/Resources/MockData/MockData.json`**.
+Mọi mock repository (Word, Phrase, Review, Journal, Auth, Settings) đọc từ file này.
+
+File gồm 3 phần, tương ứng 3 nơi dữ liệu sẽ nằm khi app chạy thật:
+
+| Phần trong JSON | Dữ liệu thật sau này nằm ở | Ai tạo |
+|---|---|---|
+| `content` | `Resources/BundledData/` đóng gói trong app, chỉ đọc | Script cào/build data (C1) — **phải sinh đúng schema này** |
+| `user` | SwiftData → CloudKit private DB (`iCloud.Daz.ShoInk`) | App ghi khi người dùng học |
+| `mockBehavior` | Không có (chỉ dùng cho mock) | — |
+
+## Quy ước chung
+- Ngày: `YYYY-MM-DD`; thời điểm: ISO-8601 UTC (`2026-12-01T08:00:00Z`).
+- **`anchorDate`** (`2026-12-01`) là "hôm nay" của bộ mock. Mock loader **dời mọi ngày** đi `(hôm nay − anchorDate)` ngày, để streak, thẻ đến hạn, lịch con dấu luôn trông như dữ liệu hiện tại.
+- Nội dung học đa ngôn ngữ là map theo mã ngôn ngữ: `"meanings": {"en": [...]}`, luôn có `en` (xem ARCHITECTURE §3.13). Chữ Nhật để nguyên, không dịch.
+- `schemaVersion` tăng khi đổi schema.
+
+## `content` — nội dung học
+
+### `characters[]`
+| Trường | Kiểu | Ghi chú |
+|---|---|---|
+| `character` | string | 1 ký tự, khoá chính |
+| `type` | `kanji` \| `hiragana` \| `katakana` | |
+| `strokeCount` | int | |
+| `strokes` | `[string]` \| null | Mỗi phần tử là path SVG `d` của 1 nét, **đúng thứ tự nét**, hệ toạ độ KanjiVG `viewBox 0 0 109 109`. `null` = chưa có dữ liệu nét (UI phải xử lý) |
+| `meanings` | `{lang: [string]}` \| null | null với kana |
+| `onyomi`, `kunyomi` | `[string]` | kunyomi dùng dấu `.` tách okurigana (`ある.く`) |
+| `jlpt` | `N5`…`N1` \| null | |
+
+### `words[]`
+| Trường | Kiểu | Ghi chú |
+|---|---|---|
+| `id` | string | `w-<romaji>` trong mock; data thật dùng id JMdict |
+| `written` / `reading` / `romaji` | string | `reading` là kana — **TTS luôn đọc trường này** |
+| `partOfSpeech` | string | |
+| `jlpt` | `N5`…`N1` | `DailyPicker` chọn từ theo cấp này |
+| `meanings` | `{lang: [string]}` | |
+| `characters` | `[string]` | Tách từ `written`, mỗi ký tự phải có trong `characters[]` |
+| `pitchAccent` | int \| null | Kanjium, chưa dùng |
+| `examples[]` | `{text, highlight, translations: {lang: string}}` | `highlight` là đoạn tô màu trong `text` |
+
+### `phrases[]`
+`id`, `text` (4–12 ký tự), `reading`, `romaji`, `kind` (`kotowaza` \| `yojijukugo` \| `quote`), `meanings`, `explanations` (theo ngôn ngữ), `characters`.
+
+## `user` — dữ liệu người dùng (sẽ lưu CloudKit)
+
+| Khối | Màn dùng | Nội dung |
+|---|---|---|
+| `profile` | Sign in, Me | `displayName`, `authProvider: apple`, `isSignedIn`, `syncStatus` (`synced` \| `syncing` \| `localOnly`) |
+| `settings` | Me, Today, Writing, Journal | `jlptLevel`, `dailySessionMinutes`, `strokeChecking` (`gentle` \| `standard` \| `strict`), `morningReminder {enabled, time}`, `soundAndHaptics` |
+| `todaySession` | Today, Word, Writing, Phrase | `wordId`, `phraseId`, `steps[]` (`newWord` / `write` / `copy` / `review` + `status`: `notStarted` \| `inProgress` \| `done`, có thể kèm `progress/total`), số liệu tạm |
+| `sessionHistory[]` | Notebook (lịch con dấu), Today (streak), Session complete | Mỗi ngày đã học: `wordId`, `phraseId`, `minutes`, `charactersWritten`, `wordsReviewed`, `strokeAccuracy` (0–1), `sealEarned`. **Ngày không có bản ghi = bỏ lỡ.** Streak = số ngày `sealEarned` liên tiếp tính lùi từ hôm qua (cộng hôm nay nếu đã xong) |
+| `reviewCards[]` | Review, Notebook (Due for review), Today ("12 words due") | `wordId`, `source` (`dailyWord` \| `journal`), trạng thái SRS: `repetitions`, `easeFactor`, `intervalDays`, `dueAt`, `lastReviewedAt`, `lastRating` (`again` \| `hard` \| `good` \| `easy`), `lastStrokeAccuracy`. Đến hạn = `dueAt ≤ cuối ngày hôm nay` |
+| `journalEntries[]` | Journal, Entry in Japanese | `sourceText` + `sourceLanguage`, `level` lúc dịch, `tokens[]` (`text`, `reading` nếu có furigana), `vocabulary[]` (`wordId` nullable, `written`, `reading`, `meanings`, `selected`), `addedToReview`, `copiedByHand` (→ dấu 書), `copiedAt` |
+
+Không lưu số tổng (128 words, 312 characters…): Notebook **tính** từ `reviewCards` và `sessionHistory`.
+
+## `mockBehavior`
+- `translateResult`: kết quả trả về khi bấm *Translate to Japanese* (màn 9 → 10), giống thiết kế. Mock repository tạo `journalEntry` mới với `id`, `date` = hôm nay.
+- `translateDelayMs`, `signInDelayMs`: độ trễ giả để thấy trạng thái loading.
+
+## Bộ mock hiện có (để test)
+- 54 ký tự, **28 có nét** (一 三 十 七 八 人 大 山 川 口 木 日 火 水 上 + 13 hiragana) — nét **vẽ tay gần đúng**, đúng thứ tự, chỉ để test ô viết; các kanji khác `strokes: null` để test trường hợp thiếu nét.
+- 23 từ (N5 → N1), trong đó các từ viết được trọn nét: 木, 山, 川, 人, 大人, 人口, 火山, 水, 上, 大きい.
+- 5 câu: 七転び八起き, 石の上にも三年, 一期一会, 十人十色, 猿も木から落ちる.
+- Người dùng cấp **N2**, hôm nay đang ở bước *Copy* (3/6), **streak 5 ngày**, tháng 11 bỏ lỡ 4 ngày + 1 ngày không có dấu.
+- 23 thẻ ôn, **12 thẻ đến hạn** (3 quá hạn), 11 thẻ tương lai.
+- 3 bài nhật ký (2 đã chép tay có dấu 書, 1 chưa chép).
+
+## Khi thay bằng data thật
+1. Script C1 sinh `content` theo đúng schema trên vào `Resources/BundledData/` (có thể tách nhiều file: `characters.json`, `words.json`, `phrases.json`, giữ nguyên tên trường).
+2. `BundledDataStore` thay mock cho phần `content`; phần `user` chuyển sang SwiftData + CloudKit (C6, D5).
+3. Mock vẫn giữ cho `#Preview` và test.

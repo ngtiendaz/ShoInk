@@ -1,0 +1,2752 @@
+{
+  "schemaVersion": 1,
+  "anchorDate": "2026-12-01",
+  "content": {
+    "characters": [
+      {
+        "character": "一",
+        "type": "kanji",
+        "strokeCount": 1,
+        "meanings": {
+          "en": [
+            "one"
+          ]
+        },
+        "onyomi": [
+          "イチ",
+          "イツ"
+        ],
+        "kunyomi": [
+          "ひと",
+          "ひと.つ"
+        ],
+        "jlpt": "N5",
+        "strokes": [
+          "M14,55 C40,53 70,53 95,54"
+        ]
+      },
+      {
+        "character": "三",
+        "type": "kanji",
+        "strokeCount": 3,
+        "meanings": {
+          "en": [
+            "three"
+          ]
+        },
+        "onyomi": [
+          "サン"
+        ],
+        "kunyomi": [
+          "み",
+          "みっ.つ"
+        ],
+        "jlpt": "N5",
+        "strokes": [
+          "M26,26 L82,26",
+          "M32,54 L77,54",
+          "M15,86 L95,86"
+        ]
+      },
+      {
+        "character": "十",
+        "type": "kanji",
+        "strokeCount": 2,
+        "meanings": {
+          "en": [
+            "ten"
+          ]
+        },
+        "onyomi": [
+          "ジュウ",
+          "ジッ"
+        ],
+        "kunyomi": [
+          "とお",
+          "と"
+        ],
+        "jlpt": "N5",
+        "strokes": [
+          "M14,50 L95,50",
+          "M54,14 L54,96"
+        ]
+      },
+      {
+        "character": "七",
+        "type": "kanji",
+        "strokeCount": 2,
+        "meanings": {
+          "en": [
+            "seven"
+          ]
+        },
+        "onyomi": [
+          "シチ"
+        ],
+        "kunyomi": [
+          "なな",
+          "なな.つ",
+          "なの"
+        ],
+        "jlpt": "N5",
+        "strokes": [
+          "M14,54 L94,42",
+          "M46,14 L46,82 C46,90 52,92 60,92 L92,92 L92,80"
+        ]
+      },
+      {
+        "character": "八",
+        "type": "kanji",
+        "strokeCount": 2,
+        "meanings": {
+          "en": [
+            "eight"
+          ]
+        },
+        "onyomi": [
+          "ハチ"
+        ],
+        "kunyomi": [
+          "や",
+          "やっ.つ",
+          "よう"
+        ],
+        "jlpt": "N5",
+        "strokes": [
+          "M42,26 C40,56 30,78 14,92",
+          "M62,26 C66,56 78,78 95,90"
+        ]
+      },
+      {
+        "character": "人",
+        "type": "kanji",
+        "strokeCount": 2,
+        "meanings": {
+          "en": [
+            "person"
+          ]
+        },
+        "onyomi": [
+          "ジン",
+          "ニン"
+        ],
+        "kunyomi": [
+          "ひと"
+        ],
+        "jlpt": "N5",
+        "strokes": [
+          "M54,14 C50,50 36,76 14,92",
+          "M54,44 C64,66 78,82 95,92"
+        ]
+      },
+      {
+        "character": "大",
+        "type": "kanji",
+        "strokeCount": 3,
+        "meanings": {
+          "en": [
+            "big",
+            "large"
+          ]
+        },
+        "onyomi": [
+          "ダイ",
+          "タイ"
+        ],
+        "kunyomi": [
+          "おお",
+          "おお.きい"
+        ],
+        "jlpt": "N5",
+        "strokes": [
+          "M15,40 L94,40",
+          "M54,12 C52,52 38,78 14,94",
+          "M56,46 C66,68 80,84 95,94"
+        ]
+      },
+      {
+        "character": "山",
+        "type": "kanji",
+        "strokeCount": 3,
+        "meanings": {
+          "en": [
+            "mountain"
+          ]
+        },
+        "onyomi": [
+          "サン"
+        ],
+        "kunyomi": [
+          "やま"
+        ],
+        "jlpt": "N5",
+        "strokes": [
+          "M54,14 L54,86",
+          "M22,40 L22,86 L86,86",
+          "M86,36 L86,90"
+        ]
+      },
+      {
+        "character": "川",
+        "type": "kanji",
+        "strokeCount": 3,
+        "meanings": {
+          "en": [
+            "river"
+          ]
+        },
+        "onyomi": [
+          "セン"
+        ],
+        "kunyomi": [
+          "かわ"
+        ],
+        "jlpt": "N5",
+        "strokes": [
+          "M28,18 C28,50 24,74 14,92",
+          "M54,24 L54,82",
+          "M82,14 L82,96"
+        ]
+      },
+      {
+        "character": "口",
+        "type": "kanji",
+        "strokeCount": 3,
+        "meanings": {
+          "en": [
+            "mouth"
+          ]
+        },
+        "onyomi": [
+          "コウ",
+          "ク"
+        ],
+        "kunyomi": [
+          "くち"
+        ],
+        "jlpt": "N5",
+        "strokes": [
+          "M24,28 L28,86",
+          "M24,28 L84,28 L80,86",
+          "M28,82 L80,82"
+        ]
+      },
+      {
+        "character": "木",
+        "type": "kanji",
+        "strokeCount": 4,
+        "meanings": {
+          "en": [
+            "tree",
+            "wood"
+          ]
+        },
+        "onyomi": [
+          "モク",
+          "ボク"
+        ],
+        "kunyomi": [
+          "き",
+          "こ"
+        ],
+        "jlpt": "N5",
+        "strokes": [
+          "M16,38 L93,38",
+          "M54,12 L54,98",
+          "M53,40 C44,58 30,74 14,84",
+          "M56,40 C66,58 80,72 95,82"
+        ]
+      },
+      {
+        "character": "日",
+        "type": "kanji",
+        "strokeCount": 4,
+        "meanings": {
+          "en": [
+            "day",
+            "sun"
+          ]
+        },
+        "onyomi": [
+          "ニチ",
+          "ジツ"
+        ],
+        "kunyomi": [
+          "ひ",
+          "か"
+        ],
+        "jlpt": "N5",
+        "strokes": [
+          "M30,18 L30,92",
+          "M30,18 L80,18 L80,92",
+          "M30,55 L80,55",
+          "M30,90 L80,90"
+        ]
+      },
+      {
+        "character": "火",
+        "type": "kanji",
+        "strokeCount": 4,
+        "meanings": {
+          "en": [
+            "fire"
+          ]
+        },
+        "onyomi": [
+          "カ"
+        ],
+        "kunyomi": [
+          "ひ"
+        ],
+        "jlpt": "N5",
+        "strokes": [
+          "M30,36 L38,54",
+          "M80,30 L70,52",
+          "M54,12 C52,52 38,78 14,94",
+          "M56,56 C66,72 80,86 95,94"
+        ]
+      },
+      {
+        "character": "水",
+        "type": "kanji",
+        "strokeCount": 4,
+        "meanings": {
+          "en": [
+            "water"
+          ]
+        },
+        "onyomi": [
+          "スイ"
+        ],
+        "kunyomi": [
+          "みず"
+        ],
+        "jlpt": "N5",
+        "strokes": [
+          "M54,12 L54,90 L44,84",
+          "M18,40 L44,40 L18,74",
+          "M82,30 L60,50",
+          "M58,48 C68,70 82,84 95,92"
+        ]
+      },
+      {
+        "character": "上",
+        "type": "kanji",
+        "strokeCount": 3,
+        "meanings": {
+          "en": [
+            "above",
+            "up"
+          ]
+        },
+        "onyomi": [
+          "ジョウ"
+        ],
+        "kunyomi": [
+          "うえ",
+          "あ.げる",
+          "のぼ.る"
+        ],
+        "jlpt": "N5",
+        "strokes": [
+          "M48,14 L48,88",
+          "M48,50 L80,50",
+          "M14,88 L95,88"
+        ]
+      },
+      {
+        "character": "今",
+        "type": "kanji",
+        "strokeCount": 4,
+        "meanings": {
+          "en": [
+            "now"
+          ]
+        },
+        "onyomi": [
+          "コン",
+          "キン"
+        ],
+        "kunyomi": [
+          "いま"
+        ],
+        "jlpt": "N5",
+        "strokes": null
+      },
+      {
+        "character": "気",
+        "type": "kanji",
+        "strokeCount": 6,
+        "meanings": {
+          "en": [
+            "spirit",
+            "mind",
+            "air"
+          ]
+        },
+        "onyomi": [
+          "キ",
+          "ケ"
+        ],
+        "kunyomi": [],
+        "jlpt": "N5",
+        "strokes": null
+      },
+      {
+        "character": "年",
+        "type": "kanji",
+        "strokeCount": 6,
+        "meanings": {
+          "en": [
+            "year"
+          ]
+        },
+        "onyomi": [
+          "ネン"
+        ],
+        "kunyomi": [
+          "とし"
+        ],
+        "jlpt": "N5",
+        "strokes": null
+      },
+      {
+        "character": "会",
+        "type": "kanji",
+        "strokeCount": 6,
+        "meanings": {
+          "en": [
+            "meet",
+            "meeting"
+          ]
+        },
+        "onyomi": [
+          "カイ",
+          "エ"
+        ],
+        "kunyomi": [
+          "あ.う"
+        ],
+        "jlpt": "N5",
+        "strokes": null
+      },
+      {
+        "character": "朝",
+        "type": "kanji",
+        "strokeCount": 12,
+        "meanings": {
+          "en": [
+            "morning"
+          ]
+        },
+        "onyomi": [
+          "チョウ"
+        ],
+        "kunyomi": [
+          "あさ"
+        ],
+        "jlpt": "N4",
+        "strokes": null
+      },
+      {
+        "character": "駅",
+        "type": "kanji",
+        "strokeCount": 14,
+        "meanings": {
+          "en": [
+            "station"
+          ]
+        },
+        "onyomi": [
+          "エキ"
+        ],
+        "kunyomi": [],
+        "jlpt": "N4",
+        "strokes": null
+      },
+      {
+        "character": "歩",
+        "type": "kanji",
+        "strokeCount": 8,
+        "meanings": {
+          "en": [
+            "walk"
+          ]
+        },
+        "onyomi": [
+          "ホ",
+          "ブ"
+        ],
+        "kunyomi": [
+          "ある.く",
+          "あゆ.む"
+        ],
+        "jlpt": "N4",
+        "strokes": null
+      },
+      {
+        "character": "空",
+        "type": "kanji",
+        "strokeCount": 8,
+        "meanings": {
+          "en": [
+            "sky",
+            "empty"
+          ]
+        },
+        "onyomi": [
+          "クウ"
+        ],
+        "kunyomi": [
+          "そら",
+          "あ.く",
+          "から"
+        ],
+        "jlpt": "N4",
+        "strokes": null
+      },
+      {
+        "character": "石",
+        "type": "kanji",
+        "strokeCount": 5,
+        "meanings": {
+          "en": [
+            "stone"
+          ]
+        },
+        "onyomi": [
+          "セキ",
+          "シャク"
+        ],
+        "kunyomi": [
+          "いし"
+        ],
+        "jlpt": "N4",
+        "strokes": null
+      },
+      {
+        "character": "色",
+        "type": "kanji",
+        "strokeCount": 6,
+        "meanings": {
+          "en": [
+            "color"
+          ]
+        },
+        "onyomi": [
+          "ショク",
+          "シキ"
+        ],
+        "kunyomi": [
+          "いろ"
+        ],
+        "jlpt": "N4",
+        "strokes": null
+      },
+      {
+        "character": "季",
+        "type": "kanji",
+        "strokeCount": 8,
+        "meanings": {
+          "en": [
+            "season"
+          ]
+        },
+        "onyomi": [
+          "キ"
+        ],
+        "kunyomi": [],
+        "jlpt": "N3",
+        "strokes": null
+      },
+      {
+        "character": "節",
+        "type": "kanji",
+        "strokeCount": 13,
+        "meanings": {
+          "en": [
+            "season",
+            "node",
+            "joint"
+          ]
+        },
+        "onyomi": [
+          "セツ",
+          "セチ"
+        ],
+        "kunyomi": [
+          "ふし"
+        ],
+        "jlpt": "N3",
+        "strokes": null
+      },
+      {
+        "character": "静",
+        "type": "kanji",
+        "strokeCount": 14,
+        "meanings": {
+          "en": [
+            "quiet"
+          ]
+        },
+        "onyomi": [
+          "セイ",
+          "ジョウ"
+        ],
+        "kunyomi": [
+          "しず",
+          "しず.か"
+        ],
+        "jlpt": "N3",
+        "strokes": null
+      },
+      {
+        "character": "約",
+        "type": "kanji",
+        "strokeCount": 9,
+        "meanings": {
+          "en": [
+            "promise",
+            "approximately"
+          ]
+        },
+        "onyomi": [
+          "ヤク"
+        ],
+        "kunyomi": [],
+        "jlpt": "N3",
+        "strokes": null
+      },
+      {
+        "character": "束",
+        "type": "kanji",
+        "strokeCount": 7,
+        "meanings": {
+          "en": [
+            "bundle"
+          ]
+        },
+        "onyomi": [
+          "ソク"
+        ],
+        "kunyomi": [
+          "たば"
+        ],
+        "jlpt": "N3",
+        "strokes": null
+      },
+      {
+        "character": "葉",
+        "type": "kanji",
+        "strokeCount": 12,
+        "meanings": {
+          "en": [
+            "leaf"
+          ]
+        },
+        "onyomi": [
+          "ヨウ"
+        ],
+        "kunyomi": [
+          "は"
+        ],
+        "jlpt": "N3",
+        "strokes": null
+      },
+      {
+        "character": "冷",
+        "type": "kanji",
+        "strokeCount": 7,
+        "meanings": {
+          "en": [
+            "cool",
+            "cold"
+          ]
+        },
+        "onyomi": [
+          "レイ"
+        ],
+        "kunyomi": [
+          "つめ.たい",
+          "ひ.える"
+        ],
+        "jlpt": "N3",
+        "strokes": null
+      },
+      {
+        "character": "転",
+        "type": "kanji",
+        "strokeCount": 11,
+        "meanings": {
+          "en": [
+            "revolve",
+            "roll",
+            "fall"
+          ]
+        },
+        "onyomi": [
+          "テン"
+        ],
+        "kunyomi": [
+          "ころ.ぶ",
+          "ころ.がる"
+        ],
+        "jlpt": "N3",
+        "strokes": null
+      },
+      {
+        "character": "起",
+        "type": "kanji",
+        "strokeCount": 10,
+        "meanings": {
+          "en": [
+            "wake up",
+            "rise"
+          ]
+        },
+        "onyomi": [
+          "キ"
+        ],
+        "kunyomi": [
+          "お.きる",
+          "お.こす"
+        ],
+        "jlpt": "N3",
+        "strokes": null
+      },
+      {
+        "character": "期",
+        "type": "kanji",
+        "strokeCount": 12,
+        "meanings": {
+          "en": [
+            "period",
+            "time"
+          ]
+        },
+        "onyomi": [
+          "キ",
+          "ゴ"
+        ],
+        "kunyomi": [],
+        "jlpt": "N3",
+        "strokes": null
+      },
+      {
+        "character": "落",
+        "type": "kanji",
+        "strokeCount": 12,
+        "meanings": {
+          "en": [
+            "fall",
+            "drop"
+          ]
+        },
+        "onyomi": [
+          "ラク"
+        ],
+        "kunyomi": [
+          "お.ちる",
+          "お.とす"
+        ],
+        "jlpt": "N3",
+        "strokes": null
+      },
+      {
+        "character": "陰",
+        "type": "kanji",
+        "strokeCount": 11,
+        "meanings": {
+          "en": [
+            "shade",
+            "shadow"
+          ]
+        },
+        "onyomi": [
+          "イン"
+        ],
+        "kunyomi": [
+          "かげ"
+        ],
+        "jlpt": "N2",
+        "strokes": null
+      },
+      {
+        "character": "沿",
+        "type": "kanji",
+        "strokeCount": 8,
+        "meanings": {
+          "en": [
+            "run alongside"
+          ]
+        },
+        "onyomi": [
+          "エン"
+        ],
+        "kunyomi": [
+          "そ.う"
+        ],
+        "jlpt": "N2",
+        "strokes": null
+      },
+      {
+        "character": "漏",
+        "type": "kanji",
+        "strokeCount": 14,
+        "meanings": {
+          "en": [
+            "leak"
+          ]
+        },
+        "onyomi": [
+          "ロウ"
+        ],
+        "kunyomi": [
+          "も.る",
+          "も.れる",
+          "も.らす"
+        ],
+        "jlpt": "N1",
+        "strokes": null
+      },
+      {
+        "character": "麓",
+        "type": "kanji",
+        "strokeCount": 19,
+        "meanings": {
+          "en": [
+            "foot of a mountain"
+          ]
+        },
+        "onyomi": [
+          "ロク"
+        ],
+        "kunyomi": [
+          "ふもと"
+        ],
+        "jlpt": "N1",
+        "strokes": null
+      },
+      {
+        "character": "猿",
+        "type": "kanji",
+        "strokeCount": 13,
+        "meanings": {
+          "en": [
+            "monkey"
+          ]
+        },
+        "onyomi": [
+          "エン"
+        ],
+        "kunyomi": [
+          "さる"
+        ],
+        "jlpt": "N1",
+        "strokes": null
+      },
+      {
+        "character": "い",
+        "type": "hiragana",
+        "strokeCount": 2,
+        "meanings": null,
+        "onyomi": [],
+        "kunyomi": [],
+        "jlpt": null,
+        "strokes": [
+          "M28,28 C24,56 26,80 38,84",
+          "M74,34 C82,46 86,58 88,70"
+        ]
+      },
+      {
+        "character": "き",
+        "type": "hiragana",
+        "strokeCount": 4,
+        "meanings": null,
+        "onyomi": [],
+        "kunyomi": [],
+        "jlpt": null,
+        "strokes": [
+          "M30,28 L78,24",
+          "M26,48 L82,42",
+          "M46,12 C54,40 62,60 74,70",
+          "M38,72 C34,84 48,90 76,90"
+        ]
+      },
+      {
+        "character": "く",
+        "type": "hiragana",
+        "strokeCount": 1,
+        "meanings": null,
+        "onyomi": [],
+        "kunyomi": [],
+        "jlpt": null,
+        "strokes": [
+          "M70,16 L30,54 L70,92"
+        ]
+      },
+      {
+        "character": "た",
+        "type": "hiragana",
+        "strokeCount": 4,
+        "meanings": null,
+        "onyomi": [],
+        "kunyomi": [],
+        "jlpt": null,
+        "strokes": [
+          "M18,36 L52,32",
+          "M40,14 C36,44 28,70 16,90",
+          "M60,50 L88,48",
+          "M58,80 C66,88 80,88 92,86"
+        ]
+      },
+      {
+        "character": "の",
+        "type": "hiragana",
+        "strokeCount": 1,
+        "meanings": null,
+        "onyomi": [],
+        "kunyomi": [],
+        "jlpt": null,
+        "strokes": [
+          "M56,30 C44,70 30,86 22,74 C12,58 34,26 66,28 C92,30 96,72 70,90"
+        ]
+      },
+      {
+        "character": "れ",
+        "type": "hiragana",
+        "strokeCount": 2,
+        "meanings": null,
+        "onyomi": [],
+        "kunyomi": [],
+        "jlpt": null,
+        "strokes": [
+          "M34,12 L34,96",
+          "M14,42 L42,36 C32,60 28,72 40,60 C52,46 66,40 66,60 C66,76 70,90 94,84"
+        ]
+      },
+      {
+        "character": "び",
+        "type": "hiragana",
+        "strokeCount": 3,
+        "meanings": null,
+        "onyomi": [],
+        "kunyomi": [],
+        "jlpt": null,
+        "strokes": [
+          "M20,36 L40,32 C30,60 26,86 52,88 C76,90 80,60 76,30 C80,48 86,56 94,60",
+          "M80,14 L86,24",
+          "M90,10 L96,20"
+        ]
+      },
+      {
+        "character": "か",
+        "type": "hiragana",
+        "strokeCount": 3,
+        "meanings": null,
+        "onyomi": [],
+        "kunyomi": [],
+        "jlpt": null,
+        "strokes": [
+          "M18,44 C40,40 62,36 70,40 C78,46 70,80 58,88",
+          "M42,18 C40,46 32,72 18,90",
+          "M84,34 C90,44 94,56 95,66"
+        ]
+      },
+      {
+        "character": "に",
+        "type": "hiragana",
+        "strokeCount": 3,
+        "meanings": null,
+        "onyomi": [],
+        "kunyomi": [],
+        "jlpt": null,
+        "strokes": [
+          "M24,20 C20,50 20,74 26,92",
+          "M52,34 L82,30",
+          "M50,72 C58,84 74,86 92,82"
+        ]
+      },
+      {
+        "character": "も",
+        "type": "hiragana",
+        "strokeCount": 3,
+        "meanings": null,
+        "onyomi": [],
+        "kunyomi": [],
+        "jlpt": null,
+        "strokes": [
+          "M48,12 C38,50 36,80 58,88 C76,92 84,72 82,54",
+          "M28,36 L74,32",
+          "M26,58 L72,54"
+        ]
+      },
+      {
+        "character": "ら",
+        "type": "hiragana",
+        "strokeCount": 2,
+        "meanings": null,
+        "onyomi": [],
+        "kunyomi": [],
+        "jlpt": null,
+        "strokes": [
+          "M40,14 L56,22",
+          "M30,30 C28,50 26,62 30,64 C46,50 82,50 80,72 C78,90 56,94 36,90"
+        ]
+      },
+      {
+        "character": "ち",
+        "type": "hiragana",
+        "strokeCount": 2,
+        "meanings": null,
+        "onyomi": [],
+        "kunyomi": [],
+        "jlpt": null,
+        "strokes": [
+          "M18,34 L80,28",
+          "M46,12 C40,40 34,56 32,62 C50,48 82,50 80,72 C78,90 56,94 36,90"
+        ]
+      },
+      {
+        "character": "る",
+        "type": "hiragana",
+        "strokeCount": 1,
+        "meanings": null,
+        "onyomi": [],
+        "kunyomi": [],
+        "jlpt": null,
+        "strokes": [
+          "M26,24 L72,20 L26,68 C46,52 84,54 82,74 C80,94 50,96 46,84 C44,74 62,76 64,88"
+        ]
+      }
+    ],
+    "words": [
+      {
+        "id": "w-komorebi",
+        "written": "木漏れ日",
+        "reading": "こもれび",
+        "romaji": "komorebi",
+        "partOfSpeech": "noun",
+        "jlpt": "N2",
+        "meanings": {
+          "en": [
+            "sunlight filtering through the leaves"
+          ]
+        },
+        "characters": [
+          "木",
+          "漏",
+          "れ",
+          "日"
+        ],
+        "pitchAccent": null,
+        "examples": [
+          {
+            "text": "公園の木漏れ日が気持ちいい。",
+            "highlight": "木漏れ日",
+            "translations": {
+              "en": "The sunlight through the trees in the park feels lovely."
+            }
+          }
+        ]
+      },
+      {
+        "id": "w-kokage",
+        "written": "木陰",
+        "reading": "こかげ",
+        "romaji": "kokage",
+        "partOfSpeech": "noun",
+        "jlpt": "N2",
+        "meanings": {
+          "en": [
+            "shade of a tree"
+          ]
+        },
+        "characters": [
+          "木",
+          "陰"
+        ],
+        "pitchAccent": null,
+        "examples": [
+          {
+            "text": "木陰で少し休みましょう。",
+            "highlight": "木陰",
+            "translations": {
+              "en": "Let's rest a little in the shade of the tree."
+            }
+          }
+        ]
+      },
+      {
+        "id": "w-kawazoi",
+        "written": "川沿い",
+        "reading": "かわぞい",
+        "romaji": "kawazoi",
+        "partOfSpeech": "noun",
+        "jlpt": "N2",
+        "meanings": {
+          "en": [
+            "along the river",
+            "riverside"
+          ]
+        },
+        "characters": [
+          "川",
+          "沿",
+          "い"
+        ],
+        "pitchAccent": null,
+        "examples": [
+          {
+            "text": "川沿いを毎朝走っています。",
+            "highlight": "川沿い",
+            "translations": {
+              "en": "I run along the river every morning."
+            }
+          }
+        ]
+      },
+      {
+        "id": "w-sanroku",
+        "written": "山麓",
+        "reading": "さんろく",
+        "romaji": "sanroku",
+        "partOfSpeech": "noun",
+        "jlpt": "N1",
+        "meanings": {
+          "en": [
+            "foot of a mountain"
+          ]
+        },
+        "characters": [
+          "山",
+          "麓"
+        ],
+        "pitchAccent": null,
+        "examples": [
+          {
+            "text": "山麓に小さな村がある。",
+            "highlight": "山麓",
+            "translations": {
+              "en": "There is a small village at the foot of the mountain."
+            }
+          }
+        ]
+      },
+      {
+        "id": "w-ki",
+        "written": "木",
+        "reading": "き",
+        "romaji": "ki",
+        "partOfSpeech": "noun",
+        "jlpt": "N5",
+        "meanings": {
+          "en": [
+            "tree",
+            "wood"
+          ]
+        },
+        "characters": [
+          "木"
+        ],
+        "pitchAccent": null,
+        "examples": [
+          {
+            "text": "庭に大きい木があります。",
+            "highlight": "木",
+            "translations": {
+              "en": "There is a big tree in the garden."
+            }
+          }
+        ]
+      },
+      {
+        "id": "w-yama",
+        "written": "山",
+        "reading": "やま",
+        "romaji": "yama",
+        "partOfSpeech": "noun",
+        "jlpt": "N5",
+        "meanings": {
+          "en": [
+            "mountain"
+          ]
+        },
+        "characters": [
+          "山"
+        ],
+        "pitchAccent": null,
+        "examples": [
+          {
+            "text": "週末に山へ行きます。",
+            "highlight": "山",
+            "translations": {
+              "en": "I'm going to the mountains this weekend."
+            }
+          }
+        ]
+      },
+      {
+        "id": "w-kawa",
+        "written": "川",
+        "reading": "かわ",
+        "romaji": "kawa",
+        "partOfSpeech": "noun",
+        "jlpt": "N5",
+        "meanings": {
+          "en": [
+            "river"
+          ]
+        },
+        "characters": [
+          "川"
+        ],
+        "pitchAccent": null,
+        "examples": [
+          {
+            "text": "川で魚を釣りました。",
+            "highlight": "川",
+            "translations": {
+              "en": "I caught a fish in the river."
+            }
+          }
+        ]
+      },
+      {
+        "id": "w-hito",
+        "written": "人",
+        "reading": "ひと",
+        "romaji": "hito",
+        "partOfSpeech": "noun",
+        "jlpt": "N5",
+        "meanings": {
+          "en": [
+            "person",
+            "people"
+          ]
+        },
+        "characters": [
+          "人"
+        ],
+        "pitchAccent": null,
+        "examples": [
+          {
+            "text": "あの人は先生です。",
+            "highlight": "人",
+            "translations": {
+              "en": "That person is a teacher."
+            }
+          }
+        ]
+      },
+      {
+        "id": "w-otona",
+        "written": "大人",
+        "reading": "おとな",
+        "romaji": "otona",
+        "partOfSpeech": "noun",
+        "jlpt": "N5",
+        "meanings": {
+          "en": [
+            "adult",
+            "grown-up"
+          ]
+        },
+        "characters": [
+          "大",
+          "人"
+        ],
+        "pitchAccent": null,
+        "examples": [
+          {
+            "text": "大人は一枚千円です。",
+            "highlight": "大人",
+            "translations": {
+              "en": "Adults are 1,000 yen each."
+            }
+          }
+        ]
+      },
+      {
+        "id": "w-ookii",
+        "written": "大きい",
+        "reading": "おおきい",
+        "romaji": "ookii",
+        "partOfSpeech": "i-adjective",
+        "jlpt": "N5",
+        "meanings": {
+          "en": [
+            "big",
+            "large"
+          ]
+        },
+        "characters": [
+          "大",
+          "き",
+          "い"
+        ],
+        "pitchAccent": null,
+        "examples": [
+          {
+            "text": "大きい犬が好きです。",
+            "highlight": "大きい",
+            "translations": {
+              "en": "I like big dogs."
+            }
+          }
+        ]
+      },
+      {
+        "id": "w-mizu",
+        "written": "水",
+        "reading": "みず",
+        "romaji": "mizu",
+        "partOfSpeech": "noun",
+        "jlpt": "N5",
+        "meanings": {
+          "en": [
+            "water"
+          ]
+        },
+        "characters": [
+          "水"
+        ],
+        "pitchAccent": null,
+        "examples": [
+          {
+            "text": "水を一杯ください。",
+            "highlight": "水",
+            "translations": {
+              "en": "A glass of water, please."
+            }
+          }
+        ]
+      },
+      {
+        "id": "w-ue",
+        "written": "上",
+        "reading": "うえ",
+        "romaji": "ue",
+        "partOfSpeech": "noun",
+        "jlpt": "N5",
+        "meanings": {
+          "en": [
+            "above",
+            "on top of"
+          ]
+        },
+        "characters": [
+          "上"
+        ],
+        "pitchAccent": null,
+        "examples": [
+          {
+            "text": "机の上に本があります。",
+            "highlight": "上",
+            "translations": {
+              "en": "There is a book on the desk."
+            }
+          }
+        ]
+      },
+      {
+        "id": "w-kesa",
+        "written": "今朝",
+        "reading": "けさ",
+        "romaji": "kesa",
+        "partOfSpeech": "noun",
+        "jlpt": "N5",
+        "meanings": {
+          "en": [
+            "this morning"
+          ]
+        },
+        "characters": [
+          "今",
+          "朝"
+        ],
+        "pitchAccent": null,
+        "examples": [
+          {
+            "text": "今朝は早く起きました。",
+            "highlight": "今朝",
+            "translations": {
+              "en": "I woke up early this morning."
+            }
+          }
+        ]
+      },
+      {
+        "id": "w-eki",
+        "written": "駅",
+        "reading": "えき",
+        "romaji": "eki",
+        "partOfSpeech": "noun",
+        "jlpt": "N5",
+        "meanings": {
+          "en": [
+            "station"
+          ]
+        },
+        "characters": [
+          "駅"
+        ],
+        "pitchAccent": null,
+        "examples": [
+          {
+            "text": "駅まで歩いて十分です。",
+            "highlight": "駅",
+            "translations": {
+              "en": "It's a ten-minute walk to the station."
+            }
+          }
+        ]
+      },
+      {
+        "id": "w-aruku",
+        "written": "歩く",
+        "reading": "あるく",
+        "romaji": "aruku",
+        "partOfSpeech": "godan verb",
+        "jlpt": "N5",
+        "meanings": {
+          "en": [
+            "to walk"
+          ]
+        },
+        "characters": [
+          "歩",
+          "く"
+        ],
+        "pitchAccent": null,
+        "examples": [
+          {
+            "text": "毎日三十分歩きます。",
+            "highlight": "歩き",
+            "translations": {
+              "en": "I walk for thirty minutes every day."
+            }
+          }
+        ]
+      },
+      {
+        "id": "w-shizuka",
+        "written": "静か",
+        "reading": "しずか",
+        "romaji": "shizuka",
+        "partOfSpeech": "na-adjective",
+        "jlpt": "N5",
+        "meanings": {
+          "en": [
+            "quiet",
+            "calm"
+          ]
+        },
+        "characters": [
+          "静",
+          "か"
+        ],
+        "pitchAccent": null,
+        "examples": [
+          {
+            "text": "図書館は静かです。",
+            "highlight": "静か",
+            "translations": {
+              "en": "The library is quiet."
+            }
+          }
+        ]
+      },
+      {
+        "id": "w-jinkou",
+        "written": "人口",
+        "reading": "じんこう",
+        "romaji": "jinkou",
+        "partOfSpeech": "noun",
+        "jlpt": "N4",
+        "meanings": {
+          "en": [
+            "population"
+          ]
+        },
+        "characters": [
+          "人",
+          "口"
+        ],
+        "pitchAccent": null,
+        "examples": [
+          {
+            "text": "この町の人口は少ないです。",
+            "highlight": "人口",
+            "translations": {
+              "en": "This town has a small population."
+            }
+          }
+        ]
+      },
+      {
+        "id": "w-kisetsu",
+        "written": "季節",
+        "reading": "きせつ",
+        "romaji": "kisetsu",
+        "partOfSpeech": "noun",
+        "jlpt": "N4",
+        "meanings": {
+          "en": [
+            "season"
+          ]
+        },
+        "characters": [
+          "季",
+          "節"
+        ],
+        "pitchAccent": null,
+        "examples": [
+          {
+            "text": "一番好きな季節は秋です。",
+            "highlight": "季節",
+            "translations": {
+              "en": "My favorite season is autumn."
+            }
+          }
+        ]
+      },
+      {
+        "id": "w-yakusoku",
+        "written": "約束",
+        "reading": "やくそく",
+        "romaji": "yakusoku",
+        "partOfSpeech": "noun",
+        "jlpt": "N4",
+        "meanings": {
+          "en": [
+            "promise",
+            "appointment"
+          ]
+        },
+        "characters": [
+          "約",
+          "束"
+        ],
+        "pitchAccent": null,
+        "examples": [
+          {
+            "text": "友達と約束があります。",
+            "highlight": "約束",
+            "translations": {
+              "en": "I have plans with a friend."
+            }
+          }
+        ]
+      },
+      {
+        "id": "w-kuuki",
+        "written": "空気",
+        "reading": "くうき",
+        "romaji": "kuuki",
+        "partOfSpeech": "noun",
+        "jlpt": "N4",
+        "meanings": {
+          "en": [
+            "air",
+            "atmosphere"
+          ]
+        },
+        "characters": [
+          "空",
+          "気"
+        ],
+        "pitchAccent": null,
+        "examples": [
+          {
+            "text": "山の空気はきれいです。",
+            "highlight": "空気",
+            "translations": {
+              "en": "The mountain air is clean."
+            }
+          }
+        ]
+      },
+      {
+        "id": "w-tsumetai",
+        "written": "冷たい",
+        "reading": "つめたい",
+        "romaji": "tsumetai",
+        "partOfSpeech": "i-adjective",
+        "jlpt": "N4",
+        "meanings": {
+          "en": [
+            "cold (to the touch)"
+          ]
+        },
+        "characters": [
+          "冷",
+          "た",
+          "い"
+        ],
+        "pitchAccent": null,
+        "examples": [
+          {
+            "text": "冷たい水を飲みたい。",
+            "highlight": "冷たい",
+            "translations": {
+              "en": "I want to drink cold water."
+            }
+          }
+        ]
+      },
+      {
+        "id": "w-ha",
+        "written": "葉",
+        "reading": "は",
+        "romaji": "ha",
+        "partOfSpeech": "noun",
+        "jlpt": "N3",
+        "meanings": {
+          "en": [
+            "leaf"
+          ]
+        },
+        "characters": [
+          "葉"
+        ],
+        "pitchAccent": null,
+        "examples": [
+          {
+            "text": "秋になると葉が赤くなる。",
+            "highlight": "葉",
+            "translations": {
+              "en": "In autumn the leaves turn red."
+            }
+          }
+        ]
+      },
+      {
+        "id": "w-kazan",
+        "written": "火山",
+        "reading": "かざん",
+        "romaji": "kazan",
+        "partOfSpeech": "noun",
+        "jlpt": "N3",
+        "meanings": {
+          "en": [
+            "volcano"
+          ]
+        },
+        "characters": [
+          "火",
+          "山"
+        ],
+        "pitchAccent": null,
+        "examples": [
+          {
+            "text": "日本には火山がたくさんある。",
+            "highlight": "火山",
+            "translations": {
+              "en": "Japan has many volcanoes."
+            }
+          }
+        ]
+      }
+    ],
+    "phrases": [
+      {
+        "id": "p-nanakorobi",
+        "text": "七転び八起き",
+        "reading": "ななころびやおき",
+        "romaji": "nana korobi ya oki",
+        "kind": "kotowaza",
+        "meanings": {
+          "en": [
+            "Fall seven times, stand up eight."
+          ]
+        },
+        "explanations": {
+          "en": "Keep going, no matter how often you fail."
+        },
+        "characters": [
+          "七",
+          "転",
+          "び",
+          "八",
+          "起",
+          "き"
+        ]
+      },
+      {
+        "id": "p-ishinoue",
+        "text": "石の上にも三年",
+        "reading": "いしのうえにもさんねん",
+        "romaji": "ishi no ue ni mo sannen",
+        "kind": "kotowaza",
+        "meanings": {
+          "en": [
+            "Even a stone gets warm if you sit on it for three years."
+          ]
+        },
+        "explanations": {
+          "en": "Patience and persistence pay off in the end."
+        },
+        "characters": [
+          "石",
+          "の",
+          "上",
+          "に",
+          "も",
+          "三",
+          "年"
+        ]
+      },
+      {
+        "id": "p-ichigo",
+        "text": "一期一会",
+        "reading": "いちごいちえ",
+        "romaji": "ichigo ichie",
+        "kind": "yojijukugo",
+        "meanings": {
+          "en": [
+            "One time, one meeting."
+          ]
+        },
+        "explanations": {
+          "en": "Treasure every encounter — it will never happen the same way again."
+        },
+        "characters": [
+          "一",
+          "期",
+          "一",
+          "会"
+        ]
+      },
+      {
+        "id": "p-juunin",
+        "text": "十人十色",
+        "reading": "じゅうにんといろ",
+        "romaji": "juunin toiro",
+        "kind": "yojijukugo",
+        "meanings": {
+          "en": [
+            "Ten people, ten colors."
+          ]
+        },
+        "explanations": {
+          "en": "Everyone has their own tastes and ways of thinking."
+        },
+        "characters": [
+          "十",
+          "人",
+          "十",
+          "色"
+        ]
+      },
+      {
+        "id": "p-saru",
+        "text": "猿も木から落ちる",
+        "reading": "さるもきからおちる",
+        "romaji": "saru mo ki kara ochiru",
+        "kind": "kotowaza",
+        "meanings": {
+          "en": [
+            "Even monkeys fall from trees."
+          ]
+        },
+        "explanations": {
+          "en": "Even experts make mistakes."
+        },
+        "characters": [
+          "猿",
+          "も",
+          "木",
+          "か",
+          "ら",
+          "落",
+          "ち",
+          "る"
+        ]
+      }
+    ]
+  },
+  "user": {
+    "profile": {
+      "id": "user-mock-001",
+      "displayName": "Aki",
+      "authProvider": "apple",
+      "appleUserId": "mock.apple.000001",
+      "isSignedIn": true,
+      "syncStatus": "synced",
+      "createdAt": "2026-10-30T08:00:00Z"
+    },
+    "settings": {
+      "jlptLevel": "N2",
+      "dailySessionMinutes": 15,
+      "strokeChecking": "standard",
+      "morningReminder": {
+        "enabled": true,
+        "time": "07:30"
+      },
+      "soundAndHaptics": true
+    },
+    "todaySession": {
+      "date": "2026-12-01",
+      "wordId": "w-komorebi",
+      "phraseId": "p-nanakorobi",
+      "steps": [
+        {
+          "kind": "newWord",
+          "status": "done"
+        },
+        {
+          "kind": "write",
+          "status": "done"
+        },
+        {
+          "kind": "copy",
+          "status": "inProgress",
+          "progress": 3,
+          "total": 6
+        },
+        {
+          "kind": "review",
+          "status": "notStarted"
+        }
+      ],
+      "minutesSoFar": 8,
+      "charactersWritten": 4,
+      "wordsReviewed": 0,
+      "strokeAccuracy": 0.88
+    },
+    "sessionHistory": [
+      {
+        "date": "2026-11-01",
+        "wordId": "w-komorebi",
+        "phraseId": "p-nanakorobi",
+        "minutes": 12,
+        "charactersWritten": 8,
+        "wordsReviewed": 6,
+        "strokeAccuracy": 0.78,
+        "sealEarned": true
+      },
+      {
+        "date": "2026-11-02",
+        "wordId": "w-kokage",
+        "phraseId": "p-ishinoue",
+        "minutes": 13,
+        "charactersWritten": 11,
+        "wordsReviewed": 11,
+        "strokeAccuracy": 0.91,
+        "sealEarned": true
+      },
+      {
+        "date": "2026-11-03",
+        "wordId": "w-kawazoi",
+        "phraseId": "p-ichigo",
+        "minutes": 14,
+        "charactersWritten": 8,
+        "wordsReviewed": 8,
+        "strokeAccuracy": 0.87,
+        "sealEarned": true
+      },
+      {
+        "date": "2026-11-05",
+        "wordId": "w-sanroku",
+        "phraseId": "p-juunin",
+        "minutes": 15,
+        "charactersWritten": 11,
+        "wordsReviewed": 13,
+        "strokeAccuracy": 0.83,
+        "sealEarned": true
+      },
+      {
+        "date": "2026-11-06",
+        "wordId": "w-ki",
+        "phraseId": "p-saru",
+        "minutes": 16,
+        "charactersWritten": 8,
+        "wordsReviewed": 10,
+        "strokeAccuracy": 0.79,
+        "sealEarned": true
+      },
+      {
+        "date": "2026-11-07",
+        "wordId": "w-yama",
+        "phraseId": "p-nanakorobi",
+        "minutes": 17,
+        "charactersWritten": 11,
+        "wordsReviewed": 7,
+        "strokeAccuracy": 0.92,
+        "sealEarned": false
+      },
+      {
+        "date": "2026-11-08",
+        "wordId": "w-kawa",
+        "phraseId": "p-ishinoue",
+        "minutes": 12,
+        "charactersWritten": 8,
+        "wordsReviewed": 12,
+        "strokeAccuracy": 0.88,
+        "sealEarned": true
+      },
+      {
+        "date": "2026-11-09",
+        "wordId": "w-hito",
+        "phraseId": "p-ichigo",
+        "minutes": 13,
+        "charactersWritten": 11,
+        "wordsReviewed": 9,
+        "strokeAccuracy": 0.84,
+        "sealEarned": true
+      },
+      {
+        "date": "2026-11-10",
+        "wordId": "w-otona",
+        "phraseId": "p-juunin",
+        "minutes": 14,
+        "charactersWritten": 8,
+        "wordsReviewed": 6,
+        "strokeAccuracy": 0.8,
+        "sealEarned": true
+      },
+      {
+        "date": "2026-11-12",
+        "wordId": "w-ookii",
+        "phraseId": "p-saru",
+        "minutes": 15,
+        "charactersWritten": 11,
+        "wordsReviewed": 11,
+        "strokeAccuracy": 0.93,
+        "sealEarned": true
+      },
+      {
+        "date": "2026-11-13",
+        "wordId": "w-mizu",
+        "phraseId": "p-nanakorobi",
+        "minutes": 16,
+        "charactersWritten": 8,
+        "wordsReviewed": 8,
+        "strokeAccuracy": 0.89,
+        "sealEarned": true
+      },
+      {
+        "date": "2026-11-14",
+        "wordId": "w-ue",
+        "phraseId": "p-ishinoue",
+        "minutes": 17,
+        "charactersWritten": 11,
+        "wordsReviewed": 13,
+        "strokeAccuracy": 0.85,
+        "sealEarned": true
+      },
+      {
+        "date": "2026-11-15",
+        "wordId": "w-kesa",
+        "phraseId": "p-ichigo",
+        "minutes": 12,
+        "charactersWritten": 8,
+        "wordsReviewed": 10,
+        "strokeAccuracy": 0.81,
+        "sealEarned": true
+      },
+      {
+        "date": "2026-11-16",
+        "wordId": "w-eki",
+        "phraseId": "p-juunin",
+        "minutes": 13,
+        "charactersWritten": 11,
+        "wordsReviewed": 7,
+        "strokeAccuracy": 0.94,
+        "sealEarned": true
+      },
+      {
+        "date": "2026-11-17",
+        "wordId": "w-aruku",
+        "phraseId": "p-saru",
+        "minutes": 14,
+        "charactersWritten": 8,
+        "wordsReviewed": 12,
+        "strokeAccuracy": 0.9,
+        "sealEarned": true
+      },
+      {
+        "date": "2026-11-18",
+        "wordId": "w-shizuka",
+        "phraseId": "p-nanakorobi",
+        "minutes": 15,
+        "charactersWritten": 11,
+        "wordsReviewed": 9,
+        "strokeAccuracy": 0.86,
+        "sealEarned": true
+      },
+      {
+        "date": "2026-11-20",
+        "wordId": "w-jinkou",
+        "phraseId": "p-ishinoue",
+        "minutes": 16,
+        "charactersWritten": 8,
+        "wordsReviewed": 6,
+        "strokeAccuracy": 0.82,
+        "sealEarned": true
+      },
+      {
+        "date": "2026-11-21",
+        "wordId": "w-kisetsu",
+        "phraseId": "p-ichigo",
+        "minutes": 17,
+        "charactersWritten": 11,
+        "wordsReviewed": 11,
+        "strokeAccuracy": 0.78,
+        "sealEarned": true
+      },
+      {
+        "date": "2026-11-22",
+        "wordId": "w-yakusoku",
+        "phraseId": "p-juunin",
+        "minutes": 12,
+        "charactersWritten": 8,
+        "wordsReviewed": 8,
+        "strokeAccuracy": 0.91,
+        "sealEarned": true
+      },
+      {
+        "date": "2026-11-23",
+        "wordId": "w-kuuki",
+        "phraseId": "p-saru",
+        "minutes": 13,
+        "charactersWritten": 11,
+        "wordsReviewed": 13,
+        "strokeAccuracy": 0.87,
+        "sealEarned": true
+      },
+      {
+        "date": "2026-11-24",
+        "wordId": "w-tsumetai",
+        "phraseId": "p-nanakorobi",
+        "minutes": 14,
+        "charactersWritten": 8,
+        "wordsReviewed": 10,
+        "strokeAccuracy": 0.83,
+        "sealEarned": true
+      },
+      {
+        "date": "2026-11-26",
+        "wordId": "w-ha",
+        "phraseId": "p-ishinoue",
+        "minutes": 15,
+        "charactersWritten": 11,
+        "wordsReviewed": 7,
+        "strokeAccuracy": 0.79,
+        "sealEarned": true
+      },
+      {
+        "date": "2026-11-27",
+        "wordId": "w-kazan",
+        "phraseId": "p-ichigo",
+        "minutes": 16,
+        "charactersWritten": 8,
+        "wordsReviewed": 12,
+        "strokeAccuracy": 0.92,
+        "sealEarned": true
+      },
+      {
+        "date": "2026-11-28",
+        "wordId": "w-komorebi",
+        "phraseId": "p-juunin",
+        "minutes": 17,
+        "charactersWritten": 11,
+        "wordsReviewed": 9,
+        "strokeAccuracy": 0.88,
+        "sealEarned": true
+      },
+      {
+        "date": "2026-11-29",
+        "wordId": "w-kokage",
+        "phraseId": "p-saru",
+        "minutes": 12,
+        "charactersWritten": 8,
+        "wordsReviewed": 6,
+        "strokeAccuracy": 0.84,
+        "sealEarned": true
+      },
+      {
+        "date": "2026-11-30",
+        "wordId": "w-kawazoi",
+        "phraseId": "p-nanakorobi",
+        "minutes": 14,
+        "charactersWritten": 10,
+        "wordsReviewed": 12,
+        "strokeAccuracy": 0.91,
+        "sealEarned": true
+      }
+    ],
+    "reviewCards": [
+      {
+        "id": "rc-komorebi",
+        "wordId": "w-komorebi",
+        "source": "dailyWord",
+        "addedAt": "2026-11-03T08:00:00Z",
+        "repetitions": 2,
+        "easeFactor": 2.5,
+        "intervalDays": 1,
+        "dueAt": "2026-11-29T00:00:00Z",
+        "lastReviewedAt": "2026-11-28T20:15:00Z",
+        "lastRating": "good",
+        "lastStrokeAccuracy": 0.7
+      },
+      {
+        "id": "rc-kokage",
+        "wordId": "w-kokage",
+        "source": "dailyWord",
+        "addedAt": "2026-11-04T08:00:00Z",
+        "repetitions": 3,
+        "easeFactor": 2.35,
+        "intervalDays": 2,
+        "dueAt": "2026-11-30T00:00:00Z",
+        "lastReviewedAt": "2026-11-28T20:15:00Z",
+        "lastRating": "hard",
+        "lastStrokeAccuracy": 0.76
+      },
+      {
+        "id": "rc-kawazoi",
+        "wordId": "w-kawazoi",
+        "source": "dailyWord",
+        "addedAt": "2026-11-05T08:00:00Z",
+        "repetitions": 4,
+        "easeFactor": 2.2,
+        "intervalDays": 3,
+        "dueAt": "2026-11-30T00:00:00Z",
+        "lastReviewedAt": "2026-11-27T20:15:00Z",
+        "lastRating": "good",
+        "lastStrokeAccuracy": 0.82
+      },
+      {
+        "id": "rc-sanroku",
+        "wordId": "w-sanroku",
+        "source": "dailyWord",
+        "addedAt": "2026-11-06T08:00:00Z",
+        "repetitions": 2,
+        "easeFactor": 2.05,
+        "intervalDays": 4,
+        "dueAt": "2026-12-01T00:00:00Z",
+        "lastReviewedAt": "2026-11-27T20:15:00Z",
+        "lastRating": "again",
+        "lastStrokeAccuracy": 0.88
+      },
+      {
+        "id": "rc-ki",
+        "wordId": "w-ki",
+        "source": "dailyWord",
+        "addedAt": "2026-11-07T08:00:00Z",
+        "repetitions": 3,
+        "easeFactor": 2.5,
+        "intervalDays": 1,
+        "dueAt": "2026-12-01T00:00:00Z",
+        "lastReviewedAt": "2026-11-30T20:15:00Z",
+        "lastRating": "good",
+        "lastStrokeAccuracy": 0.94
+      },
+      {
+        "id": "rc-yama",
+        "wordId": "w-yama",
+        "source": "dailyWord",
+        "addedAt": "2026-11-08T08:00:00Z",
+        "repetitions": 4,
+        "easeFactor": 2.35,
+        "intervalDays": 2,
+        "dueAt": "2026-12-01T00:00:00Z",
+        "lastReviewedAt": "2026-11-29T20:15:00Z",
+        "lastRating": "hard",
+        "lastStrokeAccuracy": 0.7
+      },
+      {
+        "id": "rc-kawa",
+        "wordId": "w-kawa",
+        "source": "dailyWord",
+        "addedAt": "2026-11-09T08:00:00Z",
+        "repetitions": 2,
+        "easeFactor": 2.2,
+        "intervalDays": 3,
+        "dueAt": "2026-12-01T00:00:00Z",
+        "lastReviewedAt": "2026-11-28T20:15:00Z",
+        "lastRating": "good",
+        "lastStrokeAccuracy": 0.76
+      },
+      {
+        "id": "rc-hito",
+        "wordId": "w-hito",
+        "source": "dailyWord",
+        "addedAt": "2026-11-10T08:00:00Z",
+        "repetitions": 3,
+        "easeFactor": 2.05,
+        "intervalDays": 4,
+        "dueAt": "2026-12-01T00:00:00Z",
+        "lastReviewedAt": "2026-11-27T20:15:00Z",
+        "lastRating": "again",
+        "lastStrokeAccuracy": 0.82
+      },
+      {
+        "id": "rc-otona",
+        "wordId": "w-otona",
+        "source": "dailyWord",
+        "addedAt": "2026-11-11T08:00:00Z",
+        "repetitions": 4,
+        "easeFactor": 2.5,
+        "intervalDays": 1,
+        "dueAt": "2026-12-01T00:00:00Z",
+        "lastReviewedAt": "2026-11-30T20:15:00Z",
+        "lastRating": "good",
+        "lastStrokeAccuracy": 0.88
+      },
+      {
+        "id": "rc-ookii",
+        "wordId": "w-ookii",
+        "source": "dailyWord",
+        "addedAt": "2026-11-12T08:00:00Z",
+        "repetitions": 2,
+        "easeFactor": 2.35,
+        "intervalDays": 2,
+        "dueAt": "2026-12-01T00:00:00Z",
+        "lastReviewedAt": "2026-11-29T20:15:00Z",
+        "lastRating": "hard",
+        "lastStrokeAccuracy": 0.94
+      },
+      {
+        "id": "rc-mizu",
+        "wordId": "w-mizu",
+        "source": "dailyWord",
+        "addedAt": "2026-11-13T08:00:00Z",
+        "repetitions": 3,
+        "easeFactor": 2.2,
+        "intervalDays": 3,
+        "dueAt": "2026-12-01T00:00:00Z",
+        "lastReviewedAt": "2026-11-28T20:15:00Z",
+        "lastRating": "good",
+        "lastStrokeAccuracy": 0.7
+      },
+      {
+        "id": "rc-ue",
+        "wordId": "w-ue",
+        "source": "dailyWord",
+        "addedAt": "2026-11-14T08:00:00Z",
+        "repetitions": 4,
+        "easeFactor": 2.05,
+        "intervalDays": 4,
+        "dueAt": "2026-12-01T00:00:00Z",
+        "lastReviewedAt": "2026-11-27T20:15:00Z",
+        "lastRating": "again",
+        "lastStrokeAccuracy": 0.76
+      },
+      {
+        "id": "rc-kesa",
+        "wordId": "w-kesa",
+        "source": "dailyWord",
+        "addedAt": "2026-11-15T08:00:00Z",
+        "repetitions": 4,
+        "easeFactor": 2.6,
+        "intervalDays": 18,
+        "dueAt": "2026-12-02T00:00:00Z",
+        "lastReviewedAt": "2026-11-14T20:15:00Z",
+        "lastRating": "easy",
+        "lastStrokeAccuracy": 0.82
+      },
+      {
+        "id": "rc-eki",
+        "wordId": "w-eki",
+        "source": "dailyWord",
+        "addedAt": "2026-11-16T08:00:00Z",
+        "repetitions": 4,
+        "easeFactor": 2.6,
+        "intervalDays": 19,
+        "dueAt": "2026-12-04T00:00:00Z",
+        "lastReviewedAt": "2026-11-15T20:15:00Z",
+        "lastRating": "easy",
+        "lastStrokeAccuracy": 0.88
+      },
+      {
+        "id": "rc-aruku",
+        "wordId": "w-aruku",
+        "source": "dailyWord",
+        "addedAt": "2026-11-17T08:00:00Z",
+        "repetitions": 4,
+        "easeFactor": 2.6,
+        "intervalDays": 20,
+        "dueAt": "2026-12-06T00:00:00Z",
+        "lastReviewedAt": "2026-11-16T20:15:00Z",
+        "lastRating": "easy",
+        "lastStrokeAccuracy": 0.94
+      },
+      {
+        "id": "rc-shizuka",
+        "wordId": "w-shizuka",
+        "source": "dailyWord",
+        "addedAt": "2026-11-18T08:00:00Z",
+        "repetitions": 4,
+        "easeFactor": 2.6,
+        "intervalDays": 21,
+        "dueAt": "2026-12-08T00:00:00Z",
+        "lastReviewedAt": "2026-11-17T20:15:00Z",
+        "lastRating": "easy",
+        "lastStrokeAccuracy": 0.7
+      },
+      {
+        "id": "rc-jinkou",
+        "wordId": "w-jinkou",
+        "source": "dailyWord",
+        "addedAt": "2026-11-19T08:00:00Z",
+        "repetitions": 4,
+        "easeFactor": 2.6,
+        "intervalDays": 22,
+        "dueAt": "2026-12-10T00:00:00Z",
+        "lastReviewedAt": "2026-11-18T20:15:00Z",
+        "lastRating": "easy",
+        "lastStrokeAccuracy": 0.76
+      },
+      {
+        "id": "rc-kisetsu",
+        "wordId": "w-kisetsu",
+        "source": "dailyWord",
+        "addedAt": "2026-11-20T08:00:00Z",
+        "repetitions": 4,
+        "easeFactor": 2.6,
+        "intervalDays": 23,
+        "dueAt": "2026-12-12T00:00:00Z",
+        "lastReviewedAt": "2026-11-19T20:15:00Z",
+        "lastRating": "easy",
+        "lastStrokeAccuracy": 0.82
+      },
+      {
+        "id": "rc-yakusoku",
+        "wordId": "w-yakusoku",
+        "source": "dailyWord",
+        "addedAt": "2026-11-21T08:00:00Z",
+        "repetitions": 4,
+        "easeFactor": 2.6,
+        "intervalDays": 24,
+        "dueAt": "2026-12-14T00:00:00Z",
+        "lastReviewedAt": "2026-11-20T20:15:00Z",
+        "lastRating": "easy",
+        "lastStrokeAccuracy": 0.88
+      },
+      {
+        "id": "rc-kuuki",
+        "wordId": "w-kuuki",
+        "source": "dailyWord",
+        "addedAt": "2026-11-22T08:00:00Z",
+        "repetitions": 4,
+        "easeFactor": 2.6,
+        "intervalDays": 25,
+        "dueAt": "2026-12-16T00:00:00Z",
+        "lastReviewedAt": "2026-11-21T20:15:00Z",
+        "lastRating": "easy",
+        "lastStrokeAccuracy": 0.94
+      },
+      {
+        "id": "rc-tsumetai",
+        "wordId": "w-tsumetai",
+        "source": "dailyWord",
+        "addedAt": "2026-11-23T08:00:00Z",
+        "repetitions": 4,
+        "easeFactor": 2.6,
+        "intervalDays": 26,
+        "dueAt": "2026-12-18T00:00:00Z",
+        "lastReviewedAt": "2026-11-22T20:15:00Z",
+        "lastRating": "easy",
+        "lastStrokeAccuracy": 0.7
+      },
+      {
+        "id": "rc-ha",
+        "wordId": "w-ha",
+        "source": "dailyWord",
+        "addedAt": "2026-11-24T08:00:00Z",
+        "repetitions": 4,
+        "easeFactor": 2.6,
+        "intervalDays": 27,
+        "dueAt": "2026-12-20T00:00:00Z",
+        "lastReviewedAt": "2026-11-23T20:15:00Z",
+        "lastRating": "easy",
+        "lastStrokeAccuracy": 0.76
+      },
+      {
+        "id": "rc-kazan",
+        "wordId": "w-kazan",
+        "source": "dailyWord",
+        "addedAt": "2026-11-25T08:00:00Z",
+        "repetitions": 4,
+        "easeFactor": 2.6,
+        "intervalDays": 28,
+        "dueAt": "2026-12-22T00:00:00Z",
+        "lastReviewedAt": "2026-11-24T20:15:00Z",
+        "lastRating": "easy",
+        "lastStrokeAccuracy": 0.82
+      }
+    ],
+    "journalEntries": [
+      {
+        "id": "j-20261124",
+        "date": "2026-11-24",
+        "sourceLanguage": "en",
+        "level": "N2",
+        "sourceText": "I went to eat ramen with a friend.",
+        "tokens": [
+          {
+            "text": "友達",
+            "reading": "ともだち"
+          },
+          {
+            "text": "と"
+          },
+          {
+            "text": "ラーメン"
+          },
+          {
+            "text": "を"
+          },
+          {
+            "text": "食",
+            "reading": "た"
+          },
+          {
+            "text": "べに"
+          },
+          {
+            "text": "行",
+            "reading": "い"
+          },
+          {
+            "text": "きました。"
+          }
+        ],
+        "vocabulary": [
+          {
+            "wordId": null,
+            "written": "友達",
+            "reading": "ともだち",
+            "meanings": {
+              "en": [
+                "friend"
+              ]
+            },
+            "selected": true
+          },
+          {
+            "wordId": null,
+            "written": "食べる",
+            "reading": "たべる",
+            "meanings": {
+              "en": [
+                "to eat"
+              ]
+            },
+            "selected": false
+          },
+          {
+            "wordId": null,
+            "written": "行く",
+            "reading": "いく",
+            "meanings": {
+              "en": [
+                "to go"
+              ]
+            },
+            "selected": false
+          }
+        ],
+        "addedToReview": false,
+        "copiedByHand": true,
+        "copiedAt": "2026-11-24T21:40:00Z"
+      },
+      {
+        "id": "j-20261126",
+        "date": "2026-11-26",
+        "sourceLanguage": "en",
+        "level": "N2",
+        "sourceText": "On rainy days I like reading at home.",
+        "tokens": [
+          {
+            "text": "雨",
+            "reading": "あめ"
+          },
+          {
+            "text": "の"
+          },
+          {
+            "text": "日",
+            "reading": "ひ"
+          },
+          {
+            "text": "は"
+          },
+          {
+            "text": "家",
+            "reading": "いえ"
+          },
+          {
+            "text": "で"
+          },
+          {
+            "text": "本",
+            "reading": "ほん"
+          },
+          {
+            "text": "を"
+          },
+          {
+            "text": "読",
+            "reading": "よ"
+          },
+          {
+            "text": "むのが"
+          },
+          {
+            "text": "好",
+            "reading": "す"
+          },
+          {
+            "text": "きです。"
+          }
+        ],
+        "vocabulary": [
+          {
+            "wordId": null,
+            "written": "雨",
+            "reading": "あめ",
+            "meanings": {
+              "en": [
+                "rain"
+              ]
+            },
+            "selected": false
+          },
+          {
+            "wordId": null,
+            "written": "家",
+            "reading": "いえ",
+            "meanings": {
+              "en": [
+                "house",
+                "home"
+              ]
+            },
+            "selected": false
+          },
+          {
+            "wordId": null,
+            "written": "読む",
+            "reading": "よむ",
+            "meanings": {
+              "en": [
+                "to read"
+              ]
+            },
+            "selected": false
+          }
+        ],
+        "addedToReview": false,
+        "copiedByHand": false,
+        "copiedAt": null
+      },
+      {
+        "id": "j-20261129",
+        "date": "2026-11-29",
+        "sourceLanguage": "en",
+        "level": "N2",
+        "sourceText": "Work was busy, and I got a little tired.",
+        "tokens": [
+          {
+            "text": "仕事",
+            "reading": "しごと"
+          },
+          {
+            "text": "が"
+          },
+          {
+            "text": "忙",
+            "reading": "いそが"
+          },
+          {
+            "text": "しくて、"
+          },
+          {
+            "text": "少",
+            "reading": "すこ"
+          },
+          {
+            "text": "し"
+          },
+          {
+            "text": "疲",
+            "reading": "つか"
+          },
+          {
+            "text": "れました。"
+          }
+        ],
+        "vocabulary": [
+          {
+            "wordId": null,
+            "written": "仕事",
+            "reading": "しごと",
+            "meanings": {
+              "en": [
+                "work",
+                "job"
+              ]
+            },
+            "selected": false
+          },
+          {
+            "wordId": null,
+            "written": "忙しい",
+            "reading": "いそがしい",
+            "meanings": {
+              "en": [
+                "busy"
+              ]
+            },
+            "selected": false
+          },
+          {
+            "wordId": null,
+            "written": "疲れる",
+            "reading": "つかれる",
+            "meanings": {
+              "en": [
+                "to get tired"
+              ]
+            },
+            "selected": false
+          }
+        ],
+        "addedToReview": false,
+        "copiedByHand": true,
+        "copiedAt": "2026-11-29T22:05:00Z"
+      }
+    ]
+  },
+  "mockBehavior": {
+    "translateDelayMs": 1200,
+    "translateResult": {
+      "sourceLanguage": "en",
+      "level": "N2",
+      "sourceText": "This morning I walked to the station. The leaves were turning red, and the air was cold.",
+      "tokens": [
+        {
+          "text": "今朝",
+          "reading": "けさ"
+        },
+        {
+          "text": "、"
+        },
+        {
+          "text": "駅",
+          "reading": "えき"
+        },
+        {
+          "text": "まで"
+        },
+        {
+          "text": "歩",
+          "reading": "ある"
+        },
+        {
+          "text": "きました。"
+        },
+        {
+          "text": "葉",
+          "reading": "は"
+        },
+        {
+          "text": "が"
+        },
+        {
+          "text": "赤",
+          "reading": "あか"
+        },
+        {
+          "text": "くなっていて、"
+        },
+        {
+          "text": "空気",
+          "reading": "くうき"
+        },
+        {
+          "text": "が"
+        },
+        {
+          "text": "冷",
+          "reading": "つめ"
+        },
+        {
+          "text": "たかったです。"
+        }
+      ],
+      "vocabulary": [
+        {
+          "wordId": "w-kesa",
+          "written": "今朝",
+          "reading": "けさ",
+          "meanings": {
+            "en": [
+              "this morning"
+            ]
+          },
+          "selected": true
+        },
+        {
+          "wordId": "w-eki",
+          "written": "駅",
+          "reading": "えき",
+          "meanings": {
+            "en": [
+              "station"
+            ]
+          },
+          "selected": true
+        },
+        {
+          "wordId": "w-aruku",
+          "written": "歩く",
+          "reading": "あるく",
+          "meanings": {
+            "en": [
+              "to walk"
+            ]
+          },
+          "selected": false
+        },
+        {
+          "wordId": "w-ha",
+          "written": "葉",
+          "reading": "は",
+          "meanings": {
+            "en": [
+              "leaf"
+            ]
+          },
+          "selected": false
+        },
+        {
+          "wordId": "w-kuuki",
+          "written": "空気",
+          "reading": "くうき",
+          "meanings": {
+            "en": [
+              "air"
+            ]
+          },
+          "selected": true
+        },
+        {
+          "wordId": "w-tsumetai",
+          "written": "冷たい",
+          "reading": "つめたい",
+          "meanings": {
+            "en": [
+              "cold (to the touch)"
+            ]
+          },
+          "selected": false
+        }
+      ]
+    },
+    "signInDelayMs": 600
+  }
+}
