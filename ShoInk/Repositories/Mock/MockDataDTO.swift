@@ -30,7 +30,8 @@ struct MockDataDTO: Decodable {
         let id: String
         let written: String
         let reading: String
-        let romaji: String
+        /// Furigana từng chữ; thiếu → `Word.fallbackFurigana`.
+        let furigana: [Token]?
         let partOfSpeech: String
         let jlpt: String
         let meanings: [String: [String]]

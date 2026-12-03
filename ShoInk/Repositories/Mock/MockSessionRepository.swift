@@ -8,7 +8,8 @@ final class MockSessionRepository: SessionRepository {
     }
 
     func session(on date: Date) async throws -> DailySession {
-        database.todaySession
+        markReviewDoneIfNothingDue(on: date)
+        return database.todaySession
     }
 
     func updateStep(_ kind: DailySession.StepKind, status: DailySession.StepStatus, progress: Int?, on date: Date)
@@ -22,6 +23,7 @@ final class MockSessionRepository: SessionRepository {
         if step.status != .done { step.status = status }
         if let progress { step.progress = progress }
         database.todaySession.steps[index] = step
+        markReviewDoneIfNothingDue(on: date)
         return database.todaySession
     }
 
@@ -35,10 +37,12 @@ final class MockSessionRepository: SessionRepository {
             session.strokeAccuracy = session.strokeAccuracy.map { ($0 + strokeAccuracy) / 2 } ?? strokeAccuracy
         }
         database.todaySession = session
-        return session
+        markReviewDoneIfNothingDue(on: date)
+        return database.todaySession
     }
 
     func completeSession(on date: Date) async throws -> SessionSummary {
+        markReviewDoneIfNothingDue(on: date)
         let session = database.todaySession
         let record = SessionSummary(
             date: database.calendar.startOfDay(for: session.date), wordId: session.wordId,
@@ -69,5 +73,16 @@ final class MockSessionRepository: SessionRepository {
             day = previous
         }
         return count
+    }
+
+    /// Luật: hôm nay không còn thẻ nào đến hạn → bước Ôn tập tính là xong (phiên vẫn hoàn thành được).
+    /// Đọc thẻ từ `MockDatabase` dùng chung (repository không gọi `ReviewRepository`).
+    private func markReviewDoneIfNothingDue(on date: Date) {
+        let hasDueCards = database.reviewCards.contains { $0.isDue(on: date, calendar: database.calendar) }
+        guard !hasDueCards,
+            let index = database.todaySession.steps.firstIndex(where: { $0.kind == .review }),
+            database.todaySession.steps[index].status != .done
+        else { return }
+        database.todaySession.steps[index].status = .done
     }
 }

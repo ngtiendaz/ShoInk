@@ -99,58 +99,92 @@ KANA = {"い": 2, "き": 4, "く": 1, "た": 4, "の": 1, "れ": 2, "び": 3,
         "か": 3, "に": 3, "も": 3, "ら": 2, "ち": 2, "る": 1}
 
 # ---------------------------------------------------------------------------
-# Words. (id, written, reading, romaji, pos, jlpt, meanings_en,
+# Words. (id, written, reading, pos, jlpt, meanings_en,
 #         example_ja, example_highlight, example_en)
+# Romaji is not stored: the app computes it from `reading` (Logic/RomajiConverter).
 # ---------------------------------------------------------------------------
 WORDS = [
-    ("w-komorebi", "木漏れ日", "こもれび", "komorebi", "noun", "N2",
+    ("w-komorebi", "木漏れ日", "こもれび", "noun", "N2",
      ["sunlight filtering through the leaves"],
      "公園の木漏れ日が気持ちいい。", "木漏れ日", "The sunlight through the trees in the park feels lovely."),
-    ("w-kokage", "木陰", "こかげ", "kokage", "noun", "N2", ["shade of a tree"],
+    ("w-kokage", "木陰", "こかげ", "noun", "N2", ["shade of a tree"],
      "木陰で少し休みましょう。", "木陰", "Let's rest a little in the shade of the tree."),
-    ("w-kawazoi", "川沿い", "かわぞい", "kawazoi", "noun", "N2", ["along the river", "riverside"],
+    ("w-kawazoi", "川沿い", "かわぞい", "noun", "N2", ["along the river", "riverside"],
      "川沿いを毎朝走っています。", "川沿い", "I run along the river every morning."),
-    ("w-sanroku", "山麓", "さんろく", "sanroku", "noun", "N1", ["foot of a mountain"],
+    ("w-sanroku", "山麓", "さんろく", "noun", "N1", ["foot of a mountain"],
      "山麓に小さな村がある。", "山麓", "There is a small village at the foot of the mountain."),
-    ("w-ki", "木", "き", "ki", "noun", "N5", ["tree", "wood"],
+    ("w-ki", "木", "き", "noun", "N5", ["tree", "wood"],
      "庭に大きい木があります。", "木", "There is a big tree in the garden."),
-    ("w-yama", "山", "やま", "yama", "noun", "N5", ["mountain"],
+    ("w-yama", "山", "やま", "noun", "N5", ["mountain"],
      "週末に山へ行きます。", "山", "I'm going to the mountains this weekend."),
-    ("w-kawa", "川", "かわ", "kawa", "noun", "N5", ["river"],
+    ("w-kawa", "川", "かわ", "noun", "N5", ["river"],
      "川で魚を釣りました。", "川", "I caught a fish in the river."),
-    ("w-hito", "人", "ひと", "hito", "noun", "N5", ["person", "people"],
+    ("w-hito", "人", "ひと", "noun", "N5", ["person", "people"],
      "あの人は先生です。", "人", "That person is a teacher."),
-    ("w-otona", "大人", "おとな", "otona", "noun", "N5", ["adult", "grown-up"],
+    ("w-otona", "大人", "おとな", "noun", "N5", ["adult", "grown-up"],
      "大人は一枚千円です。", "大人", "Adults are 1,000 yen each."),
-    ("w-ookii", "大きい", "おおきい", "ookii", "i-adjective", "N5", ["big", "large"],
+    ("w-ookii", "大きい", "おおきい", "i-adjective", "N5", ["big", "large"],
      "大きい犬が好きです。", "大きい", "I like big dogs."),
-    ("w-mizu", "水", "みず", "mizu", "noun", "N5", ["water"],
+    ("w-mizu", "水", "みず", "noun", "N5", ["water"],
      "水を一杯ください。", "水", "A glass of water, please."),
-    ("w-ue", "上", "うえ", "ue", "noun", "N5", ["above", "on top of"],
+    ("w-ue", "上", "うえ", "noun", "N5", ["above", "on top of"],
      "机の上に本があります。", "上", "There is a book on the desk."),
-    ("w-kesa", "今朝", "けさ", "kesa", "noun", "N5", ["this morning"],
+    ("w-kesa", "今朝", "けさ", "noun", "N5", ["this morning"],
      "今朝は早く起きました。", "今朝", "I woke up early this morning."),
-    ("w-eki", "駅", "えき", "eki", "noun", "N5", ["station"],
+    ("w-eki", "駅", "えき", "noun", "N5", ["station"],
      "駅まで歩いて十分です。", "駅", "It's a ten-minute walk to the station."),
-    ("w-aruku", "歩く", "あるく", "aruku", "godan verb", "N5", ["to walk"],
+    ("w-aruku", "歩く", "あるく", "godan verb", "N5", ["to walk"],
      "毎日三十分歩きます。", "歩き", "I walk for thirty minutes every day."),
-    ("w-shizuka", "静か", "しずか", "shizuka", "na-adjective", "N5", ["quiet", "calm"],
+    ("w-shizuka", "静か", "しずか", "na-adjective", "N5", ["quiet", "calm"],
      "図書館は静かです。", "静か", "The library is quiet."),
-    ("w-jinkou", "人口", "じんこう", "jinkou", "noun", "N4", ["population"],
+    ("w-jinkou", "人口", "じんこう", "noun", "N4", ["population"],
      "この町の人口は少ないです。", "人口", "This town has a small population."),
-    ("w-kisetsu", "季節", "きせつ", "kisetsu", "noun", "N4", ["season"],
+    ("w-kisetsu", "季節", "きせつ", "noun", "N4", ["season"],
      "一番好きな季節は秋です。", "季節", "My favorite season is autumn."),
-    ("w-yakusoku", "約束", "やくそく", "yakusoku", "noun", "N4", ["promise", "appointment"],
+    ("w-yakusoku", "約束", "やくそく", "noun", "N4", ["promise", "appointment"],
      "友達と約束があります。", "約束", "I have plans with a friend."),
-    ("w-kuuki", "空気", "くうき", "kuuki", "noun", "N4", ["air", "atmosphere"],
+    ("w-kuuki", "空気", "くうき", "noun", "N4", ["air", "atmosphere"],
      "山の空気はきれいです。", "空気", "The mountain air is clean."),
-    ("w-tsumetai", "冷たい", "つめたい", "tsumetai", "i-adjective", "N4", ["cold (to the touch)"],
+    ("w-tsumetai", "冷たい", "つめたい", "i-adjective", "N4", ["cold (to the touch)"],
      "冷たい水を飲みたい。", "冷たい", "I want to drink cold water."),
-    ("w-ha", "葉", "は", "ha", "noun", "N3", ["leaf"],
+    ("w-ha", "葉", "は", "noun", "N3", ["leaf"],
      "秋になると葉が赤くなる。", "葉", "In autumn the leaves turn red."),
-    ("w-kazan", "火山", "かざん", "kazan", "noun", "N3", ["volcano"],
+    ("w-kazan", "火山", "かざん", "noun", "N3", ["volcano"],
      "日本には火山がたくさんある。", "火山", "Japan has many volcanoes."),
 ]
+
+# Per-character furigana: (text, reading) — reading None for kana-only segments.
+# Jukujikun (今朝 → けさ, 大人 → おとな) stays one segment.
+FURIGANA = {
+    "w-komorebi": [("木", "こ"), ("漏", "も"), ("れ", None), ("日", "び")],
+    "w-kokage": [("木", "こ"), ("陰", "かげ")],
+    "w-kawazoi": [("川", "かわ"), ("沿", "ぞ"), ("い", None)],
+    "w-sanroku": [("山", "さん"), ("麓", "ろく")],
+    "w-ki": [("木", "き")],
+    "w-yama": [("山", "やま")],
+    "w-kawa": [("川", "かわ")],
+    "w-hito": [("人", "ひと")],
+    "w-otona": [("大人", "おとな")],
+    "w-ookii": [("大", "おお"), ("きい", None)],
+    "w-mizu": [("水", "みず")],
+    "w-ue": [("上", "うえ")],
+    "w-kesa": [("今朝", "けさ")],
+    "w-eki": [("駅", "えき")],
+    "w-aruku": [("歩", "ある"), ("く", None)],
+    "w-shizuka": [("静", "しず"), ("か", None)],
+    "w-jinkou": [("人", "じん"), ("口", "こう")],
+    "w-kisetsu": [("季", "き"), ("節", "せつ")],
+    "w-yakusoku": [("約", "やく"), ("束", "そく")],
+    "w-kuuki": [("空", "くう"), ("気", "き")],
+    "w-tsumetai": [("冷", "つめ"), ("たい", None)],
+    "w-ha": [("葉", "は")],
+    "w-kazan": [("火", "か"), ("山", "ざん")],
+}
+
+
+def furigana_json(segments):
+    return [{"text": t, "reading": r} if r else {"text": t} for t, r in segments]
+
 
 PHRASES = [
     ("p-nanakorobi", "七転び八起き", "ななころびやおき", "nana korobi ya oki", "kotowaza",
@@ -186,9 +220,9 @@ def build_content():
             "strokes": STROKES.get(ch),
         })
     words = []
-    for (wid, w, r, ro, pos, lv, mean, exja, exhl, exen) in WORDS:
+    for (wid, w, r, pos, lv, mean, exja, exhl, exen) in WORDS:
         words.append({
-            "id": wid, "written": w, "reading": r, "romaji": ro,
+            "id": wid, "written": w, "reading": r, "furigana": furigana_json(FURIGANA[wid]),
             "partOfSpeech": pos, "jlpt": lv, "meanings": {"en": mean},
             "characters": list(w), "pitchAccent": None,
             "examples": [{"text": exja, "highlight": exhl, "translations": {"en": exen}}],
@@ -354,6 +388,11 @@ def validate(data):
         for ch in w["characters"]:
             if ch not in chars:
                 errors.append(f"word {w['id']}: missing character {ch}")
+        seg = w["furigana"]
+        if "".join(x["text"] for x in seg) != w["written"]:
+            errors.append(f"word {w['id']}: furigana text != written")
+        if "".join(x.get("reading") or x["text"] for x in seg) != w["reading"]:
+            errors.append(f"word {w['id']}: furigana reading != reading")
         ex = w["examples"][0]
         if ex["highlight"] not in ex["text"]:
             errors.append(f"word {w['id']}: highlight not in example")
@@ -385,7 +424,7 @@ def main(out):
     chars, words, phrases = build_content()
     user, translation = build_user(words, phrases)
     data = {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "anchorDate": ANCHOR.isoformat(),
         "content": {"characters": chars, "words": words, "phrases": phrases},
         "user": user,

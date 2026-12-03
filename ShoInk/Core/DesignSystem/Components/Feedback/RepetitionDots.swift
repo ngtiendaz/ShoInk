@@ -4,16 +4,25 @@ import SwiftUI
 /// Chấm 8, cách 4; done/current = Shu, pending = Line strong.
 struct RepetitionDots: View {
     var states: [ShoStepState]
+    var accessibilityLabel: LocalizedStringResource?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(states: [ShoStepState]) {
+    /// - Parameter accessibilityLabel: nhãn VoiceOver; mặc định "Repetition <n> of <tổng>".
+    init(states: [ShoStepState], accessibilityLabel: LocalizedStringResource? = nil) {
         self.states = states
+        self.accessibilityLabel = accessibilityLabel
     }
 
     /// `current` 1-based (1…total). Ví dụ lần 1 của 3: `RepetitionDots(current: 1, total: 3)`.
-    init(current: Int, total: Int) {
-        self.init(states: ShoStepState.states(current: current, total: total))
+    init(current: Int, total: Int, accessibilityLabel: LocalizedStringResource? = nil) {
+        self.init(states: ShoStepState.states(current: current, total: total), accessibilityLabel: accessibilityLabel)
+    }
+
+    /// Nhãn VoiceOver mặc định.
+    static func defaultAccessibilityLabel(current: Int, total: Int) -> LocalizedStringResource {
+        LocalizedStringResource(
+            "Repetition \(current) of \(total)", comment: "Writing practice: which repetition of the character")
     }
 
     private var currentNumber: Int {
@@ -30,8 +39,8 @@ struct RepetitionDots: View {
         }
         .animation(reduceMotion ? nil : .easeOut(duration: Metrics.animationDuration), value: states)
         .accessibilityElement()
-        .accessibilityLabel(Text("Repetition \(currentNumber) of \(states.count)",
-                                 comment: "Writing practice: which repetition of the character"))
+        .accessibilityLabel(Text(
+            accessibilityLabel ?? Self.defaultAccessibilityLabel(current: currentNumber, total: states.count)))
     }
 
     private enum Metrics {

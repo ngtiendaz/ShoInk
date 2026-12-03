@@ -10,6 +10,9 @@ struct DesignSystemGallery: View {
                 section("Typography") { typography }
                 section("Spacing") { spacing }
                 section("Radius") { radius }
+                section("Brand card") { brandCards }
+                section("Layout") { layout }
+                section("States") { states }
             }
             .padding(Spacing.screen)
         }
@@ -49,7 +52,7 @@ struct DesignSystemGallery: View {
 
     private var typography: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            ForEach(ShoTextStyle.all, id: \.name) { item in
+            ForEach(ShoTextStyle.all + ShoTextStyle.supplementary, id: \.name) { item in
                 HStack(alignment: .firstTextBaseline) {
                     Text(verbatim: item.name)
                         .shoTextStyle(.uiCaption)
@@ -65,8 +68,10 @@ struct DesignSystemGallery: View {
 
     private var spacing: some View {
         let values: [(String, CGFloat)] = [
-            ("xxs", Spacing.xxs), ("xs", Spacing.xs), ("sm", Spacing.sm), ("md", Spacing.md), ("lg", Spacing.lg),
-            ("xl", Spacing.xl), ("xxl", Spacing.xxl), ("xxxl", Spacing.xxxl), ("top", Spacing.top),
+            ("xxxs", Spacing.xxxs), ("xxs", Spacing.xxs), ("xsPlus", Spacing.xsPlus), ("xs", Spacing.xs),
+            ("smMinus", Spacing.smMinus), ("sm", Spacing.sm), ("mdMinus", Spacing.mdMinus), ("md", Spacing.md),
+            ("lg", Spacing.lg), ("xl", Spacing.xl), ("xlPlus", Spacing.xlPlus), ("xxl", Spacing.xxl),
+            ("xxlPlus", Spacing.xxlPlus), ("xxxl", Spacing.xxxl), ("top", Spacing.top),
         ]
         return VStack(alignment: .leading, spacing: Spacing.xs) {
             ForEach(values, id: \.0) { name, value in
@@ -82,7 +87,8 @@ struct DesignSystemGallery: View {
 
     private var radius: some View {
         let values: [(String, CGFloat)] = [
-            ("xs", Radius.xs), ("sm", Radius.sm), ("md", Radius.md), ("lg", Radius.lg), ("xl", Radius.xl),
+            ("xs", Radius.xs), ("xsPlus", Radius.xsPlus), ("sm", Radius.sm), ("md", Radius.md),
+            ("mdPlus", Radius.mdPlus), ("lg", Radius.lg), ("lgPlus", Radius.lgPlus), ("xl", Radius.xl),
             ("pad", Radius.pad), ("full", Radius.full),
         ]
         return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Spacing.sm), count: 4),
@@ -96,6 +102,53 @@ struct DesignSystemGallery: View {
                     Text(verbatim: name).shoTextStyle(.uiCaption)
                 }
             }
+        }
+    }
+
+    private var brandCards: some View {
+        VStack(spacing: Spacing.sm) {
+            ShoBrandCard(padding: .brandCardLarge, cornerRadius: Radius.lg, sun: nil) {
+                HStack(alignment: .top, spacing: Spacing.lg) {
+                    VerticalText("七転び八起き")
+                    Text(verbatim: "Fall seven times, stand up eight.").shoTextStyle(.uiBodyLarge)
+                }
+            }
+            ShoBrandCard(sun: .topCorner) {
+                Text(verbatim: "sun: .topCorner").shoTextStyle(.uiBody)
+            }
+            ShoBrandCard(sun: .bottomCorner) {
+                Text(verbatim: "sun: .bottomCorner").shoTextStyle(.uiBody)
+            }
+            ShoBrandCard(padding: .brandCardCompact, sun: .topCornerSmall, showsPattern: true) {
+                Text(verbatim: "sun: .topCornerSmall · pattern").shoTextStyle(.uiBody)
+            }
+        }
+    }
+
+    private var layout: some View {
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            SectionHeader(verbatim: "Section header") { Text(verbatim: "12 / 30") }
+            FlowLayout(spacing: Spacing.xsPlus, lineSpacing: Spacing.xsPlus) {
+                ForEach(["今朝", "駅", "歩く", "葉", "赤い", "空気", "冷たい", "紅葉狩り"], id: \.self) {
+                    ShoChip(verbatim: $0, variant: .tag)
+                }
+            }
+            ShoDivider()
+            HStack(alignment: .top, spacing: Spacing.xxl) {
+                VerticalText("七転び八起き").foregroundStyle(Color.sho.textPrimary)
+                VerticalText("一日一字", style: .jpVerticalCaption, characterSpacing: Spacing.xs)
+                    .foregroundStyle(Color.sho.textGold)
+            }
+        }
+    }
+
+    private var states: some View {
+        VStack(spacing: Spacing.sm) {
+            ShoLoadingView()
+                .frame(height: 96)
+            ErrorState(.network) {}
+                .frame(height: 180)
+            InlineError(.unknown) {}
         }
     }
 }

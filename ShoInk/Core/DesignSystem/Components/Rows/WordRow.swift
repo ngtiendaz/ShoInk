@@ -5,11 +5,12 @@ import SwiftUI
 /// Đặt trong một `ShoCard(elevation: .flat)`.
 ///
 ///     WordRow(kanji: "季節", kana: "きせつ", meaning: "season", dueLabel: "today") { open(word) }
+///     WordRow(kanji: k, kana: r, meaning: m, dueLabel: Text(viewModel.dueLabel)) // LocalizedStringResource từ VM
 struct WordRow: View {
     private let kanji: String
     private let kana: String
     private let meaning: String
-    private let dueLabel: LocalizedStringKey?
+    private let dueLabel: Text?
     private let showsChevron: Bool
     private let showsDivider: Bool
     private let action: (() -> Void)?
@@ -17,12 +18,13 @@ struct WordRow: View {
     /// - Parameters:
     ///   - kanji, kana: chữ Nhật (dữ liệu, không dịch).
     ///   - meaning: nghĩa đã chọn theo ngôn ngữ người dùng (nội dung học, không qua String Catalog).
+    ///   - dueLabel: nhãn hạn ôn (chip Tag), đã dựng sẵn — `Text(resource)`; `nil` = không có chip.
     ///   - showsDivider: đường chia phía trên hàng.
     init(
         kanji: String,
         kana: String,
         meaning: String,
-        dueLabel: LocalizedStringKey? = nil,
+        dueLabel: Text? = nil,
         showsChevron: Bool = false,
         showsDivider: Bool = true,
         action: (() -> Void)? = nil
@@ -34,6 +36,22 @@ struct WordRow: View {
         self.showsChevron = showsChevron
         self.showsDivider = showsDivider
         self.action = action
+    }
+
+    /// Nhãn hạn ôn dạng `LocalizedStringResource` (literal ở call site: `dueLabel: "today"`).
+    /// Đừng truyền `"\(string)"` — sẽ tạo key rác `%@`; hãy để ViewModel trả `LocalizedStringResource`.
+    init(
+        kanji: String,
+        kana: String,
+        meaning: String,
+        dueLabel: LocalizedStringResource,
+        showsChevron: Bool = false,
+        showsDivider: Bool = true,
+        action: (() -> Void)? = nil
+    ) {
+        self.init(
+            kanji: kanji, kana: kana, meaning: meaning, dueLabel: Text(dueLabel),
+            showsChevron: showsChevron, showsDivider: showsDivider, action: action)
     }
 
     var body: some View {
@@ -56,7 +74,7 @@ struct WordRow: View {
                     .shoTextStyle(.uiCaption)
                     .foregroundStyle(Color.sho.textSecondary)
                 Text(verbatim: meaning)
-                    .shoTextStyle(.uiBody)
+                    .shoTextStyle(.uiBodySmall)
                     .foregroundStyle(Color.sho.textPrimary)
                     .multilineTextAlignment(.leading)
             }
@@ -87,7 +105,7 @@ private enum Metrics {
     static let dividerHeight: CGFloat = 1
     /// Cột chữ rộng tối thiểu 64 để nghĩa thẳng hàng giữa các dòng.
     static let kanjiMinWidth: CGFloat = 64
-    static let horizontalInset: CGFloat = 2
+    static let horizontalInset: CGFloat = Spacing.xxxs
 }
 
 #Preview {

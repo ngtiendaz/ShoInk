@@ -2,7 +2,12 @@ import SwiftUI
 
 /// Figma: **Selectable Word** — ô chọn từ (JournalEntry "Words in this entry"): chữ + kana + nghĩa,
 /// vòng chọn ở cuối. Đã chọn: viền Ai 1.5 + vòng Ai có dấu ✓; chưa chọn: viền Line + vòng rỗng.
-/// Thường xếp lưới 2 cột (`LazyVGrid`, khoảng cách `Spacing.xs`).
+/// Chữ Klee One SemiBold 22, luôn 1 dòng (không bao giờ ngắt 忙し/い); thẻ giãn cao theo hàng
+/// (`maxHeight: .infinity`) nên xếp bằng `Grid` + `GridRow` để 2 thẻ cùng hàng cao bằng nhau:
+///
+///     Grid(horizontalSpacing: Spacing.xs, verticalSpacing: Spacing.xs) {
+///         ForEach(rows) { row in GridRow { ForEach(row) { SelectableWord(...) } } }
+///     }
 ///
 ///     SelectableWord(kanji: "駅", kana: "えき", meaning: "station", isSelected: picked) { picked.toggle() }
 struct SelectableWord: View {
@@ -26,26 +31,33 @@ struct SelectableWord: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
         Button(action: action) {
-            HStack(spacing: Spacing.xs) {
+            HStack(spacing: Spacing.smMinus) {
                 Text(verbatim: kanji)
                     .shoTextStyle(.kanjiList)
+                    .font(.sho.kanji(size: ShoTextStyle.kanjiList.size, semibold: true))
                     .foregroundStyle(Color.sho.textPrimary)
+                    .lineLimit(1)
+                    .fixedSize()
                     .frame(minWidth: ShoSize.touchMin, alignment: .leading)
+                    .layoutPriority(1)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: kana)
-                        .shoTextStyle(.uiCaption)
+                        .shoTextStyle(.uiTab)
                         .foregroundStyle(Color.sho.textSecondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(Metrics.minimumScale)
                     Text(verbatim: meaning)
                         .shoTextStyle(.uiCallout)
                         .foregroundStyle(Color.sho.textPrimary)
                         .multilineTextAlignment(.leading)
+                        .lineLimit(Metrics.meaningLineLimit)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 checkmark
             }
-            .padding(.vertical, Metrics.verticalPadding)
+            .padding(.vertical, Spacing.smMinus)
             .padding(.horizontal, Spacing.sm)
-            .frame(maxWidth: .infinity, minHeight: ShoSize.touchMin)
+            .frame(maxWidth: .infinity, minHeight: ShoSize.touchMin, maxHeight: .infinity)
             .background(shape.fill(Color.sho.bgSurface))
             .overlay(
                 shape.strokeBorder(
@@ -76,8 +88,9 @@ struct SelectableWord: View {
 private enum Metrics {
     static let border: CGFloat = 1
     static let selectedBorder: CGFloat = 1.5
-    /// Padding dọc 10 (JournalEntry) — không có token khớp.
-    static let verticalPadding: CGFloat = 10
+    /// Nghĩa dài xuống tối đa 2 dòng; kana dài co nhẹ.
+    static let meaningLineLimit = 2
+    static let minimumScale: CGFloat = 0.8
 }
 
 #Preview {
@@ -85,16 +98,22 @@ private enum Metrics {
     let words: [(String, String, String)] = [
         ("今朝", "けさ", "this morning"), ("駅", "えき", "station"),
         ("歩く", "あるく", "to walk"), ("葉", "は", "leaf"),
-        ("空気", "くうき", "air"), ("冷たい", "つめたい", "cold (to the touch)"),
+        ("空気", "くうき", "air"), ("冷たい", "つめたい", "cold (to the touch)"), ("忙しい", "いそがしい", "busy"),
     ]
 
-    LazyVGrid(columns: [GridItem(.flexible(), spacing: Spacing.xs), GridItem(.flexible())], spacing: Spacing.xs) {
-        ForEach(words, id: \.0) { word in
-            SelectableWord(kanji: word.0, kana: word.1, meaning: word.2, isSelected: picked.contains(word.0)) {
-                if picked.contains(word.0) { picked.remove(word.0) } else { picked.insert(word.0) }
+    let rows = stride(from: 0, to: words.count, by: 2).map { Array(words[$0..<min($0 + 2, words.count)]) }
+    Grid(horizontalSpacing: Spacing.xs, verticalSpacing: Spacing.xs) {
+        ForEach(rows, id: \.first!.0) { row in
+            GridRow {
+                ForEach(row, id: \.0) { word in
+                    SelectableWord(kanji: word.0, kana: word.1, meaning: word.2, isSelected: picked.contains(word.0)) {
+                        if picked.contains(word.0) { picked.remove(word.0) } else { picked.insert(word.0) }
+                    }
+                }
             }
         }
     }
+    .fixedSize(horizontal: false, vertical: true)
     .padding(Spacing.screen)
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(Color.sho.bgApp)

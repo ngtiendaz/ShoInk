@@ -20,20 +20,18 @@ struct SessionCompleteView: View {
     private var content: some View {
         switch viewModel.state {
         case .loading:
-            ProgressView()
-                .tint(Color.sho.textOnBrand)
+            ShoLoadingView(tone: .onBrand)
         case .failed(let error):
-            VStack(spacing: Spacing.md) {
-                Text(error.userMessage)
-                    .shoTextStyle(.uiBody)
-                    .foregroundStyle(Color.sho.textOnBrandSecondary)
-                    .multilineTextAlignment(.center)
-                ShoButton("Try again", style: .outlineOnBrand, size: .medium) {
+            VStack(spacing: 0) {
+                ErrorState(error, tone: .onBrand) {
                     Task { await viewModel.load() }
                 }
-                ShoButton("Back to Today", style: .onBrand, size: .medium, action: viewModel.backToToday)
+                ShoButton(
+                    "Back to Today", style: .onBrand, textStyle: .uiButtonBold, fullWidth: true,
+                    action: viewModel.backToToday)
+                    .padding(.horizontal, Spacing.screen)
+                    .padding(.bottom, Spacing.xxl)
             }
-            .padding(.horizontal, Spacing.screen)
         case .loaded(let content):
             loaded(content)
         }
@@ -41,18 +39,20 @@ struct SessionCompleteView: View {
 
     private func loaded(_ content: SessionCompleteViewModel.Content) -> some View {
         VStack(spacing: 0) {
-            VStack(spacing: Metrics.sectionSpacing) {
+            VStack(spacing: Spacing.xlPlus) {
                 Spacer(minLength: 0)
                 seal
                 header(content)
                 stats(content)
-                    .padding(.top, Metrics.statsTopPadding)
+                    .padding(.top, Spacing.xsPlus)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, Metrics.contentSidePadding)
+            .padding(.horizontal, Spacing.xxlPlus)
 
             actions(content)
         }
+        // Khối nút đo khoảng cách từ mép đáy màn hình (Done.dc.html: 40), không cộng thêm safe area.
+        .ignoresSafeArea(.container, edges: .bottom)
     }
 
     private var seal: some View {
@@ -63,10 +63,9 @@ struct SessionCompleteView: View {
     }
 
     private func header(_ content: SessionCompleteViewModel.Content) -> some View {
-        VStack(spacing: Metrics.headerLineSpacing) {
+        VStack(spacing: Spacing.xsPlus) {
             Text(verbatim: "お疲れさまでした")
-                .shoTextStyle(.uiCaption)
-                .tracking(Metrics.greetingTracking)
+                .shoTextStyle(.uiCaptionWide)
                 .foregroundStyle(Color.sho.textGold)
             Text("Session complete")
                 .shoTextStyle(.uiTitle)
@@ -99,34 +98,30 @@ struct SessionCompleteView: View {
     }
 
     private func actions(_ content: SessionCompleteViewModel.Content) -> some View {
-        VStack(spacing: Metrics.buttonSpacing) {
+        VStack(spacing: Spacing.smMinus) {
             Text("Tomorrow: \(content.tomorrowReviewCount) reviews and a new word")
                 .shoTextStyle(.uiCallout)
                 .foregroundStyle(Color.sho.textOnBrandSecondary)
                 .multilineTextAlignment(.center)
-                .padding(.bottom, Metrics.tomorrowBottomPadding)
-            ShoButton("Back to Today", style: .onBrand, fullWidth: true, action: viewModel.backToToday)
+                .padding(.bottom, Spacing.xsPlus)
             ShoButton(
-                "Write a journal entry", style: .outlineOnBrand, leadingIcon: .edit, fullWidth: true,
-                action: viewModel.writeJournalEntry)
+                "Back to Today", style: .onBrand, textStyle: .uiButtonBold, fullWidth: true,
+                action: viewModel.backToToday)
+            ShoButton(
+                "Write a journal entry", style: .outlineOnBrand, size: .largeCompact, leadingIcon: .edit,
+                fullWidth: true, action: viewModel.writeJournalEntry)
         }
         .padding(.horizontal, Spacing.screen)
         .padding(.top, Spacing.md)
-        .padding(.bottom, Spacing.md)
+        .padding(.bottom, Metrics.actionsBottomInset)
     }
 }
 
 private enum Metrics {
-    /// Done.dc.html: mặt trời 220, khối nội dung lề 28, khoảng cách 22.
+    /// Done.dc.html: mặt trời 220 (khối nội dung lề 28 = `Spacing.xxlPlus`, khoảng cách 22 = `Spacing.xlPlus`).
     static let sunDiameter: CGFloat = 220
-    static let contentSidePadding: CGFloat = 28
-    static let sectionSpacing: CGFloat = 22
-    static let headerLineSpacing: CGFloat = 6
-    static let statsTopPadding: CGFloat = 6
-    static let buttonSpacing: CGFloat = 10
-    static let tomorrowBottomPadding: CGFloat = 6
-    /// "お疲れさまでした" giãn chữ 0.2em (12pt).
-    static let greetingTracking: CGFloat = 2.4
+    /// Done.dc.html: nút dưới cùng cách mép đáy màn hình 40 (đo từ mép màn, không phải safe area).
+    static let actionsBottomInset: CGFloat = Spacing.xxxl + Spacing.xxs
 }
 
 #Preview {

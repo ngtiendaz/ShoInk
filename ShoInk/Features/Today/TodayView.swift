@@ -12,11 +12,9 @@ struct TodayView: View {
         Group {
             switch viewModel.state {
             case .loading:
-                ProgressView()
-                    .tint(Color.sho.textSecondary)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                ShoLoadingView()
             case .failed(let error):
-                failure(error)
+                ErrorState(error) { Task { await viewModel.load() } }
             case .loaded(let content):
                 loaded(content)
             }
@@ -78,20 +76,6 @@ struct TodayView: View {
                 SessionProgress(titles: ["New word", "Write", "Copy", "Review"], states: content.stepStates)
             }
         }
-    }
-
-    private func failure(_ error: AppError) -> some View {
-        VStack(spacing: Spacing.md) {
-            Text(error.userMessage)
-                .shoTextStyle(.uiBody)
-                .foregroundStyle(Color.sho.textSecondary)
-                .multilineTextAlignment(.center)
-            ShoButton("Try again", style: .secondary, size: .medium) {
-                Task { await viewModel.load() }
-            }
-        }
-        .padding(Spacing.screen)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 

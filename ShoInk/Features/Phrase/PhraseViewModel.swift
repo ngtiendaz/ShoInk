@@ -150,10 +150,9 @@ final class PhraseViewModel {
                 content = Content(
                     isJournal: false, text: phrase.text, reading: phrase.reading,
                     subtitle: String(
-                        localized: "\(phrase.romaji) · \(Self.kindLabel(phrase.kind))",
+                        localized: "\(phrase.romaji) · \(String(localized: phrase.kind.title))",
                         comment: "Copy the phrase: romaji · kind of phrase"),
-                    meaning: [phrase.meanings.joined, phrase.explanation.current ?? ""]
-                        .filter { !$0.isEmpty }.joined(separator: " "),
+                    meaning: Self.meaningText(phrase),
                     characters: characters, isTodaysPhrase: isToday)
                 // Tiếp tục từ chữ đã chép (chỉ câu hôm nay, bước chưa xong).
                 if isToday, let step = session.step(.copy), step.status != .done {
@@ -168,7 +167,7 @@ final class PhraseViewModel {
                 let characters = try await words.characters(Self.copyableCharacters(entry.japaneseText))
                 content = Content(
                     isJournal: true, text: entry.japaneseText,
-                    reading: entry.tokens.map { $0.reading ?? $0.text }.joined(),
+                    reading: entry.reading,
                     subtitle: entry.date.formatted(date: .long, time: .omitted),
                     meaning: entry.sourceText, characters: characters, isTodaysPhrase: false)
             }
@@ -196,7 +195,9 @@ final class PhraseViewModel {
         }
         // Phase 1: replaced by StrokeMatcher (C4) — mọi nét đều tính là đúng.
         feedback = .correct
-        if let required = requiredStrokes, strokes.count >= required {
+        if let required = requiredStrokes,
+            StrokeCheckPlaceholder.isComplete(drawnStrokes: strokes.count, expectedStrokes: required)
+        {
             scheduleAdvance()
         }
     }
@@ -226,6 +227,11 @@ final class PhraseViewModel {
 
     func retryFinish() async {
         await finish()
+    }
+
+    /// Màn biến mất (vuốt back, chuyển màn): huỷ việc tự sang chữ kế đang chờ.
+    func disappear() {
+        cancelAdvance()
     }
 
     /// "Continue to review": về Today rồi mở tab Review (phiên đã đủ 4 bước → màn Session complete).
@@ -296,9 +302,9 @@ final class PhraseViewModel {
                 try await journal.markCopiedByHand(id, at: now())
                 result = .journalEntry
             }
-            // Phase 1: replaced by StrokeMatcher (C4) — độ chính xác giả cố định.
+            // Phase 1: replaced by StrokeMatcher (C4) — độ chính xác giả (StrokeCheckPlaceholder).
             let session = try await sessions.recordActivity(
-                charactersWritten: count, wordsReviewed: 0, strokeAccuracy: Self.mockStrokeAccuracy, on: now())
+                charactersWritten: count, wordsReviewed: 0, strokeAccuracy: StrokeCheckPlaceholder.accuracy, on: now())
             if content.isTodaysPhrase {
                 result = .todaysPhrase(sessionComplete: session.isComplete)
             }
@@ -308,8 +314,6 @@ final class PhraseViewModel {
         }
     }
 
-    private static let mockStrokeAccuracy = 0.9
-
     // MARK: Helpers
 
     /// Bỏ dấu câu (、。！？「」…), ký hiệu và khoảng trắng — chỉ giữ chữ để chép.
@@ -317,11 +321,14 @@ final class PhraseViewModel {
         text.filter { !$0.isPunctuation && !$0.isSymbol && !$0.isWhitespace }.map(String.init)
     }
 
-    private static func kindLabel(_ kind: Phrase.Kind) -> String {
-        switch kind {
-        case .kotowaza: String(localized: "proverb", comment: "Kind of phrase (ことわざ)")
-        case .yojijukugo: String(localized: "four-character idiom", comment: "Kind of phrase (四字熟語)")
-        case .quote: String(localized: "quote", comment: "Kind of phrase")
-        }
+    /// "Fall seven times, stand up eight — keep going, no matter how often you fail."
+    private static func meaningText(_ phrase: Phrase) -> String {
+        let meaning = phrase.meanings.joined
+        let explanation = phrase.explanation.current ?? ""
+        if meaning.isEmpty { return explanation }
+        if explanation.isEmpty { return meaning }
+        return String(
+            localized: "\(meaning) — \(explanation)",
+            comment: "Copy the phrase: meaning of the phrase — short explanation")
     }
 }

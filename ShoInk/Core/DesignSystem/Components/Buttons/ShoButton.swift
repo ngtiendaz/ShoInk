@@ -4,7 +4,18 @@ import SwiftUI
 /// và **Button On Brand** (On Brand / Outline On Brand — dùng trên nền Ai: Login, Done).
 /// Bo capsule; icon tuỳ chọn ở đầu/cuối; `fullWidth` cho nút đáy màn hình.
 ///
-///     ShoButton("Start writing", style: .primary, trailingIcon: .next, fullWidth: true) { ... }
+/// Cỡ (chiều cao · chữ · bóng):
+/// - `.extraLarge` 58 · 16 · có bóng — CTA chính có icon ("Start writing", "Translate to Japanese").
+/// - `.large` 56 · 16 · có bóng — nút đáy màn hình.
+/// - `.largeCompact` 52 · 15 · có bóng (nếu style có) — nút phụ cạnh nút Large ("Write in your journal").
+/// - `.medium` 40 · 14 · không bóng — nút trong thẻ ("Learn & write").
+/// - `.small` 36 · 12 · không bóng ("Copy it out").
+/// - `.extraSmall` 32 · 12 · không bóng ("Review now").
+///
+/// `textStyle` thay chữ mặc định của cỡ (vd. `.uiButtonBold` cho "Back to Today").
+/// `isLoading`: hiện vòng xoay thay nhãn (giữ nguyên kích thước), bỏ qua chạm.
+///
+///     ShoButton("Start writing", style: .primary, size: .extraLarge, leadingIcon: .edit, fullWidth: true) { ... }
 struct ShoButton: View {
     enum Style: CaseIterable {
         /// Nền Sumi, chữ Washi, bóng Button Primary.
@@ -20,37 +31,46 @@ struct ShoButton: View {
     }
 
     enum Size: CaseIterable {
-        case large, medium, small
+        case extraLarge, large, largeCompact, medium, small, extraSmall
     }
 
     private let title: LocalizedStringKey
     private let style: Style
     private let size: Size
+    private let textStyle: ShoTextStyle?
     private let leadingIcon: ShoIcon?
     private let trailingIcon: ShoIcon?
     private let fullWidth: Bool
+    private let isLoading: Bool
     private let action: () -> Void
 
     init(
         _ title: LocalizedStringKey,
         style: Style = .primary,
         size: Size = .large,
+        textStyle: ShoTextStyle? = nil,
         leadingIcon: ShoIcon? = nil,
         trailingIcon: ShoIcon? = nil,
         fullWidth: Bool = false,
+        isLoading: Bool = false,
         action: @escaping () -> Void
     ) {
         self.title = title
         self.style = style
         self.size = size
+        self.textStyle = textStyle
         self.leadingIcon = leadingIcon
         self.trailingIcon = trailingIcon
         self.fullWidth = fullWidth
+        self.isLoading = isLoading
         self.action = action
     }
 
     var body: some View {
-        Button(action: action) {
+        Button {
+            guard !isLoading else { return }
+            action()
+        } label: {
             HStack(spacing: Spacing.xs) {
                 if let leadingIcon {
                     ShoIconView(leadingIcon, size: size.iconSize)
@@ -61,7 +81,8 @@ struct ShoButton: View {
                 }
             }
         }
-        .buttonStyle(ShoButtonStyle(style: style, size: size, fullWidth: fullWidth))
+        .buttonStyle(ShoButtonStyle(
+            style: style, size: size, fullWidth: fullWidth, textStyle: textStyle, isLoading: isLoading))
     }
 }
 
@@ -73,8 +94,10 @@ struct ShoButton: View {
                     ShoButton("Learn & write", style: style, size: size, trailingIcon: .next) {}
                 }
             }
-            ShoButton("Start writing", style: .primary, leadingIcon: .edit, fullWidth: true) {}
-            ShoButton("Translate to Japanese", style: .accent, fullWidth: true) {}
+            ShoButton("Start writing", style: .primary, size: .extraLarge, leadingIcon: .edit, fullWidth: true) {}
+            ShoButton("Translate to Japanese", style: .accent, size: .extraLarge, textStyle: .uiButtonBold,
+                      fullWidth: true) {}
+            ShoButton("Translating", style: .accent, size: .extraLarge, fullWidth: true, isLoading: true) {}
             ShoButton("Add 3 to review", style: .secondary, fullWidth: true) {}
             ShoButton("Disabled", style: .primary, fullWidth: true) {}
                 .disabled(true)
@@ -86,8 +109,9 @@ struct ShoButton: View {
 
 #Preview("On brand") {
     VStack(spacing: Spacing.sm) {
-        ShoButton("Back to Today", style: .onBrand, fullWidth: true) {}
-        ShoButton("Write in your journal", style: .outlineOnBrand, leadingIcon: .edit, fullWidth: true) {}
+        ShoButton("Back to Today", style: .onBrand, textStyle: .uiButtonBold, fullWidth: true) {}
+        ShoButton("Write in your journal", style: .outlineOnBrand, size: .largeCompact, leadingIcon: .edit,
+                  fullWidth: true) {}
         ShoButton("Copy it out", style: .outlineOnBrand, size: .small, trailingIcon: .next) {}
         ShoButton("Disabled", style: .onBrand, fullWidth: true) {}
             .disabled(true)

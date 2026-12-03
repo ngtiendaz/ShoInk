@@ -14,16 +14,26 @@ struct SessionProgress: View {
     }
 
     var steps: [Step]
+    var accessibilityLabel: LocalizedStringResource
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(steps: [Step]) {
+    /// Nhãn VoiceOver mặc định của cả nhóm.
+    static let defaultAccessibilityLabel = LocalizedStringResource(
+        "Daily session", comment: "Accessibility label for the 4-step session progress")
+
+    init(steps: [Step], accessibilityLabel: LocalizedStringResource = SessionProgress.defaultAccessibilityLabel) {
         self.steps = steps
+        self.accessibilityLabel = accessibilityLabel
     }
 
     /// Ghép 2 mảng cùng độ dài (thừa thì bỏ).
-    init(titles: [LocalizedStringKey], states: [ShoStepState]) {
-        self.steps = zip(titles, states).map { Step($0, state: $1) }
+    init(
+        titles: [LocalizedStringKey],
+        states: [ShoStepState],
+        accessibilityLabel: LocalizedStringResource = SessionProgress.defaultAccessibilityLabel
+    ) {
+        self.init(steps: zip(titles, states).map { Step($0, state: $1) }, accessibilityLabel: accessibilityLabel)
     }
 
     var body: some View {
@@ -48,7 +58,7 @@ struct SessionProgress: View {
         }
         .animation(reduceMotion ? nil : .easeInOut(duration: Metrics.animationDuration), value: steps.map(\.state))
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text("Daily session", comment: "Accessibility label for the 4-step session progress"))
+        .accessibilityLabel(Text(accessibilityLabel))
     }
 
     private func barColor(_ state: ShoStepState) -> Color {
@@ -60,7 +70,7 @@ struct SessionProgress: View {
 
     private enum Metrics {
         /// Main.dc.html: grid gap 6 giữa 4 cột.
-        static let columnGap: CGFloat = 6
+        static let columnGap: CGFloat = Spacing.xsPlus
         static let barHeight: CGFloat = 6
         /// Thanh chưa tới = Washi 18%.
         static let pendingOpacity: Double = 0.18

@@ -3,14 +3,37 @@ import SwiftUI
 /// Kiểu công tắc ShoInk (Figma: Toggle) — track 50×30 capsule, núm 24.
 /// Bật: track Ai, núm Washi. Tắt: track Line strong, núm Paper + shadow segment-thumb.
 /// Nhãn ở leading, công tắc ở trailing. Dùng: `Toggle(...).toggleStyle(.sho)` hoặc `ShoToggle`.
+/// Chỉ công tắc (nhãn do hàng cài đặt tự vẽ): `.toggleStyle(.shoSwitch)` hoặc `.labelsHidden()` —
+/// nhãn vẫn được đọc cho VoiceOver.
 struct ShoToggleStyle: ToggleStyle {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.isEnabled) private var isEnabled
+    /// `false` = chỉ vẽ công tắc (như `.labelsHidden()`).
+    var showsLabel: Bool
+
+    init(showsLabel: Bool = true) {
+        self.showsLabel = showsLabel
+    }
 
     func makeBody(configuration: Configuration) -> some View {
+        ShoToggleBody(configuration: configuration, showsLabel: showsLabel)
+    }
+}
+
+private struct ShoToggleBody: View {
+    let configuration: ToggleStyleConfiguration
+    let showsLabel: Bool
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.labelsVisibility) private var labelsVisibility
+
+    private var isLabelVisible: Bool { showsLabel && labelsVisibility != .hidden }
+
+    var body: some View {
         HStack(spacing: Spacing.sm) {
-            configuration.label
-                .frame(maxWidth: .infinity, alignment: .leading)
+            if isLabelVisible {
+                configuration.label
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
             Capsule()
                 .fill(configuration.isOn ? Color.sho.bgBrand : Color.sho.bgInactive)
                 .frame(width: Metrics.trackWidth, height: Metrics.trackHeight)
@@ -33,6 +56,7 @@ struct ShoToggleStyle: ToggleStyle {
         .sensoryFeedback(.selection, trigger: configuration.isOn)
         .accessibilityRepresentation {
             Toggle(isOn: configuration.$isOn) { configuration.label }
+                .labelsVisibility(.visible)
         }
     }
 
@@ -48,4 +72,21 @@ struct ShoToggleStyle: ToggleStyle {
 
 extension ToggleStyle where Self == ShoToggleStyle {
     static var sho: ShoToggleStyle { ShoToggleStyle() }
+    /// Chỉ công tắc, không vẽ nhãn (nhãn vẫn dùng cho VoiceOver).
+    static var shoSwitch: ShoToggleStyle { ShoToggleStyle(showsLabel: false) }
+}
+
+#Preview {
+    @Previewable @State var isOn = true
+    VStack(spacing: Spacing.md) {
+        Toggle("Sound & haptics", isOn: $isOn).toggleStyle(.sho)
+        HStack {
+            Text("Label drawn by the row")
+            Spacer()
+            Toggle("Sound & haptics", isOn: $isOn).labelsHidden().toggleStyle(.sho)
+        }
+        Toggle("Sound & haptics", isOn: $isOn).toggleStyle(.shoSwitch)
+    }
+    .padding(Spacing.screen)
+    .shoScreenBackground()
 }

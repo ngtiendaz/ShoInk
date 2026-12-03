@@ -10,13 +10,13 @@ struct WritingView: View {
 
     private enum Metrics {
         /// Khoảng từ top bar tới nội dung (spec 22).
-        static let contentTopPadding: CGFloat = 22
+        static let contentTopPadding: CGFloat = Spacing.xlPlus
         /// Khoảng giữa các khối nội dung (spec 14).
-        static let sectionSpacing: CGFloat = 14
+        static let sectionSpacing: CGFloat = Spacing.mdMinus
         /// Khoảng giữa cách đọc và nghĩa (spec 2).
-        static let readingSpacing: CGFloat = 2
+        static let readingSpacing: CGFloat = Spacing.xxxs
         /// Badge trên ô viết cách mép 14.
-        static let badgeInset: CGFloat = 14
+        static let badgeInset: CGFloat = Spacing.mdMinus
         /// Cột chấm lặp lại rộng bằng nút bên trái để bộ chọn chữ nằm giữa.
         static let trailingWidth: CGFloat = ShoSize.touchMin
         static let badgeAnimation: Double = 0.2
@@ -28,23 +28,14 @@ struct WritingView: View {
             case .loading:
                 VStack(spacing: 0) {
                     TopBar(leadingIcon: .close, leadingLabel: "Close", onLeading: viewModel.close)
-                    ProgressView()
-                        .tint(Color.sho.textSecondary)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    ShoLoadingView()
                 }
             case .failed(let error):
-                VStack(spacing: Spacing.md) {
+                VStack(spacing: 0) {
                     TopBar(leadingIcon: .close, leadingLabel: "Close", onLeading: viewModel.close)
-                    Spacer()
-                    Text(error.userMessage)
-                        .shoTextStyle(.uiBody)
-                        .foregroundStyle(Color.sho.textSecondary)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, Spacing.screen)
-                    ShoButton("Try again", style: .secondary, size: .medium) {
+                    ErrorState(error) {
                         Task { await viewModel.load() }
                     }
-                    Spacer()
                 }
             case .loaded(let content):
                 loaded(content)
@@ -52,6 +43,7 @@ struct WritingView: View {
         }
         .shoScreenBackground()
         .task { await viewModel.load() }
+        .onDisappear { viewModel.disappear() }
     }
 
     // MARK: Loaded
@@ -165,14 +157,8 @@ struct WritingView: View {
     }
 
     private func finishErrorView(_ error: AppError) -> some View {
-        HStack(spacing: Spacing.sm) {
-            Text(error.userMessage)
-                .shoTextStyle(.uiCallout)
-                .foregroundStyle(Color.sho.textAccent)
-            Spacer(minLength: 0)
-            ShoButton("Try again", style: .secondary, size: .small) {
-                Task { await viewModel.retryFinish() }
-            }
+        InlineError(error, retryTitle: "Try again") {
+            Task { await viewModel.retryFinish() }
         }
         .padding(.horizontal, Spacing.screen)
         .padding(.bottom, Spacing.sm)

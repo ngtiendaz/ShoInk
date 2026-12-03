@@ -116,7 +116,9 @@ private struct MockMapper {
 
     func word(_ dto: MockDataDTO.Word) -> Word {
         Word(
-            id: dto.id, written: dto.written, reading: dto.reading, romaji: dto.romaji,
+            id: dto.id, written: dto.written, reading: dto.reading,
+            furigana: dto.furigana.map { $0.map { ReadingSegment($0.text, reading: $0.reading) } }
+                ?? Word.fallbackFurigana(written: dto.written, reading: dto.reading),
             partOfSpeech: dto.partOfSpeech, jlpt: JLPTLevel(rawValue: dto.jlpt) ?? .n5,
             meanings: Localized(dto.meanings), characters: dto.characters,
             examples: dto.examples.map {

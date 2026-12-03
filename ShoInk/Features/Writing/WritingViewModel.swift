@@ -93,13 +93,15 @@ final class WritingViewModel {
     var canUndo: Bool { !strokes.isEmpty && !isPlayingAnimation }
     var showsStrokeHint: Bool { mode != .free }
 
-    /// "き" — cách đọc của ký tự hiện tại (kun trước, rồi on; kana = chính nó).
+    /// "き · ki" — cách đọc chính của ký tự hiện tại + romaji (`Kanji.primaryReading`).
     var readingText: String {
         guard let character = currentCharacter else { return "" }
-        if character.kind != .kanji { return character.character }
-        let reading = character.kunyomi.first ?? character.onyomi.first ?? ""
-        // KanjiVG/KANJIDIC đánh dấu okurigana bằng "." (も.れる) → chỉ giữ phần đọc của chữ.
-        return reading.split(separator: ".").first.map(String.init) ?? reading
+        let reading = character.primaryReading
+        let romaji = character.primaryReadingRomaji
+        guard !reading.isEmpty, !romaji.isEmpty else { return reading }
+        return String(
+            localized: "\(reading) · \(romaji)",
+            comment: "Writing practice: reading of the character in kana · romaji (き · ki)")
     }
 
     /// "tree" — nghĩa đầu tiên (kanji) hoặc loại chữ (kana).
@@ -125,10 +127,7 @@ final class WritingViewModel {
 
     var repetitionStates: [ShoStepState] {
         let done = repetitionsDone.indices.contains(currentIndex) ? repetitionsDone[currentIndex] : 0
-        return (0..<Self.repetitionsPerCharacter).map { index in
-            if index < done { return .done }
-            return index == done ? .current : .pending
-        }
+        return ShoStepState.states(count: Self.repetitionsPerCharacter, currentIndex: done)
     }
 
     private func isCharacterDone(at index: Int) -> Bool {
@@ -180,7 +179,9 @@ final class WritingViewModel {
         }
         // Phase 1: replaced by StrokeMatcher (C4) — mọi nét đều tính là đúng.
         feedback = .correct
-        if let required = requiredStrokes, strokes.count >= required {
+        if let required = requiredStrokes,
+            StrokeCheckPlaceholder.isComplete(drawnStrokes: strokes.count, expectedStrokes: required)
+        {
             scheduleAdvance()
         }
     }
@@ -210,6 +211,11 @@ final class WritingViewModel {
 
     func retryFinish() async {
         await finish()
+    }
+
+    /// Màn biến mất (vuốt back, chuyển màn): huỷ việc tự chuyển lần viết đang chờ.
+    func disappear() {
+        cancelAdvance()
     }
 
     // MARK: Flow
@@ -264,10 +270,10 @@ final class WritingViewModel {
             if content.isTodaysWord {
                 try await sessions.updateStep(.write, status: .done, progress: nil, on: now())
             }
-            // Phase 1: replaced by StrokeMatcher (C4) — độ chính xác giả cố định.
+            // Phase 1: replaced by StrokeMatcher (C4) — độ chính xác giả (StrokeCheckPlaceholder).
             try await sessions.recordActivity(
                 charactersWritten: content.characters.count, wordsReviewed: 0,
-                strokeAccuracy: Self.mockStrokeAccuracy, on: now())
+                strokeAccuracy: StrokeCheckPlaceholder.accuracy, on: now())
             if content.isTodaysWord {
                 router.replaceTop(with: .phrase(id: content.todaysPhraseId))
             } else {
@@ -277,6 +283,4 @@ final class WritingViewModel {
             finishError = error as? AppError ?? .unknown
         }
     }
-
-    private static let mockStrokeAccuracy = 0.9
 }

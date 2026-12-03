@@ -3,8 +3,11 @@ import SwiftUI
 /// Figma: **Brand Header** — tiêu đề lớn của màn tab: chữ Nhật Mincho (JP/Display) + tên tiếng Anh,
 /// dòng `eyebrow` phía trên tuỳ chọn (ngày), phụ kiện bên phải (vd. "9 entries") và nội dung bên dưới
 /// (vd. Session Progress của Today).
-/// - `.brand` (Today "今日 Today"): khối nền Ai tràn lên status bar, bo 2 góc dưới, mặt trời Shu lấp ló góc phải.
-/// - `.plain` (Notebook "手帳", Journal "日記"): trên nền Washi của màn; màn tự đặt mặt trời Sun tint nếu cần.
+/// - `.brand` (Today "今日 Today"): khối nền Ai + shippo tràn lên status bar (kể cả trong ScrollView),
+///   bo 2 góc dưới, mặt trời Shu lấp ló góc phải cạnh tiêu đề. Đặt header ở đầu nội dung, trong safe area
+///   (không `ignoresSafeArea`); nền tự kéo lên trên. Chữ: eyebrow UI/Eyebrow Kin, JP/Display, EN UI/Subtitle Mist.
+/// - `.plain` (Notebook "手帳", Journal "日記"): trên nền Washi của màn; JP/Screen Title 40, EN UI/Subtitle Stone;
+///   màn tự đặt mặt trời Sun tint nếu cần.
 ///
 ///     BrandHeader(japanese: "今日", title: "Today", eyebrow: date.formatted(...), style: .brand) {
 ///         SessionProgress(...)
@@ -50,8 +53,9 @@ struct BrandHeader<Accessory: View, Content: View>: View {
                 accessory
                     .shoTextStyle(.uiCaption)
                     .foregroundStyle(style.secondaryColor)
-                    .padding(.bottom, Spacing.xs)
+                    .padding(.bottom, Spacing.xsPlus)
             }
+            .modifier(BrandHeaderSun(isEnabled: style == .brand, trailingInset: style.horizontalPadding))
             content
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -66,20 +70,20 @@ struct BrandHeader<Accessory: View, Content: View>: View {
     }
 
     private var titleBlock: some View {
-        VStack(alignment: .leading, spacing: Spacing.xxs) {
+        VStack(alignment: .leading, spacing: Spacing.xxxs) {
             if let eyebrow {
                 Text(verbatim: eyebrow)
-                    .shoTextStyle(.uiBodyStrong)
+                    .shoTextStyle(.uiEyebrow)
                     .foregroundStyle(style.eyebrowColor)
             }
-            HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.smMinus) {
                 Text(verbatim: japanese)
-                    .shoTextStyle(.jpDisplay)
+                    .shoTextStyle(style.japaneseStyle)
                     .foregroundStyle(style.primaryColor)
                     .lineLimit(1)
                     .fixedSize()
                 Text(title)
-                    .shoTextStyle(.uiBodyLarge)
+                    .shoTextStyle(.uiSubtitle)
                     .foregroundStyle(style.secondaryColor)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -88,31 +92,56 @@ struct BrandHeader<Accessory: View, Content: View>: View {
         .accessibilityAddTraits(.isHeader)
     }
 
+    /// Nền Ai + shippo Washi 7%, bo 2 góc dưới. Kéo dài lên trên `Metrics.topBleed` bằng padding âm
+    /// (không dùng `ignoresSafeArea` — vô tác dụng trong ScrollView) nên luôn phủ status bar,
+    /// kể cả khi kéo nảy (overscroll).
     private var brandBackground: some View {
         let shape = UnevenRoundedRectangle(
             bottomLeadingRadius: Metrics.brandBottomRadius,
             bottomTrailingRadius: Metrics.brandBottomRadius,
             style: .continuous)
-        return ZStack(alignment: .topTrailing) {
+        return ZStack {
             Color.sho.bgBrand
-            Circle()
-                .fill(Color.sho.motifSun)
-                .frame(width: Metrics.sunDiameter, height: Metrics.sunDiameter)
-                .offset(x: Metrics.sunOverhang, y: Metrics.sunTop)
-                .accessibilityHidden(true)
+            ShippoBackground(.dark)
         }
         .clipShape(shape)
-        .ignoresSafeArea(edges: .top)
+        .padding(.top, -Metrics.topBleed)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Mặt trời Shu của header `.brand`: neo vào đáy-phải hàng tiêu đề (nên không bao giờ đè lên
+/// nội dung bên dưới như "N-day streak"), lòi ra ngoài mép phải màn hình `Metrics.sunOverhang`.
+private struct BrandHeaderSun: ViewModifier {
+    let isEnabled: Bool
+    let trailingInset: CGFloat
+
+    func body(content: Content) -> some View {
+        if isEnabled {
+            content.sunMotif(
+                .onBrand,
+                diameter: Metrics.sunDiameter,
+                alignment: .bottomTrailing,
+                insets: EdgeInsets(
+                    top: 0, leading: 0,
+                    bottom: -Metrics.sunBelowTitle,
+                    trailing: -(trailingInset + Metrics.sunOverhang)))
+        } else {
+            content
+        }
     }
 }
 
 private enum Metrics {
     /// Today header: bo 2 góc dưới 32.
     static let brandBottomRadius: CGFloat = 32
-    /// Mặt trời Shu 132, lòi ra ngoài mép phải 36, cách đỉnh 34.
+    /// Mặt trời Shu 132, lòi ra ngoài mép phải 36 (Main.dc.html).
     static let sunDiameter: CGFloat = 132
     static let sunOverhang: CGFloat = 36
-    static let sunTop: CGFloat = 34
+    /// Đáy mặt trời thấp hơn đáy hàng tiêu đề 8 — vẫn cách hàng "streak" (gap 18) 10pt.
+    static let sunBelowTitle: CGFloat = Spacing.xs
+    /// Phần nền kéo lên trên đỉnh header để phủ status bar + vùng nảy khi cuộn.
+    static let topBleed: CGFloat = 1000
 }
 
 extension BrandHeader.Style {
@@ -137,6 +166,13 @@ extension BrandHeader.Style {
         }
     }
 
+    fileprivate var japaneseStyle: ShoTextStyle {
+        switch self {
+        case .brand: .jpDisplay
+        case .plain: .jpScreenTitle
+        }
+    }
+
     fileprivate var horizontalPadding: CGFloat {
         switch self {
         case .brand: Spacing.xxl
@@ -153,7 +189,7 @@ extension BrandHeader.Style {
 
     fileprivate var bottomPadding: CGFloat {
         switch self {
-        case .brand: Spacing.xl
+        case .brand: Spacing.xlPlus
         case .plain: 0
         }
     }

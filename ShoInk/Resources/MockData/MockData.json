@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "anchorDate": "2026-12-01",
   "content": {
     "characters": [
@@ -1025,7 +1025,23 @@
         "id": "w-komorebi",
         "written": "木漏れ日",
         "reading": "こもれび",
-        "romaji": "komorebi",
+        "furigana": [
+          {
+            "text": "木",
+            "reading": "こ"
+          },
+          {
+            "text": "漏",
+            "reading": "も"
+          },
+          {
+            "text": "れ"
+          },
+          {
+            "text": "日",
+            "reading": "び"
+          }
+        ],
         "partOfSpeech": "noun",
         "jlpt": "N2",
         "meanings": {
@@ -1054,7 +1070,16 @@
         "id": "w-kokage",
         "written": "木陰",
         "reading": "こかげ",
-        "romaji": "kokage",
+        "furigana": [
+          {
+            "text": "木",
+            "reading": "こ"
+          },
+          {
+            "text": "陰",
+            "reading": "かげ"
+          }
+        ],
         "partOfSpeech": "noun",
         "jlpt": "N2",
         "meanings": {
@@ -1081,7 +1106,19 @@
         "id": "w-kawazoi",
         "written": "川沿い",
         "reading": "かわぞい",
-        "romaji": "kawazoi",
+        "furigana": [
+          {
+            "text": "川",
+            "reading": "かわ"
+          },
+          {
+            "text": "沿",
+            "reading": "ぞ"
+          },
+          {
+            "text": "い"
+          }
+        ],
         "partOfSpeech": "noun",
         "jlpt": "N2",
         "meanings": {
@@ -1110,7 +1147,16 @@
         "id": "w-sanroku",
         "written": "山麓",
         "reading": "さんろく",
-        "romaji": "sanroku",
+        "furigana": [
+          {
+            "text": "山",
+            "reading": "さん"
+          },
+          {
+            "text": "麓",
+            "reading": "ろく"
+          }
+        ],
         "partOfSpeech": "noun",
         "jlpt": "N1",
         "meanings": {
@@ -1137,7 +1183,12 @@
         "id": "w-ki",
         "written": "木",
         "reading": "き",
-        "romaji": "ki",
+        "furigana": [
+          {
+            "text": "木",
+            "reading": "き"
+          }
+        ],
         "partOfSpeech": "noun",
         "jlpt": "N5",
         "meanings": {
@@ -1164,7 +1215,12 @@
         "id": "w-yama",
         "written": "山",
         "reading": "やま",
-        "romaji": "yama",
+        "furigana": [
+          {
+            "text": "山",
+            "reading": "やま"
+          }
+        ],
         "partOfSpeech": "noun",
         "jlpt": "N5",
         "meanings": {
@@ -1190,7 +1246,12 @@
         "id": "w-kawa",
         "written": "川",
         "reading": "かわ",
-        "romaji": "kawa",
+        "furigana": [
+          {
+            "text": "川",
+            "reading": "かわ"
+          }
+        ],
         "partOfSpeech": "noun",
         "jlpt": "N5",
         "meanings": {
@@ -1216,7 +1277,12 @@
         "id": "w-hito",
         "written": "人",
         "reading": "ひと",
-        "romaji": "hito",
+        "furigana": [
+          {
+            "text": "人",
+            "reading": "ひと"
+          }
+        ],
         "partOfSpeech": "noun",
         "jlpt": "N5",
         "meanings": {
@@ -1243,7 +1309,12 @@
         "id": "w-otona",
         "written": "大人",
         "reading": "おとな",
-        "romaji": "otona",
+        "furigana": [
+          {
+            "text": "大人",
+            "reading": "おとな"
+          }
+        ],
         "partOfSpeech": "noun",
         "jlpt": "N5",
         "meanings": {
@@ -1271,7 +1342,15 @@
         "id": "w-ookii",
         "written": "大きい",
         "reading": "おおきい",
-        "romaji": "ookii",
+        "furigana": [
+          {
+            "text": "大",
+            "reading": "おお"
+          },
+          {
+            "text": "きい"
+          }
+        ],
         "partOfSpeech": "i-adjective",
         "jlpt": "N5",
         "meanings": {
@@ -1300,7 +1379,12 @@
         "id": "w-mizu",
         "written": "水",
         "reading": "みず",
-        "romaji": "mizu",
+        "furigana": [
+          {
+            "text": "水",
+            "reading": "みず"
+          }
+        ],
         "partOfSpeech": "noun",
         "jlpt": "N5",
         "meanings": {
@@ -1326,7 +1410,12 @@
         "id": "w-ue",
         "written": "上",
         "reading": "うえ",
-        "romaji": "ue",
+        "furigana": [
+          {
+            "text": "上",
+            "reading": "うえ"
+          }
+        ],
         "partOfSpeech": "noun",
         "jlpt": "N5",
         "meanings": {
@@ -1353,7 +1442,12 @@
         "id": "w-kesa",
         "written": "今朝",
         "reading": "けさ",
-        "romaji": "kesa",
+        "furigana": [
+          {
+            "text": "今朝",
+            "reading": "けさ"
+          }
+        ],
         "partOfSpeech": "noun",
         "jlpt": "N5",
         "meanings": {
@@ -1380,7 +1474,12 @@
         "id": "w-eki",
         "written": "駅",
         "reading": "えき",
-        "romaji": "eki",
+        "furigana": [
+          {
+            "text": "駅",
+            "reading": "えき"
+          }
+        ],
         "partOfSpeech": "noun",
         "jlpt": "N5",
         "meanings": {
@@ -1406,7 +1505,15 @@
         "id": "w-aruku",
         "written": "歩く",
         "reading": "あるく",
-        "romaji": "aruku",
+        "furigana": [
+          {
+            "text": "歩",
+            "reading": "ある"
+          },
+          {
+            "text": "く"
+          }
+        ],
         "partOfSpeech": "godan verb",
         "jlpt": "N5",
         "meanings": {
@@ -1433,7 +1540,15 @@
         "id": "w-shizuka",
         "written": "静か",
         "reading": "しずか",
-        "romaji": "shizuka",
+        "furigana": [
+          {
+            "text": "静",
+            "reading": "しず"
+          },
+          {
+            "text": "か"
+          }
+        ],
         "partOfSpeech": "na-adjective",
         "jlpt": "N5",
         "meanings": {
@@ -1461,7 +1576,16 @@
         "id": "w-jinkou",
         "written": "人口",
         "reading": "じんこう",
-        "romaji": "jinkou",
+        "furigana": [
+          {
+            "text": "人",
+            "reading": "じん"
+          },
+          {
+            "text": "口",
+            "reading": "こう"
+          }
+        ],
         "partOfSpeech": "noun",
         "jlpt": "N4",
         "meanings": {
@@ -1488,7 +1612,16 @@
         "id": "w-kisetsu",
         "written": "季節",
         "reading": "きせつ",
-        "romaji": "kisetsu",
+        "furigana": [
+          {
+            "text": "季",
+            "reading": "き"
+          },
+          {
+            "text": "節",
+            "reading": "せつ"
+          }
+        ],
         "partOfSpeech": "noun",
         "jlpt": "N4",
         "meanings": {
@@ -1515,7 +1648,16 @@
         "id": "w-yakusoku",
         "written": "約束",
         "reading": "やくそく",
-        "romaji": "yakusoku",
+        "furigana": [
+          {
+            "text": "約",
+            "reading": "やく"
+          },
+          {
+            "text": "束",
+            "reading": "そく"
+          }
+        ],
         "partOfSpeech": "noun",
         "jlpt": "N4",
         "meanings": {
@@ -1543,7 +1685,16 @@
         "id": "w-kuuki",
         "written": "空気",
         "reading": "くうき",
-        "romaji": "kuuki",
+        "furigana": [
+          {
+            "text": "空",
+            "reading": "くう"
+          },
+          {
+            "text": "気",
+            "reading": "き"
+          }
+        ],
         "partOfSpeech": "noun",
         "jlpt": "N4",
         "meanings": {
@@ -1571,7 +1722,15 @@
         "id": "w-tsumetai",
         "written": "冷たい",
         "reading": "つめたい",
-        "romaji": "tsumetai",
+        "furigana": [
+          {
+            "text": "冷",
+            "reading": "つめ"
+          },
+          {
+            "text": "たい"
+          }
+        ],
         "partOfSpeech": "i-adjective",
         "jlpt": "N4",
         "meanings": {
@@ -1599,7 +1758,12 @@
         "id": "w-ha",
         "written": "葉",
         "reading": "は",
-        "romaji": "ha",
+        "furigana": [
+          {
+            "text": "葉",
+            "reading": "は"
+          }
+        ],
         "partOfSpeech": "noun",
         "jlpt": "N3",
         "meanings": {
@@ -1625,7 +1789,16 @@
         "id": "w-kazan",
         "written": "火山",
         "reading": "かざん",
-        "romaji": "kazan",
+        "furigana": [
+          {
+            "text": "火",
+            "reading": "か"
+          },
+          {
+            "text": "山",
+            "reading": "ざん"
+          }
+        ],
         "partOfSpeech": "noun",
         "jlpt": "N3",
         "meanings": {

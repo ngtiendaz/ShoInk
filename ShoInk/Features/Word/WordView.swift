@@ -14,14 +14,19 @@ struct WordView: View {
             Group {
                 switch viewModel.state {
                 case .loading:
-                    ProgressView()
-                        .tint(Color.sho.textSecondary)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    ShoLoadingView()
                 case .failed(let error):
-                    failure(error)
+                    ErrorState(error) { Task { await viewModel.load() } }
                 case .loaded(let content):
                     loaded(content)
                 }
+            }
+        }
+        // Mặt trời Sun tint đặt ở nền màn (không trong ScrollView) để không bị cắt dưới TopBar.
+        .background(alignment: .top) {
+            if case .loaded = viewModel.state {
+                SunMotif(.onLight, diameter: Metrics.sunDiameter)
+                    .padding(.top, Metrics.sunTop)
             }
         }
         .shoScreenBackground()
@@ -63,7 +68,7 @@ struct WordView: View {
         }
         .scrollIndicators(.hidden)
         .safeAreaInset(edge: .bottom) {
-            ShoButton("Start writing", style: .primary, leadingIcon: .edit, fullWidth: true) {
+            ShoButton("Start writing", style: .primary, size: .extraLarge, leadingIcon: .edit, fullWidth: true) {
                 viewModel.startWriting()
             }
             .padding(.horizontal, Spacing.screen)
@@ -81,29 +86,40 @@ struct WordView: View {
 
     private func hero(_ content: WordViewModel.Content) -> some View {
         let word = content.word
-        return VStack(spacing: Metrics.heroGap) {
+        return VStack(spacing: Spacing.smMinus) {
+            // Furigana từng chữ: 木/こ 漏/も れ 日/び.
             FuriganaText(
-                [FuriganaSegment(word.written, reading: word.reading)],
-                baseStyle: .kanjiHero, readingStyle: .kanaReading, alignment: .center)
+                word.furigana.map { FuriganaSegment($0.text, reading: $0.reading) },
+                baseStyle: .kanjiHero, readingStyle: .kanaReading, characterSpacing: Spacing.xxxs,
+                alignment: .center)
             HStack(spacing: Spacing.xs) {
                 Text(verbatim: word.romaji)
                     .shoTextStyle(.uiCallout)
                     .foregroundStyle(Color.sho.textPrimary)
-                ShoChip(verbatim: "\(word.partOfSpeech) · \(word.jlpt.label)", variant: .level)
-                ShoChip("Listen", variant: .status, icon: .listen, action: viewModel.listen)
+                ShoChip(
+                    Text("\(Text(content.partOfSpeech)) · \(word.jlpt.label)", comment: "Part of speech · JLPT level, e.g. \"noun · N2\""),
+                    variant: .level)
+                listenButton
             }
             Text(verbatim: content.meaning)
                 .shoTextStyle(.uiBodyLarge)
                 .foregroundStyle(Color.sho.textPrimary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, Metrics.meaningTop)
+                .padding(.top, Spacing.xxxs)
         }
         .frame(maxWidth: .infinity)
         .padding(.top, Spacing.lg)
-        .sunMotif(
-            .onLight, diameter: Metrics.sunDiameter, alignment: .top,
-            insets: EdgeInsets(top: Metrics.sunTop, leading: 0, bottom: 0, trailing: 0))
+    }
+
+    /// Nút "Listen" (Word.dc.html: nền Ai, cao 34, 13 Regular) — giữ hình 34pt, vùng chạm 44pt.
+    private var listenButton: some View {
+        Button(action: viewModel.listen) {
+            ShoChip("Listen", variant: .promptSelected, icon: .listen)
+                .frame(minHeight: ShoSize.touchMin)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(ShoPressableButtonStyle())
     }
 
     private func charactersSection(_ characters: [WordViewModel.CharacterItem]) -> some View {
@@ -112,10 +128,7 @@ struct WordView: View {
                 .shoTextStyle(.uiOverline)
                 .foregroundStyle(Color.sho.textSecondary)
                 .accessibilityAddTraits(.isHeader)
-            LazyVGrid(
-                columns: Array(repeating: GridItem(.flexible(), spacing: Spacing.xs), count: Metrics.characterColumns),
-                spacing: Spacing.xs
-            ) {
+            LazyVGrid(columns: Self.gridColumns, spacing: Spacing.xs) {
                 ForEach(characters) { item in
                     Button {
                         viewModel.select(item.id)
@@ -133,7 +146,7 @@ struct WordView: View {
     }
 
     private func strokeOrderSection(_ item: WordViewModel.CharacterItem) -> some View {
-        ShoCard(elevation: .flat, padding: Metrics.strokeCardPadding, cornerRadius: Radius.lg) {
+        ShoCard(elevation: .flat, padding: Spacing.mdMinus, cornerRadius: Radius.mdPlus) {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                     Text("Stroke order · \(item.kanji.character)")
@@ -145,18 +158,15 @@ struct WordView: View {
                         .shoTextStyle(.uiCaption)
                         .foregroundStyle(Color.sho.textSecondary)
                 }
-                .padding(.horizontal, Metrics.strokeHeaderInset)
+                .padding(.horizontal, Spacing.xxxs)
 
                 if let strokes = item.kanji.strokes, !strokes.isEmpty {
-                    ScrollView(.horizontal) {
-                        HStack(spacing: Spacing.xs) {
-                            ForEach(strokes.indices, id: \.self) { index in
-                                StrokeOrderTile(strokes: strokes, strokeIndex: index)
-                                    .frame(width: Metrics.strokeTile, height: Metrics.strokeTile)
-                            }
+                    // Lưới 4 cột lấp đầy chiều ngang thẻ; chữ nhiều nét xuống hàng.
+                    LazyVGrid(columns: Self.gridColumns, spacing: Spacing.xs) {
+                        ForEach(strokes.indices, id: \.self) { index in
+                            StrokeOrderTile(strokes: strokes, strokeIndex: index)
                         }
                     }
-                    .scrollIndicators(.hidden)
                 } else {
                     InfoNote("Stroke order coming soon")
                 }
@@ -183,7 +193,7 @@ struct WordView: View {
             ExampleSentenceText(text: example.text, highlight: example.highlight)
             if let translation {
                 Text(verbatim: translation)
-                    .shoTextStyle(.uiBody)
+                    .shoTextStyle(.uiBodySmall)
                     .foregroundStyle(Color.sho.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -192,32 +202,15 @@ struct WordView: View {
         .padding(.horizontal, Spacing.xxs)
     }
 
-    private func failure(_ error: AppError) -> some View {
-        VStack(spacing: Spacing.md) {
-            Text(error.userMessage)
-                .shoTextStyle(.uiBody)
-                .foregroundStyle(Color.sho.textSecondary)
-                .multilineTextAlignment(.center)
-            ShoButton("Try again", style: .secondary, size: .medium) {
-                Task { await viewModel.load() }
-            }
-        }
-        .padding(Spacing.screen)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
+    /// Lưới 4 cột (ký tự + thứ tự nét), gap 8.
+    private static let gridColumns = Array(
+        repeating: GridItem(.flexible(), spacing: Spacing.xs), count: Metrics.gridColumns)
 
     private enum Metrics {
-        /// Word.dc.html: gap 10 trong khối hero.
-        static let heroGap: CGFloat = 10
-        static let meaningTop: CGFloat = 2
-        /// Mặt trời Sun tint 230, giữa trên, cao hơn đỉnh hero một chút (top 92 trên màn).
+        /// Mặt trời Sun tint 230, giữa trên; Word.dc.html: top 92 trên màn = 38 dưới mép safe area (54).
         static let sunDiameter: CGFloat = 230
-        static let sunTop: CGFloat = -24
-        static let characterColumns = 4
-        /// Thẻ thứ tự nét: padding 14, ô nét ~74 (4 ô vừa một hàng trên iPhone 390pt).
-        static let strokeCardPadding: CGFloat = 14
-        static let strokeHeaderInset: CGFloat = 2
-        static let strokeTile: CGFloat = 74
+        static let sunTop: CGFloat = 38
+        static let gridColumns = 4
         /// Dải mờ phía trên nút "Start writing".
         static let ctaFadeEnd: CGFloat = 0.35
     }

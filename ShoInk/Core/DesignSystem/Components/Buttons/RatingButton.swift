@@ -26,8 +26,7 @@ struct RatingButton: View {
         Button(action: action) {
             VStack(spacing: Metrics.lineSpacing) {
                 Text(title)
-                    .shoTextStyle(.uiBodyStrong)
-                    .bold()
+                    .shoTextStyle(.uiCalloutBold)
                     .foregroundStyle(style.titleColor)
                 if let interval {
                     Text(verbatim: interval)
@@ -57,7 +56,7 @@ struct RatingButton: View {
 private enum Metrics {
     static let borderWidth: CGFloat = 1
     /// Design: khoảng cách tiêu đề ↔ khoảng thời gian 2pt.
-    static let lineSpacing: CGFloat = 2
+    static let lineSpacing: CGFloat = Spacing.xxxs
     /// Chuỗi dịch dài (DE/FR) được co nhẹ thay vì cắt.
     static let minimumScale: CGFloat = 0.8
 }

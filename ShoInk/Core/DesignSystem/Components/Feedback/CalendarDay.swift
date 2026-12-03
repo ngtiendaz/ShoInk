@@ -47,7 +47,7 @@ struct CalendarDay: View {
         let text = Text(number, format: .number)
         switch state {
         case .sealed:
-            text.font(.sho.mincho(size: Metrics.sealedNumberSize))
+            text.shoTextStyle(.jpCaption)
                 .foregroundStyle(Color.sho.textOnAccent)
         case .started:
             text.shoTextStyle(.uiCaption)
@@ -56,18 +56,17 @@ struct CalendarDay: View {
             text.shoTextStyle(.uiCaption)
                 .foregroundStyle(Color.sho.textMuted)
         case .today:
-            text.shoTextStyle(.uiCaption)
-                .bold()
+            text.shoTextStyle(.uiCaptionBold)
                 .foregroundStyle(Color.sho.textBrand)
         }
     }
 
     private var accessibilityValue: Text {
         switch state {
-        case .sealed: Text("Sealed")
-        case .started: Text("Started, not sealed")
-        case .missed: Text("Missed")
-        case .today: Text("Today")
+        case .sealed: Text("Sealed", comment: "Calendar day VoiceOver value: session completed")
+        case .started: Text("Started, not sealed", comment: "Calendar day VoiceOver value: session partly done")
+        case .missed: Text("Missed", comment: "Calendar day VoiceOver value: no study")
+        case .today: Text("Today", comment: "Calendar day VoiceOver value: today")
         case .future: Text(verbatim: "")
         }
     }
@@ -76,12 +75,12 @@ struct CalendarDay: View {
 private enum Metrics {
     /// Notebook.dc.html: ô cao 30, bo 10, số 12.
     static let height: CGFloat = 30
-    static let cornerRadius: CGFloat = 10
-    static let sealedNumberSize: CGFloat = 12
+    static let cornerRadius: CGFloat = Radius.xsPlus
     static let borderWidth: CGFloat = 1
     static let todayBorderWidth: CGFloat = 1.5
     static let dash: [CGFloat] = [3, 2]
 }
+
 
 #Preview {
     HStack(spacing: Spacing.xxs) {

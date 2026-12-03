@@ -39,6 +39,7 @@ final class ReviewViewModel {
     private let words: any WordRepository
     private let sessions: any SessionRepository
     private let router: Router
+    private let now: () -> Date
     private var accuracies: [Double] = []
     private var hasLoaded = false
 
@@ -46,12 +47,14 @@ final class ReviewViewModel {
         reviews: any ReviewRepository,
         words: any WordRepository,
         sessions: any SessionRepository,
-        router: Router
+        router: Router,
+        now: @escaping () -> Date = { .now }
     ) {
         self.reviews = reviews
         self.words = words
         self.sessions = sessions
         self.router = router
+        self.now = now
     }
 
     // MARK: - Derived state
@@ -70,8 +73,8 @@ final class ReviewViewModel {
     var progress: Double { total == 0 ? 0 : Double(position) / Double(total) }
 
     /// Độ chính xác thứ tự nét của thẻ hiện tại.
-    // Phase 1: StrokeMatcher (C4) — tạm dùng giá trị giả.
-    var strokeAccuracy: Double { Self.mockStrokeAccuracy }
+    // Phase 1: StrokeMatcher (C4) — tạm dùng giá trị giả chung.
+    var strokeAccuracy: Double { StrokeCheckPlaceholder.accuracy }
 
     let ratings = ReviewRating.allCases
 
@@ -95,7 +98,7 @@ final class ReviewViewModel {
         hasLoaded = true
         if items.isEmpty { phase = .loading }
         do {
-            let cards = try await reviews.dueCards(on: .now)
+            let cards = try await reviews.dueCards(on: now())
             guard !cards.isEmpty else {
                 items = []
                 phase = .empty
@@ -139,7 +142,7 @@ final class ReviewViewModel {
         defer { isRating = false }
         do {
             let accuracy = strokeAccuracy
-            try await reviews.rate(cardId: item.card.id, rating: rating, strokeAccuracy: accuracy, at: .now)
+            try await reviews.rate(cardId: item.card.id, rating: rating, strokeAccuracy: accuracy, at: now())
             accuracies.append(accuracy)
             if currentIndex + 1 < items.count {
                 await show(index: currentIndex + 1)
@@ -170,21 +173,19 @@ final class ReviewViewModel {
     }
 
     private func finishSession() async throws {
-        let now = Date.now
+        let today = now()
         let wordsReviewed = items.count
         let charactersWritten = items.reduce(0) { $0 + $1.characters.count }
         let averageAccuracy = accuracies.isEmpty ? nil : accuracies.reduce(0, +) / Double(accuracies.count)
         try await sessions.recordActivity(
             charactersWritten: charactersWritten, wordsReviewed: wordsReviewed, strokeAccuracy: averageAccuracy,
-            on: now)
-        try await sessions.updateStep(.review, status: .done, progress: nil, on: now)
-        let session = try await sessions.session(on: now)
+            on: today)
+        try await sessions.updateStep(.review, status: .done, progress: nil, on: today)
+        let session = try await sessions.session(on: today)
         items = []
         phase = .finished(wordsReviewed: wordsReviewed)
         if session.isComplete {
             router.push(.sessionComplete)
         }
     }
-
-    private static let mockStrokeAccuracy = 0.92
 }

@@ -39,7 +39,7 @@ struct CreditsView: View {
                 .shoTextStyle(.uiOverline)
                 .foregroundStyle(Color.sho.textSecondary)
                 .padding(.horizontal, Spacing.xxs)
-                .padding(.top, Metrics.sectionTitleTop)
+                .padding(.top, Spacing.xsPlus)
                 .accessibilityAddTraits(.isHeader)
             ShoCard(elevation: .flat, padding: 0) {
                 VStack(spacing: 0) {
@@ -53,7 +53,7 @@ struct CreditsView: View {
     }
 
     private func row(_ credit: CreditsViewModel.Credit, showsDivider: Bool) -> some View {
-        VStack(alignment: .leading, spacing: Metrics.lineGap) {
+        VStack(alignment: .leading, spacing: Spacing.xxxs) {
             HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                 Text(verbatim: credit.name)
                     .shoTextStyle(.uiBodyStrong)
@@ -88,8 +88,6 @@ struct CreditsView: View {
 }
 
 private enum Metrics {
-    static let sectionTitleTop: CGFloat = 6
-    static let lineGap: CGFloat = 2
     static let dividerHeight: CGFloat = 1
 }
 

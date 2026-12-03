@@ -18,6 +18,10 @@ struct JournalEntry: Identifiable, Hashable, Sendable {
 
     /// Câu tiếng Nhật đầy đủ (ghép các token).
     var japaneseText: String { tokens.map(\.text).joined() }
+    /// Cả câu bằng kana (furigana thay cho kanji) — TTS đọc trường này.
+    var reading: String { tokens.map { $0.reading ?? $0.text }.joined() }
+    /// Romaji của cả câu (từ `reading`).
+    var romaji: String { RomajiConverter.romaji(reading) }
     var selectedWords: [JournalWord] { vocabulary.filter(\.isSelected) }
 }
 

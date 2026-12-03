@@ -17,16 +17,13 @@ struct JournalNewView: View {
             }
 
             ScrollView {
-                VStack(alignment: .leading, spacing: Spacing.sm) {
+                VStack(alignment: .leading, spacing: Spacing.mdMinus) {
                     prompts
                     textArea
                     InfoNote("We'll match the translation to your level (\(viewModel.level.label)) so it stays readable.")
                     if let error = viewModel.error {
-                        Text(error.userMessage)
-                            .shoTextStyle(.uiCallout)
-                            .foregroundStyle(Color.sho.textAccentDeep)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.horizontal, Spacing.xxs)
+                        // Nút đáy đổi thành "Try again" — không lặp nút thử lại ở đây.
+                        InlineError(error)
                     }
                 }
                 .padding(.horizontal, Spacing.screen)
@@ -43,18 +40,19 @@ struct JournalNewView: View {
         }
         .shoScreenBackground()
         .task { await viewModel.load() }
+        .onDisappear { viewModel.cancelTranslation() }
     }
 
     // MARK: - Prompts
 
     private var prompts: some View {
-        VStack(alignment: .leading, spacing: Spacing.xxs) {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
             Text("Need an idea?")
                 .shoTextStyle(.uiOverline)
                 .foregroundStyle(Color.sho.textSecondary)
                 .padding(.leading, Spacing.xxs)
                 .accessibilityAddTraits(.isHeader)
-            WrappingHStack(spacing: Spacing.xs, lineSpacing: 0) {
+            FlowLayout(spacing: Spacing.xsPlus, lineSpacing: 0) {
                 ForEach(JournalNewViewModel.Prompt.allCases, id: \.self) { prompt in
                     ShoChip(
                         prompt.title,
@@ -76,7 +74,8 @@ struct JournalNewView: View {
             title: "Write in English",
             placeholder: viewModel.selectedPrompt?.placeholder ?? "Write about your day…",
             helper: "Short is best — 1 to 3 sentences",
-            minHeight: Metrics.textMinHeight
+            minHeight: Metrics.textMinHeight,
+            textStyle: .uiInput
         ) {
             Text("\(viewModel.sentenceCount) / \(JournalNewViewModel.maxSentences)")
                 .foregroundStyle(viewModel.isTooLong ? Color.sho.textAccent : Color.sho.textSecondary)
@@ -90,23 +89,25 @@ struct JournalNewView: View {
 
     private var translateButton: some View {
         Button(action: viewModel.translate) {
-            HStack(spacing: Spacing.xs) {
-                if viewModel.isTranslating {
-                    ProgressView()
-                        .tint(Color.sho.textOnAccent)
-                    Text("Translating…")
-                } else {
-                    Text(verbatim: "あ")
-                        .font(.sho.jpTitle)
-                        .accessibilityHidden(true)
-                    Text(viewModel.error == nil ? "Translate to Japanese" : "Try again")
-                }
+            HStack(spacing: Spacing.smMinus) {
+                Text(verbatim: "あ")
+                    .font(.sho.jpSentence)
+                    .accessibilityHidden(true)
+                translateLabel
             }
         }
-        .buttonStyle(ShoButtonStyle(style: .accent, size: .large, fullWidth: true))
-        // Đang dịch: giữ nút sáng để hiện tiến trình (VM bỏ qua lần bấm thêm).
+        .buttonStyle(
+            ShoButtonStyle(
+                style: .accent, size: .extraLarge, fullWidth: true, textStyle: .uiButtonBold,
+                isLoading: viewModel.isTranslating))
+        // Đang dịch: giữ nút sáng để hiện vòng xoay (VM bỏ qua lần bấm thêm).
         .disabled(!viewModel.canTranslate && !viewModel.isTranslating)
-        .accessibilityAddTraits(viewModel.isTranslating ? .updatesFrequently : [])
+        .accessibilityLabel(translateLabel)
+    }
+
+    private var translateLabel: Text {
+        if viewModel.isTranslating { return Text("Translating…") }
+        return Text(viewModel.error == nil ? "Translate to Japanese" : "Try again")
     }
 }
 

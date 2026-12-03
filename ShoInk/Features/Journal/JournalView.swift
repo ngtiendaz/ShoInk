@@ -10,13 +10,13 @@ struct JournalView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.sm) {
+            VStack(alignment: .leading, spacing: Spacing.mdMinus) {
                 header
                 writeCard
                 content
             }
             .padding(.horizontal, Spacing.screen)
-            .padding(.top, Metrics.topPadding)
+            .padding(.top, Spacing.xsPlus)
             .padding(.bottom, ShoSize.tabBarContentInset)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(alignment: .topTrailing) {
@@ -44,34 +44,26 @@ struct JournalView: View {
     // MARK: - Write CTA
 
     private var writeCard: some View {
-        let shape = RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
-        return Button(action: viewModel.writeEntry) {
-            HStack(spacing: Spacing.sm) {
-                ShoIconView(.add, size: ShoSize.iconMedium)
-                    .foregroundStyle(Color.sho.textBrand)
-                    .frame(width: ShoSize.touchMin, height: ShoSize.touchMin)
-                    .background(Circle().fill(Color.sho.bgApp))
-                VStack(alignment: .leading, spacing: Metrics.titleGap) {
-                    Text("Write today's entry")
-                        .shoTextStyle(.uiButton)
-                        .foregroundStyle(Color.sho.textOnBrand)
-                    Text("In English — we'll turn it into Japanese")
-                        .shoTextStyle(.uiCallout)
-                        .foregroundStyle(Color.sho.textOnBrandSecondary)
+        Button(action: viewModel.writeEntry) {
+            ShoBrandCard(sun: .bottomCorner) {
+                HStack(spacing: Spacing.mdMinus) {
+                    ShoIconView(.add, size: ShoSize.iconMedium)
+                        .foregroundStyle(Color.sho.textBrand)
+                        .frame(width: ShoSize.touchMin, height: ShoSize.touchMin)
+                        .background(Circle().fill(Color.sho.bgApp))
+                    VStack(alignment: .leading, spacing: Spacing.xxxs) {
+                        Text("Write today's entry")
+                            .shoTextStyle(.uiButtonBold)
+                            .foregroundStyle(Color.sho.textOnBrand)
+                        Text("In English — we'll turn it into Japanese")
+                            .shoTextStyle(.uiCallout)
+                            .foregroundStyle(Color.sho.textOnBrandSecondary)
+                    }
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
                 }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
             }
-            .padding(.vertical, Spacing.lg)
-            .padding(.horizontal, Spacing.xl)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.sho.bgBrand)
-            .sunMotif(
-                .onBrand, diameter: Metrics.ctaSunDiameter, alignment: .bottomTrailing,
-                insets: EdgeInsets(top: 0, leading: 0, bottom: -Metrics.ctaSunBottom, trailing: -Metrics.ctaSunTrailing))
-            .clipShape(shape)
-            .contentShape(shape)
         }
         .buttonStyle(ShoPressableButtonStyle())
         .accessibilityElement(children: .combine)
@@ -83,22 +75,11 @@ struct JournalView: View {
     private var content: some View {
         switch viewModel.state {
         case .loading:
-            ProgressView()
-                .tint(Color.sho.textSecondary)
-                .frame(maxWidth: .infinity)
+            ShoLoadingView()
                 .padding(.top, Spacing.xxl)
         case .failed(let error):
-            VStack(spacing: Spacing.sm) {
-                Text(error.userMessage)
-                    .shoTextStyle(.uiBody)
-                    .foregroundStyle(Color.sho.textSecondary)
-                    .multilineTextAlignment(.center)
-                ShoButton("Try again", style: .secondary, size: .medium) {
-                    Task { await viewModel.load() }
-                }
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.top, Spacing.xxl)
+            ErrorState(error) { Task { await viewModel.load() } }
+                .padding(.top, Spacing.xxl)
         case .loaded(let content):
             if content.isEmpty {
                 emptyState
@@ -146,17 +127,10 @@ struct JournalView: View {
 }
 
 private enum Metrics {
-    /// Journal.dc.html: nội dung bắt đầu 60 từ đỉnh (≈ 6 dưới status bar 54).
-    static let topPadding: CGFloat = 6
     /// Mặt trời Sun tint 150, lòi ra mép phải 50, đỉnh ở 36 (tức −18 so với safe area).
     static let sunDiameter: CGFloat = 150
     static let sunOverhang: CGFloat = 50
     static let sunTop: CGFloat = -18
-    /// Mặt trời Shu trong thẻ CTA: 110, lòi ra phải 26, dưới 40.
-    static let ctaSunDiameter: CGFloat = 110
-    static let ctaSunTrailing: CGFloat = 26
-    static let ctaSunBottom: CGFloat = 40
-    static let titleGap: CGFloat = 2
 }
 
 #Preview {

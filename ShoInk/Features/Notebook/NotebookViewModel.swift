@@ -29,8 +29,18 @@ final class NotebookViewModel {
         let kanji: String
         let kana: String
         let meaning: String
-        /// "today", "yesterday", "3 days ago".
-        let dueLabel: String
+        /// Số ngày đã quá hạn (0 = đến hạn hôm nay).
+        let overdueDays: Int
+
+        /// "today", "yesterday", "3 days ago" — qua String Catalog (plural cho "%lld days ago").
+        var dueLabel: LocalizedStringResource {
+            switch overdueDays {
+            case 0: LocalizedStringResource("today", comment: "Notebook due label: card is due today")
+            case 1: LocalizedStringResource("yesterday", comment: "Notebook due label: card was due yesterday")
+            default:
+                LocalizedStringResource("\(overdueDays) days ago", comment: "Notebook due label: days overdue")
+            }
+        }
     }
 
     struct Content: Hashable {
@@ -59,6 +69,7 @@ final class NotebookViewModel {
     private let sessions: any SessionRepository
     private let router: Router
     private let calendar: Calendar
+    private let now: () -> Date
     private var hasLoaded = false
 
     init(
@@ -66,13 +77,15 @@ final class NotebookViewModel {
         words: any WordRepository,
         sessions: any SessionRepository,
         router: Router,
-        calendar: Calendar = .current
+        calendar: Calendar = .current,
+        now: @escaping () -> Date = { .now }
     ) {
         self.reviews = reviews
         self.words = words
         self.sessions = sessions
         self.router = router
         self.calendar = calendar
+        self.now = now
     }
 
     var isTabSelected: Bool { router.selectedTab == .notebook }
@@ -89,7 +102,7 @@ final class NotebookViewModel {
         hasLoaded = true
         if case .failed = state { state = .loading }
         do {
-            let now = Date.now
+            let now = now()
             let cards = try await reviews.allCards()
             let dueCards = try await reviews.dueCards(on: now)
             let history = try await sessions.history()
@@ -117,7 +130,7 @@ final class NotebookViewModel {
                         guard let word = wordsById[card.wordId] else { return nil }
                         return DueWord(
                             id: card.id, kanji: word.written, kana: word.reading, meaning: word.meanings.joined,
-                            dueLabel: dueLabel(for: card.dueAt, now: now))
+                            overdueDays: overdueDays(for: card.dueAt, now: now))
                     }))
         } catch {
             state = .failed(error as? AppError ?? .unknown)
@@ -180,19 +193,11 @@ final class NotebookViewModel {
         return Array(symbols[first...] + symbols[..<first])
     }
 
-    private func dueLabel(for dueAt: Date, now: Date) -> String {
+    /// Số ngày đã quá hạn tính theo ngày lịch (thẻ đến hạn hôm nay hoặc sớm hơn → ≥ 0).
+    private func overdueDays(for dueAt: Date, now: Date) -> Int {
         let days = calendar.dateComponents(
-            [.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: dueAt)
+            [.day], from: calendar.startOfDay(for: dueAt), to: calendar.startOfDay(for: now)
         ).day ?? 0
-        return Self.relativeFormatter.localizedString(from: DateComponents(day: min(days, 0)))
+        return max(days, 0)
     }
-
-    /// "today" / "yesterday" / "3 days ago" — theo ngôn ngữ của app.
-    private static let relativeFormatter: RelativeDateTimeFormatter = {
-        let formatter = RelativeDateTimeFormatter()
-        formatter.dateTimeStyle = .named
-        formatter.unitsStyle = .full
-        formatter.formattingContext = .middleOfSentence
-        return formatter
-    }()
 }

@@ -13,9 +13,9 @@ struct WordOfTheDayCard: View {
 
     var body: some View {
         ShoCard(padding: Spacing.card) {
-            VStack(alignment: .leading, spacing: Metrics.gap) {
+            VStack(alignment: .leading, spacing: Spacing.smMinus) {
                 HStack {
-                    HStack(spacing: Metrics.diamondGap) {
+                    HStack(spacing: Spacing.xsPlus) {
                         Rectangle()
                             .fill(Color.sho.textAccent)
                             .frame(width: Metrics.diamond, height: Metrics.diamond)
@@ -51,6 +51,7 @@ struct WordOfTheDayCard: View {
                         .shoTextStyle(.uiCaption)
                         .foregroundStyle(Color.sho.textSecondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                    // Main.dc.html: cao 40, 14 Medium, không shadow (= cỡ .medium).
                     ShoButton("Learn & write", style: .primary, size: .medium, trailingIcon: .next, action: onLearn)
                 }
                 .padding(.top, Spacing.xxs)
@@ -59,11 +60,8 @@ struct WordOfTheDayCard: View {
     }
 
     private enum Metrics {
-        /// Main.dc.html: gap 10 giữa các dòng của thẻ.
-        static let gap: CGFloat = 10
         /// Hình thoi Shu 6×6 trước overline.
         static let diamond: CGFloat = 6
-        static let diamondGap: CGFloat = 6
         static let minimumScale: CGFloat = 0.6
     }
 }

@@ -29,13 +29,13 @@ struct JournalCard: View {
                         .foregroundStyle(Color.sho.textSecondary)
                     Spacer(minLength: Spacing.xs)
                     if copiedByHand {
-                        HankoSeal("書", size: .small, accessibilityLabel: "Copied by hand")
+                        HankoSeal("書", size: .extraSmall, accessibilityLabel: "Copied by hand")
                     }
                 }
                 .frame(minHeight: Metrics.headerMinHeight)
 
                 Text(verbatim: japanese)
-                    .shoTextStyle(.jpSentence)
+                    .shoTextStyle(.jpSentenceSmall)
                     .foregroundStyle(Color.sho.textPrimary)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -47,7 +47,8 @@ struct JournalCard: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 if wordCount > 0 {
-                    ShoChip("\(wordCount) new words", variant: .level)
+                    // Thiết kế: 11 Regular (chip Level mặc định 11 Bold).
+                    ShoChip(Text("\(wordCount) new words"), variant: .level, textStyle: .uiTab)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -65,8 +66,8 @@ struct JournalCard: View {
 
 private enum Metrics {
     static let borderWidth: CGFloat = 1
-    /// Hàng ngày cao bằng con dấu nhỏ (30) để thẻ có/không có dấu cao bằng nhau.
-    static let headerMinHeight: CGFloat = 30
+    /// Hàng ngày cao bằng con dấu `.extraSmall` (26) để thẻ có/không có dấu cao bằng nhau.
+    static let headerMinHeight: CGFloat = 26
 }
 
 #Preview {

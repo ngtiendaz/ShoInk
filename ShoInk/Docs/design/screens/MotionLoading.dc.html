@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Loading &amp; reload</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&amp;family=Klee+One:wght@400;600&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@property --n{syntax:'<integer>';initial-value:0;inherits:false}
+.bd{width:1800px;box-sizing:border-box;padding:48px 40px;background:#EBE5D8;color:#1C1C1C;font-family:'Zen Kaku Gothic New',sans-serif}
+.bd h1{margin:0;font-family:'Shippori Mincho',serif;font-size:40px;font-weight:800}
+.sub{font-size:15px;color:#6B665E;margin-top:6px}
+.cols{display:grid;grid-template-columns:repeat(4,390px);gap:40px;margin-top:32px}
+.ph{width:390px;height:844px;position:relative;overflow:hidden;border-radius:44px;background:#F5F1E8;box-shadow:0 14px 40px rgba(30,43,69,.16)}
+.bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cap{margin-top:20px;font-size:13px;line-height:1.65;color:#3A3732}
+.cap b.t{display:block;font-size:16px;color:#1C1C1C;margin-bottom:4px}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#6B665E}
+.btn{border:1px solid #D9CFBC;background:#FFFDF8;border-radius:18px;height:32px;padding:0 14px;font:500 12px 'Zen Kaku Gothic New';color:#1E2B45;cursor:pointer;margin-top:10px}
+.cardp{background:#FFFDF8;border:1px solid #E8E1D3;border-radius:22px}
+.tab{position:absolute;left:20px;right:20px;bottom:28px;height:64px;border-radius:32px;background:#FFFDF8;border:1px solid #E8E1D3;box-shadow:0 8px 24px rgba(30,43,69,.10);display:flex;justify-content:space-around;align-items:center;font-size:10px;color:#6B665E}
+.tab i{font-style:normal;display:flex;flex-direction:column;align-items:center;gap:4px}.tab i:before{content:'';width:20px;height:20px;border-radius:6px;border:1.6px solid currentColor;box-sizing:border-box}
+.tab i.on{color:#1E2B45;font-weight:700}
+/* ensō loader */
+.enso path{stroke-dasharray:100;stroke-dashoffset:100;animation:enso 1.6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes enso{0%{stroke-dashoffset:100;opacity:1}55%{stroke-dashoffset:8;opacity:1}80%{stroke-dashoffset:8;opacity:0}100%{stroke-dashoffset:100;opacity:0}}
+.dots span{display:inline-block;width:8px;height:8px;border-radius:4px;background:#1E2B45;margin:0 4px;animation:dot 1.2s ease-in-out infinite}
+.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+@keyframes dot{0%,100%{opacity:.2}50%{opacity:1}}
+/* skeleton */
+.sk{background:#ECE5D7;border-radius:14px;position:relative;overflow:hidden}
+.sk:after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,253,248,.75) 50%,transparent 70%);transform:translateX(-100%);animation:sh 1.4s ease-in-out infinite}
+@keyframes sh{to{transform:translateX(100%)}}
+.run .skl{animation:out .3s ease-out 1.8s both}
+@keyframes out{to{opacity:0}}
+.run .st{animation:stIn .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes stIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.run .cnt{animation:cnt .5s ease-out 2.6s both}
+.cnt{counter-reset:n var(--n)}.cnt:after{content:counter(n)}
+@keyframes cnt{from{--n:5}to{--n:6}}
+/* pull to refresh */
+.run .list{animation:pull 3.6s cubic-bezier(.34,1.1,.64,1) both}
+@keyframes pull{0%{transform:none}22%{transform:translateY(84px)}78%{transform:translateY(64px)}92%,100%{transform:none}}
+.spin{position:absolute;left:50%;top:150px;width:28px;height:28px;margin-left:-14px;opacity:0}
+.run .spin{animation:spinShow 3.6s both}
+@keyframes spinShow{0%,12%{opacity:0}20%,78%{opacity:1}88%,100%{opacity:0}}
+.spin i{position:absolute;left:12.5px;top:0;width:3px;height:8px;border-radius:2px;background:#6B665E;transform-origin:1.5px 14px}
+.spin{animation-name:spinShow}
+.spinr{position:absolute;inset:0;animation:rot .9s steps(8) infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.run .newrow{animation:newrow .4s cubic-bezier(.34,1.25,.64,1) 2.9s both}
+@keyframes newrow{from{opacity:0;transform:translateY(-10px)}}
+/* zoom transition */
+.zc{position:absolute;left:20px;top:292px;width:350px;height:176px;border-radius:24px;background:#FFFDF8;border:1px solid #E8E1D3;overflow:hidden;box-shadow:0 8px 24px rgba(30,43,69,.08)}
+.run .zc{animation:tap .4s ease-out .5s,zoom .5s cubic-bezier(.34,1.05,.64,1) 1s both}
+@keyframes zoom{to{left:0;top:0;width:390px;height:844px;border-radius:44px}}
+.run .today{animation:tdim .5s ease-out 1s both}
+@keyframes tdim{to{opacity:.0;transform:scale(.96)}}
+.run .zcf{animation:out .2s ease-out 1.05s both}
+.wd{opacity:0}
+.run .wd{animation:stIn .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes tap{50%{transform:scale(.97)}}
+</style>
+</helmet>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <pattern id="shL" width="32" height="32" patternUnits="userSpaceOnUse"><g fill="none" stroke="#1E2B45" stroke-opacity="0.07" stroke-width="0.8"><circle cx="0" cy="0" r="16"/><circle cx="32" cy="0" r="16"/><circle cx="0" cy="32" r="16"/><circle cx="32" cy="32" r="16"/><circle cx="16" cy="16" r="16"/></g></pattern>
+  <pattern id="shD" width="32" height="32" patternUnits="userSpaceOnUse"><g fill="none" stroke="#F5F1E8" stroke-opacity="0.07" stroke-width="0.8"><circle cx="0" cy="0" r="16"/><circle cx="32" cy="0" r="16"/><circle cx="0" cy="32" r="16"/><circle cx="32" cy="32" r="16"/><circle cx="16" cy="16" r="16"/></g></pattern>
+</defs></svg>
+<div class="bd">
+  <h1>読み込み Loading · reload · vào màn</h1>
+  <div class="sub">Loading &lt; 300 ms không hiện gì. Nội dung có hình dạng biết trước → skeleton; còn lại → InkLoader (vòng ensō 円相). Pull-to-refresh dùng <span class="mono">.refreshable</span> hệ thống.</div>
+  <div class="cols">
+
+    <!-- 1 · InkLoader -->
+    <div>
+      <div class="ph">
+        <svg class="bg"><rect width="100%" height="100%" fill="url(#shL)"/></svg>
+        <div style="position:absolute;left:0;right:0;top:300px;display:flex;flex-direction:column;align-items:center;gap:16px">
+          <svg class="enso" viewBox="0 0 100 100" width="72" height="72"><path pathLength="100" d="M62 14 C88 22 94 58 74 78 C56 96 22 92 12 66 C3 42 20 14 50 12" fill="none" stroke="#1E2B45" stroke-width="6" stroke-linecap="round"/></svg>
+          <div style="font-size:14px;color:#6B665E">Loading your words…</div>
+        </div>
+        <div style="position:absolute;left:20px;right:20px;top:520px;display:flex;flex-direction:column;gap:12px">
+          <div style="font-size:11px;letter-spacing:.14em;color:#6B665E">INLINE · 22 pt</div>
+          <div class="cardp" style="height:56px;display:flex;align-items:center;gap:12px;padding:0 18px">
+            <svg class="enso" viewBox="0 0 100 100" width="22" height="22"><path pathLength="100" d="M62 14 C88 22 94 58 74 78 C56 96 22 92 12 66 C3 42 20 14 50 12" fill="none" stroke="#1E2B45" stroke-width="10" stroke-linecap="round"/></svg>
+            <span style="font-size:14px;color:#6B665E">Syncing with iCloud</span>
+          </div>
+          <div style="font-size:11px;letter-spacing:.14em;color:#6B665E;margin-top:10px">ON AI</div>
+          <div style="height:56px;border-radius:22px;background:#1E2B45;display:flex;align-items:center;justify-content:center;gap:12px">
+            <svg class="enso" viewBox="0 0 100 100" width="22" height="22"><path pathLength="100" d="M62 14 C88 22 94 58 74 78 C56 96 22 92 12 66 C3 42 20 14 50 12" fill="none" stroke="#C9CCD6" stroke-width="10" stroke-linecap="round"/></svg>
+            <span style="font-size:14px;color:#C9CCD6">Loading</span>
+          </div>
+          <div style="font-size:11px;letter-spacing:.14em;color:#6B665E;margin-top:10px">REDUCE MOTION</div>
+          <div class="dots" style="text-align:center"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+      <div class="cap"><b class="t">1 · InkLoader — thay ShoLoadingView</b>
+        Nét ensō vẽ ra bằng <span class="mono">trim(from: 0, to:)</span> 0 → 0.92 (<span class="mono">ink</span>, 0.9 s) → fade → lặp mỗi 1.6 s. Màu Ai (Mist trên nền Ai). Nhãn tuỳ chọn UI/Caption Stone.<br>
+        Reduce Motion → 3 chấm mờ dần.<br>
+        Nút loading (<span class="mono">ShoButton isLoading</span>) giữ <span class="mono">ProgressView</span> hệ thống — chỉ thêm cross-fade nhãn ↔ spinner.</div>
+    </div>
+
+    <!-- 2 · Today skeleton -> content -->
+    <div>
+      <div class="ph" id="p2" data-loop="5200">
+        <div style="position:absolute;left:0;right:0;top:0;height:250px;background:#1E2B45;overflow:hidden;color:#F5F1E8">
+          <svg class="bg"><rect width="100%" height="100%" fill="url(#shD)"/></svg>
+          <div style="position:absolute;right:-30px;top:40px;width:132px;height:132px;border-radius:50%;background:#B23A30"></div>
+          <div style="position:absolute;left:24px;top:70px"><div style="font-size:11px;letter-spacing:.2em;color:#B08D57">WEDNESDAY · DEC 3</div><div style="font:800 44px 'Shippori Mincho'">今日</div><div style="font-size:15px;color:#C9CCD6">Today · 15 min</div></div>
+          <div style="position:absolute;left:24px;bottom:22px;font-size:14px;color:#F5F1E8">🔥 <b class="cnt" style="font-size:16px"></b> day streak</div>
+        </div>
+        <!-- content -->
+        <div style="position:absolute;left:20px;right:20px;top:272px;display:flex;flex-direction:column;gap:14px">
+          <div class="cardp st" style="animation-delay:1.9s;padding:18px 20px;height:150px;box-sizing:border-box">
+            <div style="font-size:11px;letter-spacing:.14em;color:#6B665E">WORD OF THE DAY · N3</div>
+            <div style="display:flex;align-items:baseline;gap:12px;margin-top:6px"><span style="font:800 48px 'Shippori Mincho'">季節</span><span style="font:600 15px 'Klee One';color:#6B665E">きせつ</span></div>
+            <div style="font-size:16px">season</div>
+          </div>
+          <div class="st" style="animation-delay:1.95s;height:130px;border-radius:24px;background:#1E2B45;color:#F5F1E8;padding:18px 20px;box-sizing:border-box">
+            <div style="font-size:11px;letter-spacing:.14em;color:#B08D57">PHRASE · ことわざ</div>
+            <div style="font:600 24px 'Klee One';margin-top:8px">石の上にも三年</div>
+            <div style="font-size:13px;color:#C9CCD6">Perseverance prevails.</div>
+          </div>
+          <div class="st" style="animation-delay:2s;height:56px;border-radius:28px;background:#B23A30;color:#FFFDF8;display:flex;align-items:center;justify-content:center;font-weight:700">Start today’s session</div>
+        </div>
+        <!-- skeleton -->
+        <div class="skl" style="position:absolute;left:20px;right:20px;top:272px;display:flex;flex-direction:column;gap:14px">
+          <div class="cardp" style="height:150px;padding:18px 20px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px"><div class="sk" style="width:46%;height:12px;border-radius:6px"></div><div class="sk" style="width:58%;height:44px"></div><div class="sk" style="width:30%;height:14px;border-radius:7px"></div></div>
+          <div class="sk" style="height:130px;border-radius:24px"></div>
+          <div class="sk" style="height:56px;border-radius:28px"></div>
+        </div>
+        <div class="tab"><i class="on">Today</i><i>Review</i><i>Journal</i><i>Notebook</i><i>Me</i></div>
+      </div>
+      <div class="cap"><b class="t">2 · Skeleton → nội dung (lần tải đầu)</b>
+        Header (dữ liệu local) hiện ngay. Thẻ: skeleton màu Track, dải sáng Paper quét chéo 1.4 s. Có dữ liệu → skeleton fade 0.3 s, nội dung fade + trượt 8 pt, <b>stagger 0.05 s</b>. Số streak đổi bằng <span class="mono">contentTransition(.numericText())</span>.<br>
+        Dùng ở: Today, Word, Notebook, Journal. Modifier <span class="mono">.shoPlaceholder(when:)</span>.<br>
+        <button class="btn" data-replay="p2">▶ Replay</button></div>
+    </div>
+
+    <!-- 3 · Pull to refresh -->
+    <div>
+      <div class="ph" id="p3" data-loop="4600">
+        <svg class="bg"><rect width="100%" height="100%" fill="url(#shL)"/></svg>
+        <div class="spin"><div class="spinr"><i style="transform:rotate(0deg)"></i><i style="transform:rotate(45deg);opacity:.85"></i><i style="transform:rotate(90deg);opacity:.7"></i><i style="transform:rotate(135deg);opacity:.6"></i><i style="transform:rotate(180deg);opacity:.5"></i><i style="transform:rotate(225deg);opacity:.4"></i><i style="transform:rotate(270deg);opacity:.3"></i><i style="transform:rotate(315deg);opacity:.2"></i></div></div>
+        <div class="list" style="position:absolute;left:0;right:0;top:0;bottom:0">
+          <div style="position:absolute;left:24px;top:64px"><div style="font:800 36px 'Shippori Mincho'">日記</div><div style="font-size:14px;color:#6B665E">Journal · 13 entries</div></div>
+          <div style="position:absolute;left:20px;right:20px;top:160px;display:flex;flex-direction:column;gap:12px">
+            <div class="cardp newrow" style="padding:16px 18px"><div style="font-size:12px;color:#B23A30">DEC 3 · from iPad</div><div style="font:600 18px 'Klee One'">朝ごはんにパンを食べました。</div></div>
+            <div class="cardp" style="padding:16px 18px"><div style="font-size:12px;color:#6B665E">DEC 2</div><div style="font:600 18px 'Klee One'">川沿いを歩いて、初めての桜を…</div></div>
+            <div class="cardp" style="padding:16px 18px"><div style="font-size:12px;color:#6B665E">DEC 1</div><div style="font:600 18px 'Klee One'">友達と駅前でお茶を飲みました。</div></div>
+            <div class="cardp" style="padding:16px 18px"><div style="font-size:12px;color:#6B665E">NOV 30</div><div style="font:600 18px 'Klee One'">雨の日は家で本を読みます。</div></div>
+          </div>
+        </div>
+        <div class="tab"><i>Today</i><i>Review</i><i class="on">Journal</i><i>Notebook</i><i>Me</i></div>
+      </div>
+      <div class="cap"><b class="t">3 · Pull-to-refresh — .refreshable</b>
+        Journal, Notebook. Spinner hệ thống (tint Stone). Mục mới chèn vào với animation mặc định của list (fade + trượt).<br>
+        Phase 1: mock trễ 0.6 s. Phase 3: kích đồng bộ CloudKit.<br>
+        <span class="mono">Không tự vẽ indicator riêng (mức vừa phải).</span><br>
+        <button class="btn" data-replay="p3">▶ Replay</button></div>
+    </div>
+
+    <!-- 4 · Zoom transition -->
+    <div>
+      <div class="ph" id="p4" data-loop="4200">
+        <div class="today" style="position:absolute;inset:0">
+          <div style="position:absolute;left:0;right:0;top:0;height:250px;background:#1E2B45;overflow:hidden;color:#F5F1E8">
+            <svg class="bg"><rect width="100%" height="100%" fill="url(#shD)"/></svg>
+            <div style="position:absolute;right:-30px;top:40px;width:132px;height:132px;border-radius:50%;background:#B23A30"></div>
+            <div style="position:absolute;left:24px;top:70px"><div style="font-size:11px;letter-spacing:.2em;color:#B08D57">WEDNESDAY · DEC 3</div><div style="font:800 44px 'Shippori Mincho'">今日</div></div>
+          </div>
+          <div style="position:absolute;left:20px;right:20px;top:486px;height:130px;border-radius:24px;background:#1E2B45"></div>
+          <div class="tab"><i class="on">Today</i><i>Review</i><i>Journal</i><i>Notebook</i><i>Me</i></div>
+        </div>
+        <div class="zc">
+          <div class="zcf" style="padding:18px 20px">
+            <div style="font-size:11px;letter-spacing:.14em;color:#6B665E">WORD OF THE DAY · N3</div>
+            <div style="display:flex;align-items:baseline;gap:12px;margin-top:6px"><span style="font:800 48px 'Shippori Mincho'">季節</span><span style="font:600 15px 'Klee One';color:#6B665E">きせつ</span></div>
+            <div style="font-size:16px">season</div>
+          </div>
+          <div style="position:absolute;left:0;right:0;top:0;height:844px;width:390px">
+            <div class="wd" style="animation-delay:1.45s;position:absolute;left:16px;top:54px;width:44px;height:44px;border-radius:22px;border:1px solid #E8E1D3;display:flex;align-items:center;justify-content:center">‹</div>
+            <div class="wd" style="animation-delay:1.5s;position:absolute;left:0;right:0;top:150px;text-align:center"><div style="font:600 18px 'Klee One';color:#6B665E;letter-spacing:.3em">きせつ</div><div style="font:800 104px/1.1 'Shippori Mincho'">季節</div><div style="font-size:22px;margin-top:6px">season</div></div>
+            <div class="wd" style="animation-delay:1.55s;position:absolute;left:20px;right:20px;top:420px;display:flex;gap:10px"><div style="flex:1;height:110px;border-radius:20px;background:#F8F4EC;border:1px solid #E8E1D3"></div><div style="flex:1;height:110px;border-radius:20px;background:#F8F4EC;border:1px solid #E8E1D3"></div></div>
+            <div class="wd" style="animation-delay:1.6s;position:absolute;left:20px;right:20px;bottom:40px;height:56px;border-radius:28px;background:#1E2B45;color:#F5F1E8;display:flex;align-items:center;justify-content:center;font-weight:700">Practice writing</div>
+          </div>
+        </div>
+      </div>
+      <div class="cap"><b class="t">4 · Today → Word: zoom + vào màn</b>
+        Thẻ Word ở Today mở rộng thành màn Word (<span class="mono">.matchedTransitionSource</span> + <span class="mono">.navigationTransition(.zoom)</span>, hệ thống). Vuốt xuống để đóng thu về thẻ.<br>
+        Nội dung màn mới vào lần lượt (stagger 0.05 s). Tương tự cho thẻ Phrase → Copy the phrase.<br>
+        Đổi tab: tức thì, chỉ icon <span class="mono">symbolEffect(.bounce)</span>.<br>
+        <button class="btn" data-replay="p4">▶ Replay</button></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script>
+function play(el){el.classList.remove('run');void el.offsetWidth;el.classList.add('run');}
+document.querySelectorAll('[data-loop]').forEach(function(el){play(el);setInterval(function(){play(el)},+el.dataset.loop);});
+document.querySelectorAll('[data-replay]').forEach(function(b){b.onclick=function(){play(document.getElementById(b.dataset.replay))};});
+</script>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1800,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

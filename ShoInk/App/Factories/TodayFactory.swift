@@ -10,6 +10,7 @@ extension ScreenFactory {
                 reviews: container.reviews,
                 sessions: container.sessions,
                 settings: container.settings,
-                router: container.router))
+                router: container.router,
+                now: container.clock.now))
     }
 }

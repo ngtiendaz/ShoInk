@@ -15,28 +15,23 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: Spacing.sm) {
                 switch viewModel.state {
                 case .loading:
-                    ProgressView()
-                        .tint(Color.sho.textSecondary)
-                        .frame(maxWidth: .infinity)
+                    ShoLoadingView()
                         .padding(.top, Spacing.xxxl)
                 case .failed(let error):
-                    failure(error)
+                    ErrorState(error) { Task { await viewModel.reload() } }
+                        .padding(.top, Spacing.xxxl)
                 case .loaded(let content):
                     profileCard(content.profile)
                     learningSection(content.settings)
                     appSection(content.settings)
                     if let error = viewModel.actionError {
-                        Text(error.userMessage)
-                            .shoTextStyle(.uiCallout)
-                            .foregroundStyle(Color.sho.textAccentDeep)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.horizontal, Spacing.xxs)
+                        InlineError(error)
                     }
                     signOutButton
                 }
             }
             .padding(.horizontal, Spacing.screen)
-            .padding(.top, Metrics.topPadding)
+            .padding(.top, Spacing.xsPlus)
             .padding(.bottom, ShoSize.tabBarContentInset)
         }
         .shoScreenBackground()
@@ -46,31 +41,24 @@ struct SettingsView: View {
     // MARK: - Profile
 
     private func profileCard(_ profile: UserProfile?) -> some View {
-        let shape = RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
-        return HStack(spacing: Spacing.sm) {
-            KamonEmblem("書", size: .small)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: Metrics.titleGap) {
-                if let name = profile?.displayName, !name.isEmpty {
-                    Text(verbatim: name)
-                        .shoTextStyle(.uiBodyLarge)
-                        .foregroundStyle(Color.sho.textOnBrand)
+        ShoBrandCard(padding: .brandCardCompact, sun: .topCornerSmall) {
+            HStack(spacing: Spacing.mdMinus) {
+                KamonEmblem("書", size: .small)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: Spacing.xxxs) {
+                    if let name = profile?.displayName, !name.isEmpty {
+                        Text(verbatim: name)
+                            .shoTextStyle(.uiHeadlineBold)
+                            .foregroundStyle(Color.sho.textOnBrand)
+                    }
+                    Text(viewModel.syncStatusText)
+                        .shoTextStyle(.uiCaption)
+                        .foregroundStyle(Color.sho.textOnBrandSecondary)
                 }
-                Text(viewModel.syncStatusText)
-                    .shoTextStyle(.uiCaption)
-                    .foregroundStyle(Color.sho.textOnBrandSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
             }
-            .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
         }
-        .padding(.vertical, Spacing.md)
-        .padding(.horizontal, Spacing.lg)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.sho.bgBrand)
-        .sunMotif(
-            .onBrand, diameter: Metrics.sunDiameter,
-            insets: EdgeInsets(top: -Metrics.sunOverhang, leading: 0, bottom: 0, trailing: -Metrics.sunOverhang))
-        .clipShape(shape)
         .accessibilityElement(children: .combine)
     }
 
@@ -168,7 +156,7 @@ struct SettingsView: View {
             Task { await viewModel.signOut() }
         } label: {
             Text("Sign out")
-                .shoTextStyle(.uiBody)
+                .shoTextStyle(.uiBodySmall)
                 .foregroundStyle(Color.sho.textAccentDeep)
                 .padding(.horizontal, Spacing.lg)
                 .frame(minHeight: ShoSize.touchMin)
@@ -186,7 +174,7 @@ struct SettingsView: View {
             .shoTextStyle(.uiOverline)
             .foregroundStyle(Color.sho.textSecondary)
             .padding(.horizontal, Spacing.xxs)
-            .padding(.top, Metrics.sectionTitleTop)
+            .padding(.top, Spacing.xsPlus)
             .accessibilityAddTraits(.isHeader)
     }
 
@@ -201,20 +189,6 @@ struct SettingsView: View {
             .padding(.vertical, verticalPadding)
         }
     }
-
-    private func failure(_ error: AppError) -> some View {
-        VStack(spacing: Spacing.sm) {
-            Text(error.userMessage)
-                .shoTextStyle(.uiBody)
-                .foregroundStyle(Color.sho.textSecondary)
-                .multilineTextAlignment(.center)
-            ShoButton("Try again", style: .secondary, size: .medium) {
-                Task { await viewModel.reload() }
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.top, Spacing.xxxl)
-    }
 }
 
 extension StrokeChecking {
@@ -225,17 +199,6 @@ extension StrokeChecking {
         case .strict: "Strict"
         }
     }
-}
-
-private enum Metrics {
-    /// Me.dc.html: nội dung bắt đầu 60 từ đỉnh (≈ 6 dưới status bar 54).
-    static let topPadding: CGFloat = 6
-    /// Nhãn LEARNING / APP: padding trên 6 (cộng với gap 12 của stack).
-    static let sectionTitleTop: CGFloat = 6
-    /// Mặt trời Shu 100 trên thẻ hồ sơ, lòi ra góc trên phải 30.
-    static let sunDiameter: CGFloat = 100
-    static let sunOverhang: CGFloat = 30
-    static let titleGap: CGFloat = 2
 }
 
 #Preview {

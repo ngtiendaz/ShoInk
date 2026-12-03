@@ -17,11 +17,14 @@ final class AppContainer {
     let settings: any SettingsRepository
 
     let speech: any SpeechServicing
+    /// Nguồn "bây giờ" cho ViewModel — factory truyền `clock.now` vào tham số `now:` của ViewModel.
+    let clock: AppClock
 
     init(
         router: Router, appState: AppState, words: any WordRepository, phrases: any PhraseRepository,
         reviews: any ReviewRepository, sessions: any SessionRepository, journal: any JournalRepository,
-        auth: any AuthRepository, settings: any SettingsRepository, speech: any SpeechServicing
+        auth: any AuthRepository, settings: any SettingsRepository, speech: any SpeechServicing,
+        clock: AppClock = .system
     ) {
         self.router = router
         self.appState = appState
@@ -33,6 +36,7 @@ final class AppContainer {
         self.auth = auth
         self.settings = settings
         self.speech = speech
+        self.clock = clock
     }
 
     /// Container dùng khi chạy app (Phase 1: dữ liệu giả).

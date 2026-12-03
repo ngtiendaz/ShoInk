@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moments</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&amp;family=Klee+One:wght@400;600&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@property --a{syntax:'<integer>';initial-value:0;inherits:false}
+.bd{width:2190px;box-sizing:border-box;padding:48px 40px;background:#EBE5D8;color:#1C1C1C;font-family:'Zen Kaku Gothic New',sans-serif}
+.bd h1{margin:0;font-family:'Shippori Mincho',serif;font-size:40px;font-weight:800}
+.sub{font-size:15px;color:#6B665E;margin-top:6px}
+.cols{display:grid;grid-template-columns:repeat(5,390px);gap:40px;margin-top:32px}
+.ph{width:390px;height:844px;position:relative;overflow:hidden;border-radius:44px;background:#F5F1E8;box-shadow:0 14px 40px rgba(30,43,69,.16)}
+.bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cap{margin-top:20px;font-size:13px;line-height:1.65;color:#3A3732}
+.cap b.t{display:block;font-size:16px;color:#1C1C1C;margin-bottom:4px}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#6B665E}
+.btn{border:1px solid #D9CFBC;background:#FFFDF8;border-radius:18px;height:32px;padding:0 14px;font:500 12px 'Zen Kaku Gothic New';color:#1E2B45;cursor:pointer;margin-top:10px}
+.cardp{background:#FFFDF8;border:1px solid #E8E1D3;border-radius:22px}
+.top{position:absolute;left:16px;right:16px;top:54px;display:flex;justify-content:space-between;align-items:center}
+.ic{width:44px;height:44px;border-radius:22px;background:#FFFDF8;border:1px solid #E8E1D3;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+.fu{opacity:0}
+.run .fu{animation:fu .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fu{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* 1 word ink */
+.run .ink{animation:ink .7s cubic-bezier(.2,.8,.2,1) .4s both}
+@keyframes ink{from{opacity:0;filter:blur(10px);transform:scale(1.04)}to{opacity:1;filter:none;transform:none}}
+.wave path{opacity:.25}
+.run .wave path{animation:wv 1.2s ease-in-out 1.6s 2}
+.run .wave path:nth-child(2){animation-delay:1.75s}.run .wave path:nth-child(3){animation-delay:1.9s}
+@keyframes wv{30%{opacity:1}60%{opacity:.25}}
+.stroke{stroke-dasharray:100;stroke-dashoffset:100}
+.run .stroke{animation:draw .5s ease-in-out both}
+@keyframes draw{to{stroke-dashoffset:0}}
+/* 2 review */
+.flip{position:absolute;left:20px;right:20px;top:150px;height:360px;perspective:1200px}
+.face{position:absolute;inset:0;border-radius:28px;background:#FFFDF8;border:1px solid #E8E1D3;box-shadow:0 8px 24px rgba(30,43,69,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.back{transform:rotateY(180deg)}
+.card3{position:absolute;inset:0;transform-style:preserve-3d}
+.run .card3{animation:flip 5.6s both}
+@keyframes flip{0%,18%{transform:none}28%,62%{transform:rotateY(180deg)}72%,100%{transform:rotateY(180deg) translateX(130%) rotate(6deg);opacity:0}}
+.run .next{animation:next 5.6s both}
+@keyframes next{0%,66%{opacity:0;transform:translateY(40px) scale(.96)}78%,100%{opacity:1;transform:none}}
+.rate{position:absolute;left:20px;right:20px;bottom:44px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;opacity:0}
+.run .rate{animation:rate 5.6s both}
+@keyframes rate{0%,26%{opacity:0;transform:translateY(20px)}34%,64%{opacity:1;transform:none}72%,100%{opacity:0;transform:translateY(20px)}}
+.rb{height:64px;border-radius:20px;background:#FFFDF8;border:1px solid #E8E1D3;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+.rb small{font-size:11px;color:#6B665E;font-weight:400}
+.run .good{animation:good 5.6s both}
+@keyframes good{0%,54%{background:#FFFDF8}58%,64%{background:#E7EAF0;transform:scale(.96)}66%,100%{background:#FFFDF8}}
+.prog{width:33%}
+.run .prog{animation:prog 5.6s both}
+@keyframes prog{0%,66%{width:33%}76%,100%{width:42%}}
+.reveal{position:absolute;left:20px;right:20px;bottom:44px;height:56px;border-radius:28px;background:#1E2B45;color:#F5F1E8;display:flex;align-items:center;justify-content:center;font-weight:700}
+.run .reveal{animation:rev 5.6s both}
+@keyframes rev{0%,16%{opacity:1}22%,100%{opacity:0}}
+/* 3 done */
+.run .sun{animation:sun .55s cubic-bezier(.2,.8,.2,1) .3s both}
+@keyframes sun{from{transform:scale(0)}}
+.run .seal{animation:seal .4s cubic-bezier(.34,1.4,.64,1) .75s both}
+@keyframes seal{from{opacity:0;transform:rotate(-8deg) scale(1.6)}to{opacity:1;transform:rotate(-8deg) scale(1)}}
+.run .ring{animation:ring .7s ease-out .95s both}
+@keyframes ring{from{opacity:.5;transform:scale(1)}to{opacity:0;transform:scale(1.35)}}
+.num{counter-reset:a var(--a)}.num:before{content:counter(a)}
+.run .num{animation:count .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes count{from{--a:0}to{--a:var(--to)}}
+/* 4 translating */
+.run .eng{animation:eng 6s both}
+@keyframes eng{0%,10%{opacity:1}40%,100%{opacity:.35}}
+.stat span{position:absolute;left:0;right:0;opacity:0}
+.run .stat span:nth-child(1){animation:st 6s both}
+.run .stat span:nth-child(2){animation:st2 6s both}
+@keyframes st{0%,6%{opacity:0}10%,26%{opacity:1}30%,100%{opacity:0}}
+@keyframes st2{0%,30%{opacity:0}34%,46%{opacity:1}50%,100%{opacity:0}}
+.jp span{opacity:0}
+.run .jp span{animation:ch .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ch{from{opacity:0;filter:blur(4px);transform:translateY(4px)}to{opacity:1;filter:none;transform:none}}
+.jp rt{opacity:0}
+.run .jp rt{animation:rt .3s ease-out 4.6s both}
+@keyframes rt{to{opacity:1}}
+.load{position:absolute;left:20px;right:20px;bottom:44px;height:56px;border-radius:28px;background:#B23A30;color:#FFFDF8;display:flex;align-items:center;justify-content:center;font-weight:700;gap:10px}
+.run .load{animation:loadOut 6s both}
+@keyframes loadOut{0%,48%{opacity:1}54%,100%{opacity:0}}
+.run .save{animation:saveIn 6s both}
+@keyframes saveIn{0%,80%{opacity:0}88%,100%{opacity:1}}
+.sp{width:16px;height:16px;border-radius:8px;border:2px solid rgba(255,253,248,.35);border-top-color:#FFFDF8;animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+/* 5 writing feedback */
+.run .ok{animation:okw 4.4s both}
+@keyframes okw{0%,22%{stroke-width:3}28%{stroke-width:3.8}34%,100%{stroke-width:3.3}}
+.run .badge{animation:badge 4.4s both}
+@keyframes badge{0%,24%{opacity:0;transform:translateY(6px)}30%,46%{opacity:1;transform:none}52%,100%{opacity:0}}
+.run .bad{animation:bad 4.4s both}
+@keyframes bad{0%,54%{stroke-dashoffset:100;stroke:#1C1C1C;transform:none;opacity:1}64%{stroke-dashoffset:0;stroke:#1C1C1C;transform:none}66%{transform:translateX(-3px)}68%{transform:translateX(3px)}70%{transform:translateX(-2px)}72%{transform:none;stroke:#B23A30}84%{opacity:1;stroke:#B23A30}94%,100%{opacity:0;stroke-dashoffset:0}}
+.run .hint{animation:hint 4.4s both}
+@keyframes hint{0%,72%{opacity:0}80%,100%{opacity:1}}
+.run .badge2{animation:badge2 4.4s both}
+@keyframes badge2{0%,70%{opacity:0;transform:translateY(6px)}76%,94%{opacity:1;transform:none}100%{opacity:0}}
+</style>
+</helmet>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <pattern id="shL" width="32" height="32" patternUnits="userSpaceOnUse"><g fill="none" stroke="#1E2B45" stroke-opacity="0.07" stroke-width="0.8"><circle cx="0" cy="0" r="16"/><circle cx="32" cy="0" r="16"/><circle cx="0" cy="32" r="16"/><circle cx="32" cy="32" r="16"/><circle cx="16" cy="16" r="16"/></g></pattern>
+  <pattern id="shD" width="32" height="32" patternUnits="userSpaceOnUse"><g fill="none" stroke="#F5F1E8" stroke-opacity="0.07" stroke-width="0.8"><circle cx="0" cy="0" r="16"/><circle cx="32" cy="0" r="16"/><circle cx="0" cy="32" r="16"/><circle cx="32" cy="32" r="16"/><circle cx="16" cy="16" r="16"/></g></pattern>
+</defs></svg>
+<div class="bd">
+  <h1>瞬間 Moments — điểm nhấn mỗi màn</h1>
+  <div class="sub">Mức vừa phải: 1 điểm nhấn / màn, ≤ 1.2 s, chạm để bỏ qua. Reduce Motion → cross-fade 0.2 s, số hiện giá trị cuối. Không làm splash / logo mở app (đã có).</div>
+  <div class="cols">
+
+    <!-- 1 · Word ink bleed -->
+    <div>
+      <div class="ph" id="m1" data-loop="4200">
+        <svg class="bg"><rect width="100%" height="100%" fill="url(#shL)"/></svg>
+        <div class="top"><div class="ic">‹</div><span style="font-size:13px;color:#6B665E">Word of the day · 1 / 4</span><div class="ic">☆</div></div>
+        <div style="position:absolute;left:0;right:0;top:140px;text-align:center">
+          <div class="fu" style="animation-delay:.7s;font:600 18px 'Klee One';color:#6B665E;letter-spacing:.3em">きせつ</div>
+          <div class="ink" style="font:800 110px/1.1 'Shippori Mincho'">季節</div>
+          <div class="fu" style="animation-delay:.85s;font-size:22px;margin-top:6px">season</div>
+          <div class="fu" style="animation-delay:.95s;display:inline-flex;align-items:center;gap:8px;margin-top:16px;height:40px;padding:0 16px;border-radius:20px;border:1px solid #D9CFBC;color:#1E2B45;font-size:14px">
+            <svg class="wave" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E2B45" stroke-width="1.8" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" style="opacity:1"/><path d="M16 9.5a3.5 3.5 0 010 5"/><path d="M18.5 7a7 7 0 010 10"/></svg>きせつ</div>
+        </div>
+        <div style="position:absolute;left:20px;right:20px;top:470px;display:flex;gap:10px">
+          <svg viewBox="0 0 100 100" style="flex:1;background:#FFFDF8;border:1px solid #E8E1D3;border-radius:20px"><text x="50" y="80" text-anchor="middle" font-size="76" fill="#1C1C1C" fill-opacity=".08" font-family="Klee One">季</text><path class="stroke" pathLength="100" style="animation-delay:1.3s" d="M66 14 Q52 20 34 22" stroke="#1E2B45" stroke-width="3.2" stroke-linecap="round" fill="none"/><path class="stroke" pathLength="100" style="animation-delay:1.8s" d="M26 34 H74" stroke="#1E2B45" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg>
+          <svg viewBox="0 0 100 100" style="flex:1;background:#FFFDF8;border:1px solid #E8E1D3;border-radius:20px"><text x="50" y="80" text-anchor="middle" font-size="76" fill="#1C1C1C" fill-opacity=".08" font-family="Klee One">節</text></svg>
+        </div>
+        <div style="position:absolute;left:20px;right:20px;bottom:40px;height:56px;border-radius:28px;background:#1E2B45;color:#F5F1E8;display:flex;align-items:center;justify-content:center;font-weight:700">Practice writing</div>
+      </div>
+      <div class="cap"><b class="t">1 · Word — mực loang</b>
+        Chữ lớn: blur 10 → 0, scale 1.04 → 1, opacity 0 → 1 (<span class="mono">ink</span>, 0.7 s). Furigana / nghĩa / nút nghe fade lên sau (stagger).<br>
+        Nút nghe khi đang đọc: <span class="mono">symbolEffect(.variableColor.iterative)</span>.<br>
+        Ô thứ tự nét: tự vẽ nét đầu (đã có <span class="mono">StrokeAnimationView</span>), thêm nút replay.<br>
+        <button class="btn" data-replay="m1">▶ Replay</button></div>
+    </div>
+
+    <!-- 2 · Review flip -->
+    <div>
+      <div class="ph" id="m2" data-loop="6200">
+        <svg class="bg"><rect width="100%" height="100%" fill="url(#shL)"/></svg>
+        <div class="top"><div class="ic">✕</div><div style="font:800 20px 'Shippori Mincho'">復習 <span style="font:400 13px 'Zen Kaku Gothic New';color:#6B665E">Review</span></div><span style="width:44px;font-size:13px;color:#6B665E;text-align:right">4 / 12</span></div>
+        <div style="position:absolute;left:20px;right:20px;top:118px;height:6px;border-radius:3px;background:#E3DCCD"><div class="prog" style="height:6px;border-radius:3px;background:#1E2B45"></div></div>
+        <div class="flip">
+          <div class="face next" style="opacity:0"><span style="font-size:11px;color:#6B665E;letter-spacing:.14em">WRITE THIS WORD</span><span style="font-size:30px;font-weight:700;margin-top:6px">promise</span><span style="font:600 16px 'Klee One';color:#6B665E;letter-spacing:.2em">やくそく</span></div>
+          <div class="card3">
+            <div class="face"><span style="font-size:11px;color:#6B665E;letter-spacing:.14em">WRITE THIS WORD</span><span style="font-size:30px;font-weight:700;margin-top:6px">season</span><span style="font:600 16px 'Klee One';color:#6B665E;letter-spacing:.2em">きせつ</span><span style="font-size:13px;color:#6B665E;margin-top:28px">Write it on paper, then tap reveal</span></div>
+            <div class="face back"><span style="font-size:11px;color:#6B665E;letter-spacing:.14em">ANSWER</span><span style="font:800 88px/1.15 'Shippori Mincho'">季節</span><span style="font:600 16px 'Klee One';color:#6B665E;letter-spacing:.2em">きせつ · season</span></div>
+          </div>
+        </div>
+        <div class="reveal">Reveal answer</div>
+        <div class="rate"><div class="rb" style="color:#B23A30">Again<small>1 min</small></div><div class="rb">Hard<small>6 min</small></div><div class="rb good" style="color:#1E2B45">Good<small>1 day</small></div><div class="rb">Easy<small>4 days</small></div></div>
+      </div>
+      <div class="cap"><b class="t">2 · Review — lật &amp; chuyển thẻ</b>
+        Reveal: thẻ lật quanh trục Y (<span class="mono">rotation3DEffect</span>, 0.35 s, <span class="mono">standard</span>); 4 nút rating trượt lên.<br>
+        Chọn rating (haptic <span class="mono">.selection</span>): thẻ trượt ra (Again → trái, còn lại → phải), thẻ sau nổi lên (<span class="mono">settle</span>), thanh tiến độ chạy.<br>
+        Reduce Motion: cross-fade mặt trước ↔ sau.<br>
+        <button class="btn" data-replay="m2">▶ Replay</button></div>
+    </div>
+
+    <!-- 3 · Session complete -->
+    <div>
+      <div class="ph" id="m3" data-loop="4600" style="background:#1E2B45;color:#F5F1E8">
+        <svg class="bg"><rect width="100%" height="100%" fill="url(#shD)"/></svg>
+        <div style="position:absolute;left:0;right:0;top:110px;display:flex;flex-direction:column;align-items:center;gap:22px;padding:0 28px">
+          <div style="position:relative;width:220px;height:220px;display:flex;align-items:center;justify-content:center">
+            <div class="sun" style="position:absolute;inset:0;border-radius:50%;background:#B23A30"></div>
+            <div class="ring" style="position:absolute;inset:54px;border-radius:22px;border:3px solid #F5F1E8;opacity:0;transform:rotate(-8deg)"></div>
+            <div class="seal" style="position:relative;width:112px;height:112px;border:3px solid #F5F1E8;border-radius:18px;display:flex;align-items:center;justify-content:center;transform:rotate(-8deg)"><span style="font:800 72px/1 'Shippori Mincho'">完</span></div>
+          </div>
+          <div class="fu" style="animation-delay:1.1s;display:flex;flex-direction:column;align-items:center;gap:6px">
+            <span style="font-size:12px;color:#B08D57;letter-spacing:.2em">お疲れさまでした</span>
+            <span style="font-size:28px;font-weight:700">Session complete</span>
+            <span style="font-size:15px;color:#C9CCD6">6-day streak · today’s seal earned</span>
+          </div>
+          <div style="width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div class="fu" style="animation-delay:1.25s;padding:14px 16px;border-radius:20px;background:rgba(245,241,232,.08);border:1px solid rgba(245,241,232,.14)"><span class="num" style="--to:14;animation-delay:1.3s;font:700 26px 'Shippori Mincho'"></span><span style="font-size:14px"> min</span><div style="font-size:12px;color:#C9CCD6">time today</div></div>
+            <div class="fu" style="animation-delay:1.3s;padding:14px 16px;border-radius:20px;background:rgba(245,241,232,.08);border:1px solid rgba(245,241,232,.14)"><span class="num" style="--to:10;animation-delay:1.35s;font:700 26px 'Shippori Mincho'"></span><div style="font-size:12px;color:#C9CCD6">characters written</div></div>
+            <div class="fu" style="animation-delay:1.35s;padding:14px 16px;border-radius:20px;background:rgba(245,241,232,.08);border:1px solid rgba(245,241,232,.14)"><span class="num" style="--to:12;animation-delay:1.4s;font:700 26px 'Shippori Mincho'"></span><div style="font-size:12px;color:#C9CCD6">words reviewed</div></div>
+            <div class="fu" style="animation-delay:1.4s;padding:14px 16px;border-radius:20px;background:rgba(245,241,232,.08);border:1px solid rgba(245,241,232,.14)"><span class="num" style="--to:91;animation-delay:1.45s;font:700 26px 'Shippori Mincho'"></span><span style="font:700 26px 'Shippori Mincho'">%</span><div style="font-size:12px;color:#C9CCD6">stroke accuracy</div></div>
+          </div>
+        </div>
+        <div class="fu" style="animation-delay:1.7s;position:absolute;left:20px;right:20px;bottom:40px;height:56px;border-radius:28px;background:#F5F1E8;color:#1E2B45;display:flex;align-items:center;justify-content:center;font-weight:700">Back to Today</div>
+      </div>
+      <div class="cap"><b class="t">3 · Session complete — đóng dấu</b>
+        0.3 s mặt trời loang (scale 0 → 1, <span class="mono">ink</span>) → 0.75 s con dấu 完 đóng xuống (scale 1.6 → 1, <span class="mono">settle</span>) + haptic <span class="mono">.impact(.soft)</span> + 1 viền mờ lan ra → 1.1 s chữ → stat đếm số (<span class="mono">numericText</span>, stagger) → nút.<br>
+        Tổng ~1.2 s, chạm bất kỳ đâu → nhảy đến trạng thái cuối. Đây là điểm nhấn lớn nhất app.<br>
+        <button class="btn" data-replay="m3">▶ Replay</button></div>
+    </div>
+
+    <!-- 4 · Translating -->
+    <div>
+      <div class="ph" id="m4" data-loop="6600">
+        <svg class="bg"><rect width="100%" height="100%" fill="url(#shL)"/></svg>
+        <div class="top"><div class="ic">✕</div><span style="font-size:13px;color:#6B665E">New entry · N4</span><div style="width:44px"></div></div>
+        <div class="cardp eng" style="position:absolute;left:20px;right:20px;top:120px;padding:18px 20px;font-size:17px;line-height:1.5;min-height:120px;box-sizing:border-box">I walked along the river and saw the first cherry blossoms.</div>
+        <div class="stat" style="position:absolute;left:20px;right:20px;top:262px;height:20px;text-align:center;font-size:13px;color:#6B665E"><span>Choosing N4 words…</span><span>Adding furigana…</span></div>
+        <div style="position:absolute;left:20px;right:20px;top:300px;padding:24px 22px;border-radius:24px;background:#1E2B45;color:#F5F1E8;min-height:210px;box-sizing:border-box">
+          <div style="font-size:11px;letter-spacing:.14em;color:#B08D57">日本語 · JAPANESE</div>
+          <div class="jp" style="font:600 27px/2 'Klee One';margin-top:6px"><span style="animation-delay:3.1s"><ruby>川<rt style="font-size:10px">かわ</rt></ruby></span><span style="animation-delay:3.16s">沿</span><span style="animation-delay:3.22s">い</span><span style="animation-delay:3.28s">を</span><span style="animation-delay:3.34s"><ruby>歩<rt style="font-size:10px">ある</rt></ruby></span><span style="animation-delay:3.4s">い</span><span style="animation-delay:3.46s">て</span><span style="animation-delay:3.52s">、</span><span style="animation-delay:3.58s"><ruby>初<rt style="font-size:10px">はじ</rt></ruby></span><span style="animation-delay:3.64s">め</span><span style="animation-delay:3.7s">て</span><span style="animation-delay:3.76s">の</span><span style="animation-delay:3.82s"><ruby>桜<rt style="font-size:10px">さくら</rt></ruby></span><span style="animation-delay:3.88s">を</span><span style="animation-delay:3.94s"><ruby>見<rt style="font-size:10px">み</rt></ruby></span><span style="animation-delay:4s">ま</span><span style="animation-delay:4.06s">し</span><span style="animation-delay:4.12s">た</span><span style="animation-delay:4.18s">。</span></div>
+        </div>
+        <div class="load"><span class="sp"></span>Translating</div>
+        <div class="save" style="position:absolute;left:20px;right:20px;bottom:44px;height:56px;border-radius:28px;background:#1E2B45;color:#F5F1E8;display:flex;align-items:center;justify-content:center;font-weight:700;opacity:0">Save &amp; copy by hand</div>
+      </div>
+      <div class="cap"><b class="t">4 · Dịch nhật ký — TranslatingView</b>
+        Bấm Translate: nút loading, câu tiếng Anh mờ dần (0.35), dòng trạng thái đổi mỗi ~1.2 s (“Choosing N4 words…” → “Adding furigana…”).<br>
+        Có kết quả: chữ Nhật hiện <b>từng ký tự</b> (0.06 s/ký tự, tối đa 1.2 s cho cả câu, blur 4 → 0), furigana fade sau cùng → nút chính đổi thành “Save &amp; copy by hand”.<br>
+        Lỗi → <span class="mono">InlineError</span> như hiện tại.<br>
+        <button class="btn" data-replay="m4">▶ Replay</button></div>
+    </div>
+
+    <!-- 5 · Writing feedback -->
+    <div>
+      <div class="ph" id="m5" data-loop="5000">
+        <svg class="bg"><rect width="100%" height="100%" fill="url(#shL)"/></svg>
+        <div class="top"><div class="ic">✕</div><div style="font:800 20px 'Shippori Mincho'">練習 <span style="font:400 13px 'Zen Kaku Gothic New';color:#6B665E">Guided</span></div><span style="width:44px;font-size:13px;color:#6B665E;text-align:right">2 / 8</span></div>
+        <div style="position:absolute;left:30px;top:140px;width:330px;height:330px">
+          <svg viewBox="0 0 100 100" style="width:100%;height:100%;background:#FFFDF8;border:1px solid #E8E1D3;border-radius:28px;box-sizing:border-box">
+            <path d="M50 4V96M4 50H96" stroke="#E8E1D3" stroke-width=".5" stroke-dasharray="2 2"/>
+            <text x="50" y="82" text-anchor="middle" font-size="76" fill="#1C1C1C" fill-opacity=".08" font-family="Klee One">季</text>
+            <path d="M66 12 Q52 18 34 20" stroke="#1C1C1C" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <path class="ok" d="M28 30 H72" stroke="#1C1C1C" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <path class="bad" pathLength="100" d="M52 24 L44 46" stroke="#1C1C1C" stroke-width="3" stroke-linecap="round" fill="none" style="stroke-dasharray:100;stroke-dashoffset:100;transform-box:fill-box"/>
+            <g class="hint" style="opacity:0"><path d="M50 22 V52" stroke="#B08D57" stroke-width="2" stroke-dasharray="3 3" stroke-linecap="round" fill="none"/><circle cx="50" cy="22" r="3" fill="#B08D57"/></g>
+          </svg>
+          <div class="badge" style="position:absolute;left:50%;top:-18px;margin-left:-62px;width:124px;height:36px;border-radius:18px;background:#1E2B45;color:#F5F1E8;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;opacity:0"><span style="color:#D9BE8E">✓</span>Nice stroke</div>
+          <div class="badge2" style="position:absolute;left:50%;top:-18px;margin-left:-80px;width:160px;height:36px;border-radius:18px;background:#F4E1DD;color:#8E2A22;font-size:13px;display:flex;align-items:center;justify-content:center;opacity:0">Start from the top</div>
+        </div>
+        <div style="position:absolute;left:20px;right:20px;top:500px;display:flex;justify-content:center;gap:8px">
+          <span style="width:10px;height:10px;border-radius:5px;background:#1E2B45"></span><span style="width:10px;height:10px;border-radius:5px;background:#1E2B45"></span><span style="width:10px;height:10px;border-radius:5px;background:#E3DCCD"></span><span style="width:10px;height:10px;border-radius:5px;background:#E3DCCD"></span><span style="width:10px;height:10px;border-radius:5px;background:#E3DCCD"></span>
+        </div>
+      </div>
+      <div class="cap"><b class="t">5 · Writing — phản hồi nét (mock ở Phase 1)</b>
+        <b>Đúng</b>: nét “thấm” dày lên 1.25× rồi ổn định (0.3 s) + badge “Nice stroke” + haptic <span class="mono">.success</span>.<br>
+        <b>Sai</b>: nét rung ngang 3 lần (0.2 s) → chuyển Shu → mờ đi; hiện gợi ý nét kế (vàng Kin, nét đứt) + badge lỗi + haptic <span class="mono">.warning</span>.<br>
+        Không có hiệu ứng nào chạy <i>trong lúc</i> đang kéo nét. Chấm thật ở Phase 2 (C4).<br>
+        <button class="btn" data-replay="m5">▶ Replay</button></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script>
+function play(el){el.classList.remove('run');void el.offsetWidth;el.classList.add('run');}
+document.querySelectorAll('[data-loop]').forEach(function(el){play(el);setInterval(function(){play(el)},+el.dataset.loop);});
+document.querySelectorAll('[data-replay]').forEach(function(b){b.onclick=function(){play(document.getElementById(b.dataset.replay))};});
+</script>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2190,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -4,6 +4,7 @@ import SwiftUI
 /// - `.surface`: nền Paper + viền (Notebook "312 characters").
 /// - `.brand`: nền Ai, chữ Washi (Notebook ô đầu "128 words").
 /// - `.onBrand`: đặt trên nền Ai — nền Washi 8%, viền Washi 14% (Done "14 min · time today").
+/// Bo góc & padding theo style: `.onBrand` bo `Radius.mdPlus`, padding 14/16; `.surface`/`.brand` bo `Radius.md`, padding 12/14.
 ///
 ///     StatCard(value: 14.formatted(), unit: "min", label: "time today", style: .onBrand)
 struct StatCard: View {
@@ -25,7 +26,7 @@ struct StatCard: View {
     }
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: style.cornerRadius, style: .continuous)
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: Spacing.xxs) {
                 Text(verbatim: value)
@@ -43,8 +44,7 @@ struct StatCard: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, Spacing.md)
-        .padding(.vertical, Spacing.sm)
+        .padding(style.padding)
         .background(shape.fill(style.background))
         .overlay {
             if let border = style.border {
@@ -63,6 +63,24 @@ private enum Metrics {
 }
 
 extension StatCard.Style {
+    /// Done.dc.html (`.onBrand`): bo 20 · Notebook.dc.html (`.brand`/`.surface`): bo 18.
+    fileprivate var cornerRadius: CGFloat {
+        switch self {
+        case .onBrand: Radius.mdPlus
+        case .surface, .brand: Radius.md
+        }
+    }
+
+    /// Done.dc.html: padding 14/16 · Notebook.dc.html: padding 12/14.
+    fileprivate var padding: EdgeInsets {
+        switch self {
+        case .onBrand:
+            EdgeInsets(top: Spacing.mdMinus, leading: Spacing.md, bottom: Spacing.mdMinus, trailing: Spacing.md)
+        case .surface, .brand:
+            EdgeInsets(top: Spacing.sm, leading: Spacing.mdMinus, bottom: Spacing.sm, trailing: Spacing.mdMinus)
+        }
+    }
+
     fileprivate var background: Color {
         switch self {
         case .surface: Color.sho.bgSurface

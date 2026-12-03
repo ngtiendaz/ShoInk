@@ -29,27 +29,30 @@ final class SessionCompleteViewModel {
     private let reviews: any ReviewRepository
     private let router: Router
     private let calendar: Calendar
+    private let now: () -> Date
 
     init(
         sessions: any SessionRepository,
         reviews: any ReviewRepository,
         router: Router,
-        calendar: Calendar = .current
+        calendar: Calendar = .current,
+        now: @escaping () -> Date = { .now }
     ) {
         self.sessions = sessions
         self.reviews = reviews
         self.router = router
         self.calendar = calendar
+        self.now = now
     }
 
     func load() async {
         if case .loaded = state { return }
         state = .loading
         do {
-            let now = Date.now
-            let record = try await sessions.completeSession(on: now)
-            let streak = try await sessions.streak(asOf: now)
-            let tomorrow = calendar.date(byAdding: .day, value: 1, to: now) ?? now
+            let today = now()
+            let record = try await sessions.completeSession(on: today)
+            let streak = try await sessions.streak(asOf: today)
+            let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) ?? today
             let tomorrowCount = try await reviews.dueCards(on: tomorrow).count
             state = .loaded(Content(record: record, streak: streak, tomorrowReviewCount: tomorrowCount))
         } catch {

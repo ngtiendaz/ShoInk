@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dialogs, sheets &amp; toasts</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&amp;family=Klee+One:wght@400;600&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.bd{width:2190px;box-sizing:border-box;padding:48px 40px 48px;background:#EBE5D8;color:#1C1C1C;font-family:'Zen Kaku Gothic New',sans-serif}
+.bd h1{margin:0;font-family:'Shippori Mincho',serif;font-size:40px;font-weight:800}
+.sub{font-size:15px;color:#6B665E;margin-top:6px}
+.cols{display:grid;grid-template-columns:repeat(5,390px);gap:40px;margin-top:32px}
+.ph{width:390px;height:844px;position:relative;overflow:hidden;border-radius:44px;background:#F5F1E8;box-shadow:0 14px 40px rgba(30,43,69,.16)}
+.bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cap{margin-top:20px;font-size:13px;line-height:1.65;color:#3A3732}
+.cap b.t{display:block;font-size:16px;color:#1C1C1C;margin-bottom:4px}
+.cap .mono{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#6B665E}
+.btn{border:1px solid #D9CFBC;background:#FFFDF8;border-radius:18px;height:32px;padding:0 14px;font:500 12px 'Zen Kaku Gothic New';color:#1E2B45;cursor:pointer;margin-top:10px}
+/* screen pieces */
+.top{position:absolute;left:16px;right:16px;top:54px;display:flex;justify-content:space-between;align-items:center}
+.ic{width:44px;height:44px;border-radius:22px;background:#FFFDF8;border:1px solid #E8E1D3;box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:#1C1C1C}
+.cardp{background:#FFFDF8;border:1px solid #E8E1D3;border-radius:22px}
+.rowp{display:flex;justify-content:space-between;align-items:center;padding:0 18px;height:54px;border-bottom:1px solid #EFE8DA;font-size:15px}
+.rowp:last-child{border-bottom:0}
+.rowp span{color:#6B665E;font-size:14px}
+.tab{position:absolute;left:20px;right:20px;bottom:28px;height:64px;border-radius:32px;background:#FFFDF8;border:1px solid #E8E1D3;box-shadow:0 8px 24px rgba(30,43,69,.10);display:flex;justify-content:space-around;align-items:center;font-size:10px;color:#6B665E}
+.tab i{font-style:normal;display:flex;flex-direction:column;align-items:center;gap:4px}.tab i:before{content:'';width:20px;height:20px;border-radius:6px;border:1.6px solid currentColor;box-sizing:border-box}
+.tab i.on{color:#1E2B45;font-weight:700}
+/* system overlays (iOS 26 approximation) */
+.dim{position:absolute;inset:0;background:rgba(28,28,28,.28);opacity:0}
+.alert{position:absolute;left:50%;top:50%;width:300px;margin:-110px 0 0 -150px;box-sizing:border-box;padding:22px 20px 18px;border-radius:34px;background:rgba(255,253,248,.84);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 20px 50px rgba(28,28,28,.22);opacity:0}
+.alert h3{margin:0 0 6px;font-size:17px;font-weight:700}
+.alert p{margin:0 0 18px;font-size:14px;line-height:1.45;color:#3A3732}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cb{height:48px;border-radius:24px;background:rgba(28,28,28,.07);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;color:#1E2B45}
+.cb.red{color:#C8372D}.cb.fill{background:#1E2B45;color:#FFFDF8}
+.sheet{position:absolute;left:8px;right:8px;bottom:8px;padding:18px 16px 16px;border-radius:36px;background:rgba(255,253,248,.88);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 20px 50px rgba(28,28,28,.22);transform:translateY(110%)}
+.big{position:absolute;left:0;right:0;bottom:0;height:470px;border-radius:38px 38px 0 0;background:#FFFDF8;box-shadow:0 -10px 40px rgba(28,28,28,.16);transform:translateY(100%);padding:10px 22px 0;box-sizing:border-box}
+.grab{width:36px;height:5px;border-radius:3px;background:#D9CFBC;margin:0 auto 18px}
+.toast{position:absolute;left:28px;right:28px;bottom:106px;height:52px;border-radius:26px;background:#1E2B45;color:#F5F1E8;display:flex;align-items:center;gap:10px;padding:0 8px 0 18px;box-shadow:0 10px 28px rgba(30,43,69,.28);font-size:15px;opacity:0;transform:translateY(16px)}
+.toast .u{margin-left:auto;height:36px;padding:0 16px;border-radius:18px;background:rgba(245,241,232,.12);color:#D9BE8E;font-weight:700;display:flex;align-items:center}
+/* animations */
+.run .dim{animation:fade .25s ease-out .5s both}
+.run .alert{animation:alertIn .3s cubic-bezier(.34,1.25,.64,1) .5s both}
+@keyframes fade{to{opacity:1}}
+@keyframes alertIn{from{opacity:0;transform:scale(1.12)}to{opacity:1;transform:none}}
+.run .sheet{animation:up .42s cubic-bezier(.34,1.12,.64,1) .5s both}
+.run .big{animation:up .45s cubic-bezier(.34,1.1,.64,1) .5s both}
+@keyframes up{to{transform:none}}
+.run .dim.light{animation:fadeL .3s ease-out .5s both}
+@keyframes fadeL{to{opacity:.45}}
+.run .toast{animation:toast 3.6s cubic-bezier(.34,1.25,.64,1) .5s both}
+@keyframes toast{0%{opacity:0;transform:translateY(16px)}9%{opacity:1;transform:none}85%{opacity:1;transform:none}100%{opacity:0;transform:translateY(16px)}}
+.run .row-del{animation:del .35s ease-in .3s both}
+@keyframes del{to{opacity:0;height:0;margin:0;padding:0;border-width:0}}
+.run .press{animation:press .5s ease-out 2.3s both}
+@keyframes press{50%{background:rgba(200,55,45,.14)}}
+</style>
+</helmet>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <pattern id="shL" width="32" height="32" patternUnits="userSpaceOnUse"><g fill="none" stroke="#1E2B45" stroke-opacity="0.07" stroke-width="0.8"><circle cx="0" cy="0" r="16"/><circle cx="32" cy="0" r="16"/><circle cx="0" cy="32" r="16"/><circle cx="32" cy="32" r="16"/><circle cx="16" cy="16" r="16"/></g></pattern>
+  <pattern id="shD" width="32" height="32" patternUnits="userSpaceOnUse"><g fill="none" stroke="#F5F1E8" stroke-opacity="0.07" stroke-width="0.8"><circle cx="0" cy="0" r="16"/><circle cx="32" cy="0" r="16"/><circle cx="0" cy="32" r="16"/><circle cx="32" cy="32" r="16"/><circle cx="16" cy="16" r="16"/></g></pattern>
+</defs></svg>
+<div class="bd">
+  <h1>ダイアログ Dialogs · sheets · toasts</h1>
+  <div class="sub">Alert &amp; confirmation dialog = <b>của hệ thống</b> (iOS 26, hình minh hoạ gần đúng — thực tế do hệ thống vẽ, chỉ set <span style="font-family:ui-monospace,Menlo,monospace">.tint(Color.sho.ai)</span>). Sheet = <span style="font-family:ui-monospace,Menlo,monospace">.sheet</span> hệ thống + nền Paper. Toast = component riêng <span style="font-family:ui-monospace,Menlo,monospace">ShoToast</span> (hệ thống không có).</div>
+
+  <div class="cols">
+    <!-- 1 · Sign out alert -->
+    <div>
+      <div class="ph" id="p1" data-loop="4200">
+        <div style="position:absolute;left:0;right:0;top:0;height:250px;background:#1E2B45;overflow:hidden">
+          <svg class="bg"><rect width="100%" height="100%" fill="url(#shD)"/></svg>
+          <div style="position:absolute;right:-30px;top:-30px;width:132px;height:132px;border-radius:50%;background:#B23A30"></div>
+          <div style="position:absolute;left:24px;bottom:30px;color:#F5F1E8"><div style="font-size:11px;letter-spacing:.2em;color:#B08D57">わたし</div><div style="font:800 40px 'Shippori Mincho'">私</div><div style="font-size:15px;color:#C9CCD6">Me &amp; settings</div></div>
+        </div>
+        <div style="position:absolute;left:20px;right:20px;top:276px;display:flex;flex-direction:column;gap:16px">
+          <div class="cardp"><div class="rowp">JLPT level<span>N4 ›</span></div><div class="rowp">Daily reminder<span>7:30 ›</span></div><div class="rowp">Stroke checking<span>Standard ›</span></div></div>
+          <div class="cardp"><div class="rowp">Credits &amp; data licenses<span>›</span></div></div>
+          <div class="cardp" style="text-align:center;height:52px;line-height:52px;color:#B23A30;font-weight:700">Sign out</div>
+        </div>
+        <div class="tab"><i>Today</i><i>Review</i><i>Journal</i><i>Notebook</i><i class="on">Me</i></div>
+        <div class="dim"></div>
+        <div class="alert"><h3>Sign out?</h3><p>Your progress stays safe in iCloud. Sign in again anytime to pick up where you left off.</p><div class="btns"><div class="cb">Cancel</div><div class="cb red">Sign out</div></div></div>
+      </div>
+      <div class="cap"><b class="t">1 · Sign out — .alert</b>
+        Chạm “Sign out” ở Me → alert 2 nút. <b>Sign out</b> = <span class="mono">role: .destructive</span>, Cancel = <span class="mono">.cancel</span>.<br>
+        Xác nhận → nút chuyển loading tại chỗ → RootView cross-fade 0.25 s về Sign in.<br>
+        <span class="mono">VM: pendingConfirmation = .signOut</span><br>
+        <button class="btn" data-replay="p1">▶ Replay</button></div>
+    </div>
+
+    <!-- 2 · Leave session alert -->
+    <div>
+      <div class="ph" id="p2" data-loop="4200">
+        <svg class="bg"><rect width="100%" height="100%" fill="url(#shL)"/></svg>
+        <div class="top"><div class="ic">✕</div><div style="font:800 20px 'Shippori Mincho'">練習 <span style="font:400 13px 'Zen Kaku Gothic New';color:#6B665E">Practice</span></div><div style="width:44px;font-size:13px;color:#6B665E;text-align:right">2 / 4</div></div>
+        <div style="position:absolute;left:20px;right:20px;top:120px;display:flex;gap:8px">
+          <div style="flex:1;height:6px;border-radius:3px;background:#1E2B45"></div><div style="flex:1;height:6px;border-radius:3px;background:#1E2B45"></div><div style="flex:1;height:6px;border-radius:3px;background:#E3DCCD"></div><div style="flex:1;height:6px;border-radius:3px;background:#E3DCCD"></div>
+        </div>
+        <svg viewBox="0 0 100 100" style="position:absolute;left:30px;top:180px;width:330px;height:330px;background:#FFFDF8;border:1px solid #E8E1D3;border-radius:28px">
+          <path d="M50 4V96M4 50H96" stroke="#E8E1D3" stroke-width=".5" stroke-dasharray="2 2"/>
+          <text x="50" y="82" text-anchor="middle" font-size="76" fill="#1C1C1C" fill-opacity=".08" font-family="Klee One">季</text>
+          <path d="M66 12 Q52 18 34 20" stroke="#1C1C1C" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+          <path d="M28 30 H72" stroke="#1C1C1C" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+        </svg>
+        <div style="position:absolute;left:20px;right:20px;bottom:40px;height:56px;border-radius:28px;background:#1E2B45;color:#F5F1E8;display:flex;align-items:center;justify-content:center;font-weight:700">Next character</div>
+        <div class="dim"></div>
+        <div class="alert"><h3>Leave today’s session?</h3><p>You’ll keep the steps you’ve finished. Complete all four to earn today’s seal.</p><div class="btns"><div class="cb red">Leave</div><div class="cb fill">Keep going</div></div></div>
+      </div>
+      <div class="cap"><b class="t">2 · Thoát giữa phiên — .alert</b>
+        Chạm ✕ ở Word / Writing / Phrase / Review khi phiên chưa xong. Nút mặc định = <b>Keep going</b> (tô Ai). Leave → pop về Today, tiến độ đã làm giữ nguyên.<br>
+        Không hỏi nếu chưa làm gì ở bước hiện tại.<br>
+        <span class="mono">VM: pendingConfirmation = .leaveSession</span><br>
+        <button class="btn" data-replay="p2">▶ Replay</button></div>
+    </div>
+
+    <!-- 3 · Delete entry confirmation dialog -->
+    <div>
+      <div class="ph" id="p3" data-loop="4200">
+        <div style="position:absolute;left:0;right:0;top:0;height:330px;background:#1E2B45;overflow:hidden">
+          <svg class="bg"><rect width="100%" height="100%" fill="url(#shD)"/></svg>
+          <div style="position:absolute;right:-36px;top:-36px;width:120px;height:120px;border-radius:50%;background:#B23A30"></div>
+          <div class="top"><div class="ic" style="background:rgba(245,241,232,.1);border-color:rgba(245,241,232,.2);color:#F5F1E8">‹</div><div class="ic" style="background:rgba(245,241,232,.1);border-color:rgba(245,241,232,.2);color:#F5F1E8">⋯</div></div>
+          <div style="position:absolute;left:24px;right:24px;top:130px;color:#F5F1E8">
+            <div style="font-size:12px;color:#B08D57;letter-spacing:.14em">DEC 2 · N4</div>
+            <div style="font:600 26px/1.9 'Klee One'"><ruby>川<rt style="font-size:10px">かわ</rt></ruby>沿いを<ruby>歩<rt style="font-size:10px">ある</rt></ruby>いて、<ruby>初<rt style="font-size:10px">はじ</rt></ruby>めての<ruby>桜<rt style="font-size:10px">さくら</rt></ruby>を<ruby>見<rt style="font-size:10px">み</rt></ruby>ました。</div>
+          </div>
+        </div>
+        <div style="position:absolute;left:20px;right:20px;top:354px" class="cardp"><div style="padding:16px 18px;font-size:14px;color:#6B665E">I walked along the river and saw the first cherry blossoms.</div></div>
+        <div class="dim"></div>
+        <div class="sheet">
+          <p style="margin:2px 10px 14px;text-align:center;font-size:13px;color:#6B665E;line-height:1.45">This entry and its handwriting will be deleted. Words you added to Review stay.</p>
+          <div class="cb red press" style="background:rgba(28,28,28,.06);margin-bottom:8px">Delete entry</div>
+          <div class="cb" style="background:rgba(28,28,28,.06)">Cancel</div>
+        </div>
+      </div>
+      <div class="cap"><b class="t">3 · Xoá bài — .confirmationDialog</b>
+        Menu ⋯ ở Entry → “Delete entry” → dialog từ dưới lên (<span class="mono">titleVisibility: .hidden</span>, có message).<br>
+        Xoá → pop về Journal → hàng biến mất + <b>toast Undo</b> (board 5).<br>
+        Cũng dùng cho “Discard this entry?” ở New entry khi đóng lúc còn chữ.<br>
+        <button class="btn" data-replay="p3">▶ Replay</button></div>
+    </div>
+
+    <!-- 4 · Word detail sheet -->
+    <div>
+      <div class="ph" id="p4" data-loop="4200">
+        <svg class="bg"><rect width="100%" height="100%" fill="url(#shL)"/></svg>
+        <div style="position:absolute;left:24px;top:64px"><div style="font:800 36px 'Shippori Mincho'">帳面</div><div style="font-size:14px;color:#6B665E">Notebook · 48 words</div></div>
+        <div style="position:absolute;left:20px;right:20px;top:160px" class="cardp">
+          <div class="rowp" style="height:64px"><div><b style="font:700 22px 'Shippori Mincho'">季節</b> <span style="font-size:13px">きせつ</span></div><span>season</span></div>
+          <div class="rowp" style="height:64px"><div><b style="font:700 22px 'Shippori Mincho'">散歩</b> <span style="font-size:13px">さんぽ</span></div><span>walk</span></div>
+          <div class="rowp" style="height:64px"><div><b style="font:700 22px 'Shippori Mincho'">景色</b> <span style="font-size:13px">けしき</span></div><span>scenery</span></div>
+          <div class="rowp" style="height:64px"><div><b style="font:700 22px 'Shippori Mincho'">約束</b> <span style="font-size:13px">やくそく</span></div><span>promise</span></div>
+          <div class="rowp" style="height:64px"><div><b style="font:700 22px 'Shippori Mincho'">練習</b> <span style="font-size:13px">れんしゅう</span></div><span>practice</span></div>
+        </div>
+        <div class="dim light"></div>
+        <div class="big">
+          <div class="grab"></div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div><div style="font:600 15px 'Klee One';color:#6B665E;letter-spacing:.2em">きせつ</div><div style="font:800 64px/1.1 'Shippori Mincho'">季節</div><div style="font-size:18px;margin-top:4px">season</div></div>
+            <span style="padding:4px 10px;border-radius:12px;background:#E7EAF0;color:#1E2B45;font-size:12px;font-weight:700">N3</span>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:18px">
+            <div style="width:60px;height:60px;border-radius:14px;background:#F8F4EC;border:1px solid #E8E1D3;display:flex;align-items:center;justify-content:center;font:600 34px 'Klee One'">季</div>
+            <div style="width:60px;height:60px;border-radius:14px;background:#F8F4EC;border:1px solid #E8E1D3;display:flex;align-items:center;justify-content:center;font:600 34px 'Klee One'">節</div>
+          </div>
+          <div style="font-size:14px;color:#3A3732;margin-top:16px;line-height:1.5">春の<b>季節</b>が好きです。<br><span style="color:#6B665E">I like the spring season.</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:20px">
+            <div style="height:52px;border-radius:26px;border:1px solid #D9CFBC;display:flex;align-items:center;justify-content:center;color:#1E2B45;font-weight:600">🔈 Listen</div>
+            <div style="height:52px;border-radius:26px;background:#1E2B45;color:#F5F1E8;display:flex;align-items:center;justify-content:center;font-weight:700">Practice writing</div>
+          </div>
+        </div>
+      </div>
+      <div class="cap"><b class="t">4 · Chi tiết từ — .sheet</b>
+        Notebook / furigana ở Journal Entry → sheet <span class="mono">presentationDetents([.medium, .large])</span>, grabber, <span class="mono">presentationBackground(.paper)</span>, radius hệ thống.<br>
+        Cũng dùng cho cài đặt ở Me (JLPT, giờ nhắc, độ chấm) — lưu → toast “Saved”.<br>
+        <button class="btn" data-replay="p4">▶ Replay</button></div>
+    </div>
+
+    <!-- 5 · Toast undo -->
+    <div>
+      <div class="ph" id="p5" data-loop="4800">
+        <svg class="bg"><rect width="100%" height="100%" fill="url(#shL)"/></svg>
+        <div style="position:absolute;left:24px;top:64px"><div style="font:800 36px 'Shippori Mincho'">日記</div><div style="font-size:14px;color:#6B665E">Journal · 12 entries</div></div>
+        <div style="position:absolute;left:20px;right:20px;top:160px;display:flex;flex-direction:column;gap:12px">
+          <div class="cardp row-del" style="padding:16px 18px;overflow:hidden"><div style="font-size:12px;color:#6B665E">DEC 2</div><div style="font:600 18px 'Klee One'">川沿いを歩いて、初めての桜を…</div></div>
+          <div class="cardp" style="padding:16px 18px"><div style="font-size:12px;color:#6B665E">DEC 1</div><div style="font:600 18px 'Klee One'">友達と駅前でお茶を飲みました。</div></div>
+          <div class="cardp" style="padding:16px 18px"><div style="font-size:12px;color:#6B665E">NOV 30</div><div style="font:600 18px 'Klee One'">雨の日は家で本を読みます。</div></div>
+        </div>
+        <div class="tab"><i>Today</i><i>Review</i><i class="on">Journal</i><i>Notebook</i><i>Me</i></div>
+        <div class="toast"><span style="color:#D9BE8E">✓</span>Entry deleted<span class="u">Undo</span></div>
+      </div>
+      <div class="cap"><b class="t">5 · Toast — ShoToast</b>
+        Nổi trên tab bar 18 pt, vào: trượt 16 pt + fade (<span class="mono">settle</span>), ở 2.5 s (có Undo: 4 s), ra: fade. Vuốt xuống để tắt. Một toast một lúc — cái mới thay cái cũ.<br>
+        <span style="display:inline-block;margin-top:6px;padding:6px 14px;border-radius:16px;background:#1E2B45;color:#F5F1E8;font-size:12px">✓ Added to Review</span>
+        <span style="display:inline-block;padding:6px 14px;border-radius:16px;background:#FFFDF8;border:1px solid #E8E1D3;font-size:12px">Saved</span>
+        <span style="display:inline-block;padding:6px 14px;border-radius:16px;background:#F4E1DD;color:#8E2A22;font-size:12px">Couldn’t translate · Retry</span><br>
+        <span class="mono">success (Ai) · info (Paper) · error (Shu tint) — haptic success / none / warning</span><br>
+        <button class="btn" data-replay="p5">▶ Replay</button></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script>
+function play(el){el.classList.remove('run');void el.offsetWidth;el.classList.add('run');}
+document.querySelectorAll('[data-loop]').forEach(function(el){play(el);setInterval(function(){play(el)},+el.dataset.loop);});
+document.querySelectorAll('[data-replay]').forEach(function(b){b.onclick=function(){play(document.getElementById(b.dataset.replay))};});
+</script>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2190,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

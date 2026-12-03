@@ -24,6 +24,8 @@ final class JournalNewViewModel {
     /// Cấp JLPT dùng khi dịch (từ cài đặt; mặc định N5 khi chưa đọc được).
     private(set) var level: JLPTLevel = .n5
     let date: Date
+    /// Ngôn ngữ người dùng viết (mã ISO 639, vd. "en") — lấy theo ngôn ngữ app, dự phòng "en".
+    let sourceLanguage: String
 
     private let journal: any JournalRepository
     private let settings: any SettingsRepository
@@ -34,13 +36,17 @@ final class JournalNewViewModel {
         journal: any JournalRepository,
         settings: any SettingsRepository,
         router: Router,
-        date: Date = .now
+        now: () -> Date = { .now },
+        locale: Locale = .current
     ) {
         self.journal = journal
         self.settings = settings
         self.router = router
-        self.date = date
+        self.date = now()
+        self.sourceLanguage = locale.language.languageCode?.identifier ?? Self.fallbackLanguage
     }
+
+    private static let fallbackLanguage = "en"
 
     // MARK: - Derived state
 
@@ -79,9 +85,15 @@ final class JournalNewViewModel {
 
     /// Huỷ (kể cả khi đang dịch) rồi quay lại Journal.
     func cancel() {
+        cancelTranslation()
+        router.pop()
+    }
+
+    /// Màn biến mất (vuốt back, đổi tab…): huỷ task dịch đang chạy.
+    func cancelTranslation() {
         translateTask?.cancel()
         translateTask = nil
-        router.pop()
+        if isTranslating { phase = .editing }
     }
 
     /// Bắt đầu dịch; xong thì thay màn này bằng bài tiếng Nhật (Back quay về Journal).
@@ -90,9 +102,10 @@ final class JournalNewViewModel {
         phase = .translating
         let text = text
         let level = level
+        let sourceLanguage = sourceLanguage
         translateTask = Task { [weak self, journal] in
             do {
-                let entry = try await journal.translate(text, level: level, sourceLanguage: "en")
+                let entry = try await journal.translate(text, level: level, sourceLanguage: sourceLanguage)
                 guard let self, !Task.isCancelled else { return }
                 self.phase = .editing
                 self.router.replaceTop(with: .journalEntry(id: entry.id))

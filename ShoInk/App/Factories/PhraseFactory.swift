@@ -13,6 +13,7 @@ extension ScreenFactory {
     private static func phraseViewModel(source: CopySource, container: AppContainer) -> PhraseViewModel {
         PhraseViewModel(
             source: source, phrases: container.phrases, journal: container.journal, words: container.words,
-            sessions: container.sessions, speech: container.speech, router: container.router)
+            sessions: container.sessions, speech: container.speech, router: container.router,
+            now: container.clock.now)
     }
 }

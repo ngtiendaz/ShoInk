@@ -75,7 +75,10 @@ struct ShoSegmentedControl<Value: Hashable>: View {
                         thumb.matchedGeometryEffect(id: "thumb", in: thumbNamespace)
                     }
                 }
+                // Hình cao 30 (track 36) nhưng vùng chạm ≥ 44: nới contentShape ra ngoài, không đổi layout.
+                .padding(.vertical, Metrics.hitSlop)
                 .contentShape(Rectangle())
+                .padding(.vertical, -Metrics.hitSlop)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -106,6 +109,8 @@ private enum Metrics {
     static let segmentHeight: CGFloat = 30
     static let trackPadding: CGFloat = 3
     static let animationDuration: Double = 0.25
+    /// Nới vùng chạm mỗi phía (dọc) để đạt `ShoSize.touchMin`.
+    static let hitSlop: CGFloat = max(0, (ShoSize.touchMin - segmentHeight) / 2)
 }
 
 private enum PreviewMode: Hashable { case trace, guided, free }

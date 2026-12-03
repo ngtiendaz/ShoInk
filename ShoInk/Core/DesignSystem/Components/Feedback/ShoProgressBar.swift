@@ -11,11 +11,15 @@ struct ShoProgressBar: View {
 
     var value: Double
     var style: Style
-    var label: LocalizedStringKey
+    var label: LocalizedStringResource
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(value: Double, style: Style = .onLight, label: LocalizedStringKey = "Progress") {
+    /// Nhãn mặc định cho VoiceOver khi caller không truyền.
+    static let defaultLabel = LocalizedStringResource("Progress", comment: "Progress bar VoiceOver label (default)")
+
+    /// - Parameter label: nhãn VoiceOver (vd. "Review progress").
+    init(value: Double, style: Style = .onLight, label: LocalizedStringResource = ShoProgressBar.defaultLabel) {
         self.value = value
         self.style = style
         self.label = label

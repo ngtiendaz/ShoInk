@@ -15,7 +15,7 @@ File gồm 3 phần, tương ứng 3 nơi dữ liệu sẽ nằm khi app chạy 
 - Ngày: `YYYY-MM-DD`; thời điểm: ISO-8601 UTC (`2026-12-01T08:00:00Z`).
 - **`anchorDate`** (`2026-12-01`) là "hôm nay" của bộ mock. Mock loader **dời mọi ngày** đi `(hôm nay − anchorDate)` ngày, để streak, thẻ đến hạn, lịch con dấu luôn trông như dữ liệu hiện tại.
 - Nội dung học đa ngôn ngữ là map theo mã ngôn ngữ: `"meanings": {"en": [...]}`, luôn có `en` (xem ARCHITECTURE §3.13). Chữ Nhật để nguyên, không dịch.
-- `schemaVersion` tăng khi đổi schema.
+- `schemaVersion` tăng khi đổi schema. **v2** (2026-12-03): `words[]` thêm `furigana[]`, bỏ `romaji`.
 
 ## `content` — nội dung học
 
@@ -34,7 +34,8 @@ File gồm 3 phần, tương ứng 3 nơi dữ liệu sẽ nằm khi app chạy 
 | Trường | Kiểu | Ghi chú |
 |---|---|---|
 | `id` | string | `w-<romaji>` trong mock; data thật dùng id JMdict |
-| `written` / `reading` / `romaji` | string | `reading` là kana — **TTS luôn đọc trường này** |
+| `written` / `reading` | string | `reading` là kana — **TTS luôn đọc trường này**. **Không lưu romaji**: app tính từ `reading` bằng `Logic/RomajiConverter` (Hepburn, trường âm viết đôi: `ookii`, `kuuki`) |
+| `furigana[]` | `[{text, reading?}]` | Furigana **từng chữ**, vd. 木漏れ日 → `[{"text":"木","reading":"こ"},{"text":"漏","reading":"も"},{"text":"れ"},{"text":"日","reading":"び"}]`. Đoạn chỉ có kana **không có** `reading`; từ đọc ghép (今朝 → けさ, 大人 → おとな) là **một** đoạn. Ghép `text` phải = `written`, ghép `reading ?? text` phải = `reading` (script kiểm tra). Thiếu trường → app dùng 1 đoạn cả từ (`Word.fallbackFurigana`) |
 | `partOfSpeech` | string | |
 | `jlpt` | `N5`…`N1` | `DailyPicker` chọn từ theo cấp này |
 | `meanings` | `{lang: [string]}` | |
@@ -43,7 +44,7 @@ File gồm 3 phần, tương ứng 3 nơi dữ liệu sẽ nằm khi app chạy 
 | `examples[]` | `{text, highlight, translations: {lang: string}}` | `highlight` là đoạn tô màu trong `text` |
 
 ### `phrases[]`
-`id`, `text` (4–12 ký tự), `reading`, `romaji`, `kind` (`kotowaza` \| `yojijukugo` \| `quote`), `meanings`, `explanations` (theo ngôn ngữ), `characters`.
+`id`, `text` (4–12 ký tự), `reading`, `romaji` (lưu sẵn vì có tách từ: `nana korobi ya oki`), `kind` (`kotowaza` \| `yojijukugo` \| `quote`), `meanings`, `explanations` (theo ngôn ngữ), `characters`.
 
 ## `user` — dữ liệu người dùng (sẽ lưu CloudKit)
 
@@ -55,6 +56,8 @@ File gồm 3 phần, tương ứng 3 nơi dữ liệu sẽ nằm khi app chạy 
 | `sessionHistory[]` | Notebook (lịch con dấu), Today (streak), Session complete | Mỗi ngày đã học: `wordId`, `phraseId`, `minutes`, `charactersWritten`, `wordsReviewed`, `strokeAccuracy` (0–1), `sealEarned`. **Ngày không có bản ghi = bỏ lỡ.** Streak = số ngày `sealEarned` liên tiếp tính lùi từ hôm qua (cộng hôm nay nếu đã xong) |
 | `reviewCards[]` | Review, Notebook (Due for review), Today ("12 words due") | `wordId`, `source` (`dailyWord` \| `journal`), trạng thái SRS: `repetitions`, `easeFactor`, `intervalDays`, `dueAt`, `lastReviewedAt`, `lastRating` (`again` \| `hard` \| `good` \| `easy`), `lastStrokeAccuracy`. Đến hạn = `dueAt ≤ cuối ngày hôm nay` |
 | `journalEntries[]` | Journal, Entry in Japanese | `sourceText` + `sourceLanguage`, `level` lúc dịch, `tokens[]` (`text`, `reading` nếu có furigana), `vocabulary[]` (`wordId` nullable, `written`, `reading`, `meanings`, `selected`), `addedToReview`, `copiedByHand` (→ dấu 書), `copiedAt` |
+
+**Luật bước Ôn tập:** nếu ngày đó không có thẻ nào đến hạn (`dueAt ≤ cuối ngày`), bước `review` của phiên được tính là `done` — kể cả khi chưa mở màn Review — nên phiên vẫn xong 4/4 và được con dấu. `SessionRepository` áp luật này mỗi khi trả `DailySession` (mock: `MockSessionRepository` đọc `reviewCards` trong `MockDatabase` dùng chung).
 
 Không lưu số tổng (128 words, 312 characters…): Notebook **tính** từ `reviewCards` và `sessionHistory`.
 
@@ -71,6 +74,8 @@ Không lưu số tổng (128 words, 312 characters…): Notebook **tính** từ 
 - 3 bài nhật ký (2 đã chép tay có dấu 書, 1 chưa chép).
 
 ## Khi thay bằng data thật
+Nguồn dữ liệu, cách tải, map trường và license: xem [DATA_SOURCES.md](DATA_SOURCES.md).
+
 1. Script C1 sinh `content` theo đúng schema trên vào `Resources/BundledData/` (có thể tách nhiều file: `characters.json`, `words.json`, `phrases.json`, giữ nguyên tên trường).
 2. `BundledDataStore` thay mock cho phần `content`; phần `user` chuyển sang SwiftData + CloudKit (C6, D5).
 3. Mock vẫn giữ cho `#Preview` và test.

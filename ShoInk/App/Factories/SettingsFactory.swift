@@ -6,6 +6,7 @@ extension ScreenFactory {
         SettingsView(
             viewModel: SettingsViewModel(
                 auth: container.auth, settings: container.settings, router: container.router,
+                now: container.clock.now,
                 onSignedOut: {
                     container.router.reset()
                     container.appState.didSignOut()

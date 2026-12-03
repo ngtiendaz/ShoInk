@@ -40,7 +40,7 @@ struct FuriganaText: View {
     /// - Parameters:
     ///   - baseStyle: style chữ chính (mặc định JP/Sentence — Shippori Mincho).
     ///   - readingStyle: style furigana (mặc định UI/Furigana; Word hero dùng `.kanaReading`).
-    ///   - characterSpacing: khoảng cách giữa các ô chữ (hero: `Spacing.xxs / 2`).
+    ///   - characterSpacing: khoảng cách giữa các ô chữ (hero: `Spacing.xxxs`).
     ///   - lineSpacing: khoảng cách giữa các dòng.
     ///   - alignment: căn dòng `.leading` / `.center` / `.trailing`.
     init(
@@ -64,7 +64,7 @@ struct FuriganaText: View {
     }
 
     var body: some View {
-        FuriganaFlowLayout(spacing: characterSpacing, lineSpacing: lineSpacing, alignment: alignment) {
+        FlowLayout(spacing: characterSpacing, lineSpacing: lineSpacing, alignment: alignment, rowAlignment: .bottom) {
             ForEach(Array(Self.units(from: segments).enumerated()), id: \.offset) { _, unit in
                 HStack(alignment: .bottom, spacing: 0) {
                     ForEach(Array(unit.enumerated()), id: \.offset) { _, segment in
@@ -137,65 +137,6 @@ struct FuriganaText: View {
     }
 }
 
-/// Flow layout: xếp các ô theo hàng, hết chỗ thì xuống dòng; căn đáy trong mỗi hàng.
-private struct FuriganaFlowLayout: Layout {
-    let spacing: CGFloat
-    let lineSpacing: CGFloat
-    let alignment: HorizontalAlignment
-
-    private struct Line {
-        var indices: [Int] = []
-        var width: CGFloat = 0
-        var height: CGFloat = 0
-    }
-
-    private func lines(for sizes: [CGSize], maxWidth: CGFloat) -> [Line] {
-        var lines: [Line] = []
-        var line = Line()
-        for (index, size) in sizes.enumerated() {
-            let added = line.indices.isEmpty ? size.width : line.width + spacing + size.width
-            if !line.indices.isEmpty, added > maxWidth {
-                lines.append(line)
-                line = Line()
-            }
-            line.width = line.indices.isEmpty ? size.width : line.width + spacing + size.width
-            line.height = max(line.height, size.height)
-            line.indices.append(index)
-        }
-        if !line.indices.isEmpty { lines.append(line) }
-        return lines
-    }
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
-        let lines = lines(for: sizes, maxWidth: proposal.width ?? .infinity)
-        let width = lines.map(\.width).max() ?? 0
-        let height = lines.map(\.height).reduce(0, +) + lineSpacing * CGFloat(max(lines.count - 1, 0))
-        return CGSize(width: width, height: height)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
-        var y = bounds.minY
-        for line in lines(for: sizes, maxWidth: bounds.width) {
-            var x: CGFloat
-            switch alignment {
-            case .center: x = bounds.minX + (bounds.width - line.width) / 2
-            case .trailing: x = bounds.maxX - line.width
-            default: x = bounds.minX
-            }
-            for index in line.indices {
-                let size = sizes[index]
-                subviews[index].place(
-                    at: CGPoint(x: x, y: y + line.height - size.height),
-                    proposal: ProposedViewSize(size))
-                x += size.width + spacing
-            }
-            y += line.height + lineSpacing
-        }
-    }
-}
-
 #Preview {
     let hero: [FuriganaSegment] = [
         .init("木", reading: "こ"), .init("漏", reading: "も"), .init("れ"), .init("日", reading: "び"),
@@ -209,7 +150,7 @@ private struct FuriganaFlowLayout: Layout {
     ScrollView {
         VStack(alignment: .leading, spacing: Spacing.xxl) {
             FuriganaText(hero, baseStyle: .kanjiHero, readingStyle: .kanaReading,
-                         characterSpacing: Spacing.xxs / 2, alignment: .center)
+                         characterSpacing: Spacing.xxxs, alignment: .center)
                 .frame(maxWidth: .infinity)
             FuriganaText(sentence)
                 .padding(Spacing.card)

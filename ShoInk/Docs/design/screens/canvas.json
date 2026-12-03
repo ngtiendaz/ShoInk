@@ -99,6 +99,34 @@
       "w": 390,
       "x": 1410,
       "y": 0
+    },
+    "Motion.dc.html": {
+      "h": 1060,
+      "title": "Motion · tokens",
+      "w": 1440,
+      "x": 0,
+      "y": 5400
+    },
+    "MotionOverlays.dc.html": {
+      "h": 1300,
+      "title": "Motion · dialogs, sheets, toasts",
+      "w": 2190,
+      "x": 0,
+      "y": 6560
+    },
+    "MotionLoading.dc.html": {
+      "h": 1300,
+      "title": "Motion · loading & reload",
+      "w": 1800,
+      "x": 0,
+      "y": 7960
+    },
+    "MotionMoments.dc.html": {
+      "h": 1300,
+      "title": "Motion · moments",
+      "w": 2190,
+      "x": 0,
+      "y": 9360
     }
   },
   "createdOnFiles": {
@@ -112,7 +140,8 @@
   "noteOrder": [
     "title",
     "row2",
-    "row3"
+    "row3",
+    "row4"
   ],
   "notes": {
     "row2": {
@@ -138,6 +167,14 @@
       "w": 240,
       "x": 0,
       "y": -300
+    },
+    "row4": {
+      "kind": "title1",
+      "maxW": 2740,
+      "text": "Motion · dialogs · loading",
+      "w": 240,
+      "x": 0,
+      "y": 5100
     }
   },
   "order": [
@@ -154,7 +191,11 @@
     "JournalEntry.dc.html",
     "Me.dc.html",
     "DesignSystem.dc.html",
-    "Logo.dc.html"
+    "Logo.dc.html",
+    "Motion.dc.html",
+    "MotionOverlays.dc.html",
+    "MotionLoading.dc.html",
+    "MotionMoments.dc.html"
   ],
   "pages": [],
   "title": "ShoInk — Japanese Writing App"

@@ -5,6 +5,7 @@ extension ScreenFactory {
     static func sessionComplete(container: AppContainer) -> some View {
         SessionCompleteView(
             viewModel: SessionCompleteViewModel(
-                sessions: container.sessions, reviews: container.reviews, router: container.router))
+                sessions: container.sessions, reviews: container.reviews, router: container.router,
+                now: container.clock.now))
     }
 }

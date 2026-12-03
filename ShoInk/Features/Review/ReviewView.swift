@@ -22,8 +22,7 @@ struct ReviewView: View {
     private var content: some View {
         switch viewModel.phase {
         case .loading:
-            ProgressView()
-                .tint(Color.sho.textSecondary)
+            ShoLoadingView()
         case .empty:
             ReviewMessage(
                 title: "All caught up",
@@ -35,16 +34,9 @@ struct ReviewView: View {
                 message: "You reviewed \(wordsReviewed) words. See you tomorrow!",
                 onBackToToday: viewModel.backToToday)
         case .failed(let error):
-            VStack(spacing: Spacing.md) {
-                Text(error.userMessage)
-                    .shoTextStyle(.uiBody)
-                    .foregroundStyle(Color.sho.textSecondary)
-                    .multilineTextAlignment(.center)
-                ShoButton("Try again", style: .secondary, size: .medium) {
-                    Task { await viewModel.load() }
-                }
+            ErrorState(error) {
+                Task { await viewModel.load() }
             }
-            .padding(.horizontal, Spacing.screen)
         case .reviewing:
             if let item = viewModel.currentItem {
                 session(item)
@@ -68,23 +60,37 @@ struct ReviewView: View {
 
             ShoProgressBar(value: viewModel.progress, label: "Review progress")
                 .padding(.horizontal, Spacing.screen)
-                .padding(.top, Spacing.sm)
+                .padding(.top, Spacing.mdMinus)
 
             ScrollView {
-                flashcard(item)
-                    .padding(.horizontal, Spacing.screen)
-                    .padding(.top, Spacing.xl)
-                    .padding(.bottom, Spacing.md)
+                VStack(spacing: Spacing.md) {
+                    flashcard(item)
+                    // Review.dc.html: câu hỏi nằm ngay dưới thẻ (khoảng cách 16), không dính vào nút đáy.
+                    if viewModel.isRevealed {
+                        Text("How well did you remember it?")
+                            .shoTextStyle(.uiCallout)
+                            .foregroundStyle(Color.sho.textSecondary)
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity)
+                            .transition(.opacity)
+                    }
+                }
+                .animation(.easeOut(duration: Metrics.revealDuration), value: viewModel.isRevealed)
+                .padding(.horizontal, Spacing.screen)
+                .padding(.top, Spacing.xlPlus)
+                .padding(.bottom, Spacing.md)
             }
             .scrollBounceBehavior(.basedOnSize)
 
             bottomBar
         }
+        // Nút đáy cách mép màn hình 36 (Review.dc.html), không cộng thêm vùng home indicator.
+        .ignoresSafeArea(.container, edges: .bottom)
     }
 
     private func flashcard(_ item: ReviewViewModel.Item) -> some View {
         let shape = RoundedRectangle(cornerRadius: Radius.pad, style: .continuous)
-        return VStack(spacing: Metrics.cardLineSpacing) {
+        return VStack(spacing: Spacing.xsPlus) {
             Text("Write this word")
                 .shoTextStyle(.uiOverline)
                 .foregroundStyle(Color.sho.textSecondary)
@@ -98,17 +104,17 @@ struct ReviewView: View {
                 .foregroundStyle(Color.sho.textSecondary)
 
             pads(item)
-                .padding(.top, Spacing.xs)
+                .padding(.top, Spacing.mdMinus)
 
             if viewModel.isRevealed {
                 answer(item)
-                    .padding(.top, Spacing.xs)
+                    .padding(.top, Spacing.sm)
                     .transition(.opacity.combined(with: .move(edge: .bottom)))
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, Metrics.cardTopPadding)
-        .padding(.horizontal, Metrics.cardSidePadding)
+        .padding(.top, Spacing.xxlPlus)
+        .padding(.horizontal, Spacing.xlPlus)
         .padding(.bottom, Spacing.xxl)
         .sunMotif(
             .onLight, diameter: Metrics.sunDiameter,
@@ -122,7 +128,7 @@ struct ReviewView: View {
 
     private func pads(_ item: ReviewViewModel.Item) -> some View {
         let count = item.characters.count
-        return HStack(spacing: Spacing.xs) {
+        return HStack(spacing: Spacing.smMinus) {
             ForEach(Array(item.characters.enumerated()), id: \.offset) { index, kanji in
                 if viewModel.ink.indices.contains(index) {
                     WritingPad(
@@ -146,7 +152,7 @@ struct ReviewView: View {
                     .shoTextStyle(.uiOverline)
                     .foregroundStyle(Color.sho.textSecondary)
                 Text(verbatim: item.word.written)
-                    .font(.sho.kanji(size: Metrics.answerKanjiSize))
+                    .shoTextStyle(.kanjiAnswer)
                     .foregroundStyle(Color.sho.textPrimary)
             }
             .accessibilityElement(children: .combine)
@@ -155,7 +161,7 @@ struct ReviewView: View {
                 "Stroke order \(viewModel.strokeAccuracy, format: .percent.precision(.fractionLength(0)))",
                 variant: .success, icon: .check)
         }
-        .padding(.top, Spacing.md)
+        .padding(.top, Spacing.mdMinus)
         .overlay(alignment: .top) {
             DashedRule()
                 .stroke(Color.sho.borderSubtle, style: StrokeStyle(lineWidth: Metrics.borderWidth, dash: Metrics.dash))
@@ -166,12 +172,8 @@ struct ReviewView: View {
 
     @ViewBuilder
     private var bottomBar: some View {
-        VStack(spacing: Spacing.sm) {
+        Group {
             if viewModel.isRevealed {
-                Text("How well did you remember it?")
-                    .shoTextStyle(.uiCallout)
-                    .foregroundStyle(Color.sho.textSecondary)
-                    .multilineTextAlignment(.center)
                 HStack(spacing: Spacing.xs) {
                     ForEach(viewModel.ratings, id: \.self) { rating in
                         RatingButton(rating.title, interval: viewModel.intervalLabel(for: rating), style: rating.style) {
@@ -189,7 +191,7 @@ struct ReviewView: View {
         }
         .padding(.horizontal, Spacing.screen)
         .padding(.top, Spacing.xs)
-        .padding(.bottom, Spacing.md)
+        .padding(.bottom, Spacing.xxxl)
     }
 }
 
@@ -239,16 +241,11 @@ private struct DashedRule: Shape {
 }
 
 private enum Metrics {
-    /// Review.dc.html: flashcard padding 28 / 22 / 24, khoảng cách dòng 6.
-    static let cardTopPadding: CGFloat = 28
-    static let cardSidePadding: CGFloat = 22
-    static let cardLineSpacing: CGFloat = 6
+    /// Review.dc.html: flashcard padding 28 / 22 / 24 (`Spacing.xxlPlus` / `xlPlus` / `xxl`), khoảng cách dòng 6.
     static let borderWidth: CGFloat = 1
     /// Mặt trời Sun tint ở góc trên phải thẻ: 110, tràn 34.
     static let sunDiameter: CGFloat = 110
     static let sunOverhang: CGFloat = 34
-    /// Đáp án Klee One 30.
-    static let answerKanjiSize: CGFloat = 30
     /// Từ 1 chữ: ô viết bằng nửa thẻ như lưới 2 cột của design.
     static let singlePadMaxWidth: CGFloat = 150
     static let dash: [CGFloat] = [3, 3]

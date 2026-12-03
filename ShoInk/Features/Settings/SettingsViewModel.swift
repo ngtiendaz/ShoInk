@@ -28,6 +28,7 @@ final class SettingsViewModel {
     private let router: Router
     private let onSignedOut: () -> Void
     private let calendar: Calendar
+    private let now: () -> Date
     @ObservationIgnored private var saveTask: Task<Void, Never>?
 
     init(
@@ -35,12 +36,14 @@ final class SettingsViewModel {
         settings: any SettingsRepository,
         router: Router,
         calendar: Calendar = .current,
+        now: @escaping () -> Date = { .now },
         onSignedOut: @escaping () -> Void
     ) {
         self.auth = auth
         self.settingsRepository = settings
         self.router = router
         self.calendar = calendar
+        self.now = now
         self.onSignedOut = onSignedOut
     }
 
@@ -68,7 +71,7 @@ final class SettingsViewModel {
     /// Giờ nhắc buổi sáng (hôm nay, theo giờ/phút đã lưu) — View định dạng bằng FormatStyle.
     var reminderTime: Date? {
         guard let reminder = settings?.morningReminder else { return nil }
-        return calendar.date(bySettingHour: reminder.hour, minute: reminder.minute, second: 0, of: .now)
+        return calendar.date(bySettingHour: reminder.hour, minute: reminder.minute, second: 0, of: now())
     }
 
     /// Tên ngôn ngữ hiện tại của app theo chính ngôn ngữ đó ("English").

@@ -18,4 +18,16 @@ struct Kanji: Identifiable, Hashable, Sendable {
     let jlpt: JLPTLevel?
 
     var hasStrokeData: Bool { strokes?.isEmpty == false }
+
+    /// Cách đọc chính để hiện cạnh chữ ("き"): kana = chính nó; kanji = kun đầu tiên, rồi on đầu tiên.
+    /// Bỏ phần okurigana sau "." (も.れる → も) và dấu "-" của tiền/hậu tố. Rỗng nếu không có.
+    var primaryReading: String {
+        guard kind == .kanji else { return character }
+        let reading = kunyomi.first ?? onyomi.first ?? ""
+        let stem = reading.split(separator: ".").first.map(String.init) ?? reading
+        return stem.replacingOccurrences(of: "-", with: "")
+    }
+
+    /// Romaji của `primaryReading` ("ki") — hiện "き · ki" ở màn Writing.
+    var primaryReadingRomaji: String { RomajiConverter.romaji(primaryReading) }
 }

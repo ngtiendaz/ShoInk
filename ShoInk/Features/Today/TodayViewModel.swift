@@ -16,7 +16,7 @@ final class TodayViewModel {
         let strokeTotal: Int
         let phrase: Phrase
         let phraseMeaning: String
-        let phraseKind: String
+        let phraseKind: LocalizedStringResource
         let phraseExplanation: String
         let isPhraseCopied: Bool
         let dueCount: Int
@@ -79,7 +79,7 @@ final class TodayViewModel {
                     strokeTotal: characters.reduce(0) { $0 + $1.strokeCount },
                     phrase: phrase,
                     phraseMeaning: phrase.meanings.joined,
-                    phraseKind: Self.label(for: phrase.kind),
+                    phraseKind: phrase.kind.title,
                     phraseExplanation: phrase.explanation.current ?? "",
                     isPhraseCopied: session.step(.copy)?.status == .done,
                     dueCount: due.count))
@@ -115,14 +115,6 @@ final class TodayViewModel {
                 return .current
             }
             return .pending
-        }
-    }
-
-    private static func label(for kind: Phrase.Kind) -> String {
-        switch kind {
-        case .kotowaza: String(localized: "Proverb", comment: "Phrase kind: ことわざ")
-        case .yojijukugo: String(localized: "Four-character idiom", comment: "Phrase kind: 四字熟語")
-        case .quote: String(localized: "Saying", comment: "Phrase kind: famous quote")
         }
     }
 

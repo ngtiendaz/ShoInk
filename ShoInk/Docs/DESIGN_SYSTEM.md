@@ -68,10 +68,38 @@ Tên token SwiftUI gợi ý: `Color.sho.<camelCase>` (đã đặt sẵn trong co
 | UI/Tab | Zen Kaku Gothic New Regular | 11/14 | 0 |
 | UI/Furigana | Zen Kaku Gothic New Regular | 10/12 | +2% |
 
+**Style bổ sung trong code — cần thêm vào Figma** (`ShoTextStyle.supplementary`):
+
+| Style | Font | Size/Line | Tracking | Dùng ở |
+|---|---|---|---|---|
+| JP/Screen Title (`jpScreenTitle`) | Shippori Mincho ExtraBold | 40/46 | +6% | Tiêu đề màn tab nền Washi (手帳, 日記) |
+| JP/Vertical (`jpVertical`) | Shippori Mincho Bold | 24/24 | 0 | Câu dọc Today (bước ~28/chữ qua `VerticalText`) |
+| JP/Vertical Caption (`jpVerticalCaption`) | Shippori Mincho Medium | 15/15 | 0 | 一日一字 Sign in |
+| JP/Caption (`jpCaption`) | Shippori Mincho Medium | 12/14 | 0 | Ngày trên lịch con dấu |
+| Kanji/Answer (`kanjiAnswer`) | Klee One SemiBold | 30/36 | 0 | Đáp án thẻ ôn |
+| UI/Eyebrow (`uiEyebrow`) | Zen Kaku Gothic New Medium | 13/19 | +8% | Ngày trên header Today (màu Kin) |
+| UI/Subtitle (`uiSubtitle`) | Zen Kaku Gothic New Regular | 16/22 | 0 | Tên EN cạnh tiêu đề Nhật ("Today", "Journal") |
+| UI/Button Bold (`uiButtonBold`) | Zen Kaku Gothic New Bold | 16/20 | 0 | Nút / tiêu đề nhấn mạnh |
+| UI/Callout Bold (`uiCalloutBold`) | Zen Kaku Gothic New Bold | 13/19 | 0 | Segment đang chọn, nút đánh giá |
+| UI/Button Medium (`uiButtonMedium`) | Zen Kaku Gothic New Medium | 14/20 | 0 | Nút cỡ Medium |
+| UI/Button Small (`uiButtonSmall`) | Zen Kaku Gothic New Medium | 12/16 | 0 | Nút cỡ Small / Extra Small |
+| UI/Caption Bold (`uiCaptionBold`) | Zen Kaku Gothic New Bold | 12/16 | 0 | Ngày hôm nay trên lịch |
+| UI/Body Small (`uiBodySmall`) | Zen Kaku Gothic New Regular | 14/20 | 0 | Nghĩa trong Word Row |
+| UI/Wordmark (`uiWordmark`) | Zen Kaku Gothic New Bold | 26/32 | +4% | "ShoInk" ở Sign in |
+| UI/Tagline (`uiTagline`) | Zen Kaku Gothic New Regular | 17/27 | 0 | Khẩu hiệu Sign in |
+| UI/Overline Small (`uiOverlineSmall`) | Zen Kaku Gothic New Regular | 12/16 | +14%, UPPERCASE | "CHOOSE YOUR LEVEL" (Sign in) |
+| UI/Caption Wide (`uiCaptionWide`) | Zen Kaku Gothic New Regular | 12/16 | +20% | "お疲れさまでした" (Session complete) |
+| UI/Body Medium (`uiBodyMedium`) | Zen Kaku Gothic New Medium | 16/22 | 0 | Nghĩa câu trên thẻ phrase (Today) |
+| UI/Headline Bold (`uiHeadlineBold`) | Zen Kaku Gothic New Bold | 17/22 | 0 | Tên người dùng (Me) |
+| UI/Body Bold (`uiBodyBold`) | Zen Kaku Gothic New Bold | 15/22 | 0 | Level Pill đang chọn, nút "Copy by hand" |
+| JP/Sentence Small (`jpSentenceSmall`) | Shippori Mincho Medium | 17/26 | 0 | Câu Nhật trên Journal Card |
+| UI/Input (`uiInput`) | Zen Kaku Gothic New Regular | 19/30 | 0 | Chữ gõ trong Text Area (New entry) |
+
 ## Spacing · Radius · Size
-- **Spacing** (`Spacing.*`): xxs 4 · xs 8 · sm 12 · md 16 · lg 18 · xl 20 · xxl 24 · xxxl 36 · top 54. Lề màn hình 20, padding thẻ 20–22, khoảng giữa các thẻ 12, nút dưới cách đáy 36.
-- **Radius** (`Radius.*`): xs 8 · sm 12 · md 18 · lg 22 (thẻ mặc định) · xl 26 · pad 28 (ô viết, flashcard) · full 999 (mọi nút/chip).
-- **Size**: icon 16/20/24 · touch tối thiểu 44 · nút 52/56/64 · tab bar 62.
+- **Spacing** (`Spacing.*`): xxxs 2* · xxs 4 · xsPlus 6* · xs 8 · smMinus 10* · sm 12 · mdMinus 14* · md 16 · lg 18 · xl 20 · xlPlus 22* · xxl 24 · xxlPlus 28* · xxxl 36 · top 54. Lề màn hình 20, padding thẻ 20–22, khoảng giữa các thẻ 12, nút dưới cách đáy 36.
+- **Radius** (`Radius.*`): xs 8 · xsPlus 10* · sm 12 · md 18 · mdPlus 20* · lg 22 (thẻ mặc định) · lgPlus 24* (thẻ nền Ai) · xl 26 · pad 28 (ô viết, flashcard) · full 999 (mọi nút/chip).
+- `*` = token bổ sung theo quyết định 2026-12-03 (giá trị thiết kế dùng lặp lại) — **cần thêm vào Figma** (Foundations › Spacing / Radius). Feature không viết số literal cho spacing/radius/cỡ chữ.
+- **Size** (`ShoSize.*`): icon 16/20/24 · touch tối thiểu 44 · nút: `buttonExtraSmall` 32* · `buttonSmall` 36 · `buttonMedium` 40 · `buttonLargeCompact` 52* · `buttonLarge` 56 · `buttonExtraLarge` 58* · `buttonXL` 64 · tab bar 62. (`*` cần thêm vào Figma.)
 
 ## Elevation (drop shadow, spread 0)
 | Style | Màu | Opacity | Y | Blur |
@@ -93,7 +121,25 @@ Tên token SwiftUI gợi ý: `Color.sho.<camelCase>` (đã đặt sẵn trong co
 Line icon 24, nét 1.8, đầu bo tròn (Figma: trang Assets, 19 icon). Trong code dùng **SF Symbols** weight regular tương đương: arrow.right, chevron.left/right, xmark, checkmark, plus, bookmark, speaker.wave.1, pencil, arrow.uturn.backward, play, trash, lightbulb, info.circle; tab: smallcircle.filled.circle (Today), arrow.counterclockwise (Review), pencil (Journal), book.closed (Notebook), person (Me).
 
 ## Components (Figma → SwiftUI)
-- **Cơ bản**: Button (Primary/Accent/Secondary × L56/M40/S36), Button On Brand (On Brand/Outline On Brand), Icon Button (Surface 44 · Ghost 48 · Accent 64 · Brand 34), Chip (Level/Status/Success/Prompt/Prompt Selected/Tag), Segment + Segmented Control, Level Pill, Tab Item + Tab Bar (nổi, cách 2 bên 20, cách đáy 28), Toggle, Hanko Seal (Shu/On Brand/On Sun × S/M/L), Session Progress (4 bước), Progress Bar, Repetition Dots, Rating Button (Again/Hard/Good/Easy), Calendar Day.
+- **Cơ bản**: Button (Primary/Accent/Secondary × L56/M40/S36), Button On Brand (On Brand/Outline On Brand), Icon Button (Surface 44 · Ghost 48 · Accent 64 · Brand 34), Chip (Level/Status/Success/Prompt/Prompt Selected/Tag), Segment + Segmented Control, Level Pill, Tab Item + Tab Bar (nổi, cách 2 bên 20, cách đáy 28), Toggle, Hanko Seal (Shu/On Brand/On Sun × XS/S/M/L), Session Progress (4 bước), Progress Bar, Repetition Dots, Rating Button (Again/Hard/Good/Easy), Calendar Day.
+- **Mới trong code (2026-12-03) — cần thêm vào Figma**:
+  - **Brand Card** (`ShoBrandCard` / modifier `.shoBrandSurface`): nền Ai → shippo (tuỳ chọn) → mặt trời Shu → nội dung, cắt theo bo góc. Mặt trời dựng sẵn: `.topCorner` 110/−30 (Phrase), `.topCornerSmall` 100/−30 (Me), `.topCornerLarge` 120/−36 (Journal entry), `.bottomCorner` 110/−26,−40 (Journal CTA). Padding: `.brandCard` 18/20, `.brandCardLarge` 20/22 (Today), `.brandCardCompact` 16/18 (Me), `.brandCardEntry` 18/20/16. Radius mặc định 24.
+  - **Section Header** (`SectionHeader`): UI/Overline Stone (Mist trên Ai) + phụ kiện phải, thụt 4.
+  - **Divider** (`ShoDivider`): 1pt, Divider / Line / Washi 14% trên Ai; ngang hoặc dọc.
+  - **Vertical Text** (`VerticalText`): chữ dọc 縦書き, ô vuông theo cỡ chữ + khoảng cách; dấu câu đổi dạng dọc, ー xoay.
+  - **Flow Layout** (`FlowLayout`): `Layout` xếp hàng tự xuống dòng (chip, ô furigana).
+  - **Error State** (`ErrorState`) + **Inline Error** (`InlineError`): thông điệp + nút thử lại; Inline nền Shu tint chữ Shu deep.
+  - **Loading** (`ShoLoadingView`): spinner Stone (Mist trên Ai) + nhãn tuỳ chọn.
+- **Tham số / biến thể mới (2026-12-03, đợt 2) — cần thêm vào Figma**:
+  - **Hanko Seal** thêm size `.extraSmall`: cạnh 26, chữ 12, viền 1.5 (Journal Card "Copied by hand").
+  - **Level Pill** đang chọn dùng UI/Body Bold (15 Bold).
+  - **Text Area** (`ShoTextArea`) thêm `textStyle` (mặc định UI/Body Large; New entry dùng UI/Input 19/30).
+  - **Stat Card** bo góc & padding theo style: `.onBrand` (Done) bo 20 (`Radius.mdPlus`), padding 14/16; `.surface`/`.brand` (Notebook) bo 18 (`Radius.md`), padding 12/14.
+  - **Word Row**: nghĩa dùng UI/Body Small (14 Regular).
+  - **Manuscript Column**: `ManuscriptColumn.dividerHeight` (1) + `ManuscriptColumn.height(forCount:cellSize:)` để caller căn cột theo ô viết.
+  - **Chip** (`ShoChip`) thêm `textStyle` để thay chữ mặc định của variant (Journal "4 new words" = Level + UI/Tab 11 Regular).
+  - **Button** cao theo `ShoSize`: Extra Large 58 · Large 56 · Large Compact 52 · Medium 40 · Small 36 · Extra Small 32.
+- **Brand Header** (cập nhật 2026-12-03): nền Ai + shippo Washi 7% tự kéo lên dưới status bar (cả trong ScrollView), eyebrow UI/Eyebrow Kin, JP/Display, EN UI/Subtitle Mist, mặt trời 132 neo cạnh hàng tiêu đề (không đè hàng "streak"). Kiểu `.plain` dùng JP/Screen Title 40.
 - **Ghép sẵn**: Top Bar, Brand Header, Word Card, Phrase Card (chữ dọc), Journal Card, Info Note, Stat Card, List Row, Word Row, Settings Row, Selectable Word, Character Tile, Stroke Order Tile, Writing Pad (田字格: kẻ ô, nét mờ, mực, gợi ý nét kế), Manuscript Cell (原稿用紙), Tool Pill, Text Area, Kamon Emblem.
 
 ## Logo

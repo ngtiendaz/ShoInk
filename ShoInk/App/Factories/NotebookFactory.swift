@@ -6,6 +6,6 @@ extension ScreenFactory {
         NotebookView(
             viewModel: NotebookViewModel(
                 reviews: container.reviews, words: container.words, sessions: container.sessions,
-                router: container.router))
+                router: container.router, now: container.clock.now))
     }
 }

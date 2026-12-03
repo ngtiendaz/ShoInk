@@ -40,6 +40,7 @@ struct WritingPad: View {
     let showsDiagonals: Bool
     let isEnabled: Bool
     let accessibilityLabel: Text?
+    let accessibilityValue: Text?
     let onStrokeEnded: ([CGPoint]) -> Void
 
     @State private var currentStroke: [CGPoint] = []
@@ -52,7 +53,8 @@ struct WritingPad: View {
     ///   - strokes: mực người dùng, điểm chuẩn hoá 0…1.
     ///   - feedback: tô nét cuối (`.incorrect` → Shu) và viền ô.
     ///   - showsHint: hiện chấm đỏ + mũi tên cho nét kế (chỉ ở `.trace`/`.guided`).
-    ///   - accessibilityLabel: mặc định "Writing pad for <chữ>".
+    ///   - accessibilityLabel: mặc định "Writing pad for <chữ>" (`defaultAccessibilityLabel`).
+    ///   - accessibilityValue: mặc định "<n> strokes written" (`defaultAccessibilityValue`).
     ///   - onStrokeEnded: gọi khi nhấc tay, nhận nét vừa viết (0…1). Nét đã được thêm vào `strokes`.
     init(
         character: String,
@@ -65,6 +67,7 @@ struct WritingPad: View {
         showsDiagonals: Bool = false,
         isEnabled: Bool = true,
         accessibilityLabel: Text? = nil,
+        accessibilityValue: Text? = nil,
         onStrokeEnded: @escaping ([CGPoint]) -> Void = { _ in }
     ) {
         self.character = character
@@ -77,6 +80,7 @@ struct WritingPad: View {
         self.showsDiagonals = showsDiagonals
         self.isEnabled = isEnabled
         self.accessibilityLabel = accessibilityLabel
+        self.accessibilityValue = accessibilityValue
         self.onStrokeEnded = onStrokeEnded
     }
 
@@ -142,9 +146,19 @@ struct WritingPad: View {
         .allowsHitTesting(isEnabled)
         .animation(reduceMotion ? nil : .easeOut(duration: Metrics.feedbackAnimation), value: feedback)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibilityLabel ?? Text("Writing pad for \(character)"))
-        .accessibilityValue(Text("\(strokes.count) strokes written"))
+        .accessibilityLabel(accessibilityLabel ?? Text(Self.defaultAccessibilityLabel(character: character)))
+        .accessibilityValue(accessibilityValue ?? Text(Self.defaultAccessibilityValue(strokeCount: strokes.count)))
         .accessibilityAddTraits(.allowsDirectInteraction)
+    }
+
+    // MARK: Default labels
+
+    static func defaultAccessibilityLabel(character: String) -> LocalizedStringResource {
+        LocalizedStringResource("Writing pad for \(character)", comment: "Writing pad VoiceOver label; %@ = Japanese character")
+    }
+
+    static func defaultAccessibilityValue(strokeCount: Int) -> LocalizedStringResource {
+        LocalizedStringResource("\(strokeCount) strokes written", comment: "Writing pad VoiceOver value")
     }
 
     // MARK: Layers

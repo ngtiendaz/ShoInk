@@ -8,6 +8,8 @@ struct ShoTextArea<Accessory: View>: View {
     var placeholder: LocalizedStringKey
     var helper: LocalizedStringKey?
     var minHeight: CGFloat?
+    /// Text style của chữ gõ (JournalNew: `.uiInput` 19 Regular).
+    var textStyle: ShoTextStyle
     let accessory: Accessory
 
     @FocusState private var isFocused: Bool
@@ -18,6 +20,7 @@ struct ShoTextArea<Accessory: View>: View {
         placeholder: LocalizedStringKey,
         helper: LocalizedStringKey? = nil,
         minHeight: CGFloat? = nil,
+        textStyle: ShoTextStyle = .uiBodyLarge,
         @ViewBuilder accessory: () -> Accessory
     ) {
         _text = text
@@ -25,6 +28,7 @@ struct ShoTextArea<Accessory: View>: View {
         self.placeholder = placeholder
         self.helper = helper
         self.minHeight = minHeight
+        self.textStyle = textStyle
         self.accessory = accessory()
     }
 
@@ -44,7 +48,7 @@ struct ShoTextArea<Accessory: View>: View {
             ) {
                 Text(title ?? placeholder)
             }
-            .shoTextStyle(.uiBodyLarge)
+            .shoTextStyle(textStyle)
             .foregroundStyle(Color.sho.textPrimary)
             .tint(Color.sho.textBrand)
             .focused($isFocused)
@@ -88,9 +92,13 @@ extension ShoTextArea where Accessory == EmptyView {
         title: LocalizedStringKey? = nil,
         placeholder: LocalizedStringKey,
         helper: LocalizedStringKey? = nil,
-        minHeight: CGFloat? = nil
+        minHeight: CGFloat? = nil,
+        textStyle: ShoTextStyle = .uiBodyLarge
     ) {
-        self.init(text: text, title: title, placeholder: placeholder, helper: helper, minHeight: minHeight) {
+        self.init(
+            text: text, title: title, placeholder: placeholder, helper: helper, minHeight: minHeight,
+            textStyle: textStyle
+        ) {
             EmptyView()
         }
     }

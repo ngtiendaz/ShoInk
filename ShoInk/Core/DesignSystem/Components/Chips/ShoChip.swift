@@ -7,7 +7,7 @@ import SwiftUI
 /// - Prompt / Prompt Selected: gợi ý bấm được (JournalNew "Need an idea?") — cao 34, vùng chạm 44.
 /// - Tag: nhãn phụ nhỏ (Notebook "today", "yesterday").
 ///
-/// Truyền `action` để chip thành nút (thường dùng cho Prompt).
+/// Truyền `action` để chip thành nút (thường dùng cho Prompt). `textStyle` thay chữ mặc định của variant.
 struct ShoChip: View {
     enum Variant: CaseIterable {
         case level, status, success, prompt, promptSelected, tag
@@ -16,21 +16,37 @@ struct ShoChip: View {
     private let label: Text
     private let variant: Variant
     private let icon: ShoIcon?
+    /// Thay text style mặc định của variant (vd. Journal "4 new words" dùng `.uiTab` trên chip Level).
+    private let textStyle: ShoTextStyle?
     private let action: (() -> Void)?
 
     /// Nhãn UI (qua String Catalog).
-    init(_ title: LocalizedStringKey, variant: Variant, icon: ShoIcon? = nil, action: (() -> Void)? = nil) {
+    init(_ title: LocalizedStringKey, variant: Variant, icon: ShoIcon? = nil, textStyle: ShoTextStyle? = nil,
+        action: (() -> Void)? = nil) {
         self.label = Text(title)
         self.variant = variant
         self.icon = icon
+        self.textStyle = textStyle
+        self.action = action
+    }
+
+    /// Nhãn dựng sẵn (vd. `Text(resource)` từ ViewModel, hoặc `Text(verbatim:)`).
+    init(_ label: Text, variant: Variant, icon: ShoIcon? = nil, textStyle: ShoTextStyle? = nil,
+        action: (() -> Void)? = nil) {
+        self.label = label
+        self.variant = variant
+        self.icon = icon
+        self.textStyle = textStyle
         self.action = action
     }
 
     /// Nhãn là dữ liệu đã định dạng sẵn (vd. "N2", chữ Nhật) — không dịch.
-    init(verbatim title: String, variant: Variant, icon: ShoIcon? = nil, action: (() -> Void)? = nil) {
+    init(verbatim title: String, variant: Variant, icon: ShoIcon? = nil, textStyle: ShoTextStyle? = nil,
+        action: (() -> Void)? = nil) {
         self.label = Text(verbatim: title)
         self.variant = variant
         self.icon = icon
+        self.textStyle = textStyle
         self.action = action
     }
 
@@ -55,7 +71,7 @@ struct ShoChip: View {
                 ShoIconView(icon, size: variant.iconSize)
             }
             label
-                .shoTextStyle(variant.textStyle)
+                .shoTextStyle(textStyle ?? variant.textStyle)
                 .multilineTextAlignment(.leading)
         }
         .foregroundStyle(variant.foreground)

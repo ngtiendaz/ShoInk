@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Motion tokens</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&amp;family=Klee+One:wght@400;600&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.mo{width:1440px;box-sizing:border-box;padding:48px 56px 56px;background:#F5F1E8;color:#1C1C1C;font-family:'Zen Kaku Gothic New',sans-serif}
+.mo h1{margin:0;font-family:'Shippori Mincho',serif;font-size:40px;font-weight:800}
+.mo h2{margin:0 0 14px;font-size:12px;letter-spacing:.16em;color:#6B665E;font-weight:700}
+.sub{font-size:15px;color:#6B665E;margin-top:6px}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;margin-top:32px}
+.card{background:#FFFDF8;border:1px solid #E8E1D3;border-radius:24px;padding:24px 26px}
+.row{display:grid;grid-template-columns:150px 70px 1fr;align-items:center;gap:14px;height:44px}
+.row b{font-size:14px}.row code,.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#6B665E}
+.track{position:relative;height:6px;border-radius:3px;background:#E3DCCD}
+.dot{position:absolute;left:0;top:-7px;width:20px;height:20px;border-radius:10px;background:#1E2B45}
+.run .dot{animation:slide var(--d) var(--e) both}
+@keyframes slide{to{left:calc(100% - 20px)}}
+.btn{border:1px solid #D9CFBC;background:#FFFDF8;border-radius:18px;height:36px;padding:0 16px;font:500 13px 'Zen Kaku Gothic New';color:#1E2B45;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:9px 6px;border-bottom:1px solid #EFE8DA;vertical-align:top}th{font-size:11px;color:#6B665E;letter-spacing:.1em}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;background:#E7EAF0;color:#1E2B45;font-size:11px;font-weight:700}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
+.box{height:150px;border-radius:18px;background:#F5F1E8;border:1px dashed #D9CFBC;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.mini{width:150px;height:96px;border-radius:20px;background:#FFFDF8;border:1px solid #E8E1D3;box-shadow:0 6px 18px rgba(30,43,69,.10);display:flex;align-items:center;justify-content:center;font:800 40px 'Shippori Mincho'}
+.run .std{animation:std .45s cubic-bezier(.34,1.25,.64,1) both}
+@keyframes std{from{opacity:0;transform:translateY(40px) scale(.94)}}
+.run .rdm{animation:rdm .2s ease-out both}
+@keyframes rdm{from{opacity:0}}
+.lbl{position:absolute;left:12px;top:10px;font-size:11px;color:#6B665E;letter-spacing:.08em}
+ul{margin:0;padding-left:18px;font-size:14px;line-height:1.7}
+</style>
+</helmet>
+<div class="mo">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end">
+    <div>
+      <h1>動き Motion</h1>
+      <div class="sub">“Ink on washi” — vừa phải: tối đa 1 điểm nhấn mỗi màn, tương tác 120–200 ms, chuyển trạng thái 250–350 ms, ăn mừng ≤ 1.2 s (chạm để bỏ qua). Token: <span class="mono">Core/DesignSystem/Tokens/Motion.swift</span></div>
+    </div>
+    <button class="btn" data-replay="all">▶ Replay</button>
+  </div>
+
+  <div class="grid" id="all" data-loop="3200">
+    <div style="display:flex;flex-direction:column;gap:28px">
+      <div class="card">
+        <h2>DURATION · Motion.Duration</h2>
+        <div class="row"><b>instant</b><code>0.12 s</code><div class="track"><div class="dot" style="--d:.12s;--e:ease-out"></div></div></div>
+        <div class="row"><b>quick</b><code>0.20 s</code><div class="track"><div class="dot" style="--d:.2s;--e:ease-out"></div></div></div>
+        <div class="row"><b>standard</b><code>0.30 s</code><div class="track"><div class="dot" style="--d:.3s;--e:ease-out"></div></div></div>
+        <div class="row"><b>slow</b><code>0.50 s</code><div class="track"><div class="dot" style="--d:.5s;--e:ease-out"></div></div></div>
+        <div class="row"><b>ceremony</b><code>1.00 s</code><div class="track"><div class="dot" style="--d:1s;--e:ease-out"></div></div></div>
+        <div class="mono" style="margin-top:10px">stagger = 0.05 s / phần tử, tối đa 6 phần tử</div>
+      </div>
+      <div class="card">
+        <h2>CURVE · Motion.Curve (0.6 s để so sánh)</h2>
+        <div class="row"><b>ink</b><code>bezier</code><div class="track"><div class="dot" style="--d:.6s;--e:cubic-bezier(.2,.8,.2,1);background:#B23A30"></div></div></div>
+        <div class="mono" style="margin:-6px 0 8px 234px">.timingCurve(0.2, 0.8, 0.2, 1) — mực loang, chữ hiện, mặt trời</div>
+        <div class="row"><b>settle</b><code>spring</code><div class="track"><div class="dot" style="--d:.6s;--e:cubic-bezier(.34,1.25,.64,1);background:#B08D57"></div></div></div>
+        <div class="mono" style="margin:-6px 0 8px 234px">.spring(duration: 0.4, bounce: 0.15) — sheet, toast, thẻ, con dấu</div>
+        <div class="row"><b>snap</b><code>snappy</code><div class="track"><div class="dot" style="--d:.6s;--e:cubic-bezier(.3,1.05,.5,1)"></div></div></div>
+        <div class="mono" style="margin:-6px 0 0 234px">.snappy(duration: 0.25) — thumb, tab, chip</div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:28px">
+      <div class="card">
+        <h2>REDUCE MOTION · bắt buộc</h2>
+        <div class="cmp">
+          <div class="box"><span class="lbl">STANDARD · settle</span><div class="mini std">季</div></div>
+          <div class="box"><span class="lbl">REDUCE MOTION · fade 0.2 s</span><div class="mini rdm">季</div></div>
+        </div>
+        <ul style="margin-top:14px">
+          <li>Helper <span class="mono">.shoAnimation(_:value:)</span> tự đổi sang cross-fade 0.2 s.</li>
+          <li>Bỏ: trượt, scale, lật 3D, shimmer, blur, đếm số (hiện số cuối luôn).</li>
+          <li>Giữ: đổi màu, fade, thanh tiến độ (không easing nảy).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>HAPTIC · Haptics (bọc sensoryFeedback)</h2>
+        <table>
+          <tr><th>KIỂU</th><th>KHI NÀO</th></tr>
+          <tr><td><span class="pill">.selection</span></td><td>Chọn segment, toggle, chip từ để ôn, rating</td></tr>
+          <tr><td><span class="pill">.success</span></td><td>Nét đúng, xong chữ, toast success, xong phiên</td></tr>
+          <tr><td><span class="pill">.warning</span></td><td>Nét sai, toast error</td></tr>
+          <tr><td><span class="pill">.impact(.soft)</span></td><td>Con dấu hanko đóng xuống</td></tr>
+          <tr><td><span class="pill">none</span></td><td>Cuộn, vào màn, skeleton, loading</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h2>QUY TẮC</h2>
+        <ul>
+          <li>Loading &lt; 300 ms: không hiện indicator (tránh nháy).</li>
+          <li>Nội dung biết trước hình dạng → skeleton; còn lại → InkLoader.</li>
+          <li>Hiệu ứng vào màn chỉ chạy lần đầu mỗi phiên app, không chạy khi quay lại tab.</li>
+          <li>Ô viết đang kéo nét: tắt mọi hiệu ứng phụ.</li>
+          <li>Dialog: <b>của hệ thống</b> (.alert / .confirmationDialog). Không splash mới.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script>
+function play(el){el.classList.remove('run');void el.offsetWidth;el.classList.add('run');}
+document.querySelectorAll('[data-loop]').forEach(function(el){play(el);setInterval(function(){play(el)},+el.dataset.loop);});
+document.querySelectorAll('[data-replay]').forEach(function(b){b.onclick=function(){play(document.getElementById(b.dataset.replay))};});
+</script>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1060}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

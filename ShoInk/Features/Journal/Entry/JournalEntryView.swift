@@ -13,11 +13,10 @@ struct JournalEntryView: View {
             topBar
             switch viewModel.state {
             case .loading:
-                ProgressView()
-                    .tint(Color.sho.textSecondary)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                ShoLoadingView()
             case .failed(let error):
-                failure(error)
+                ErrorState(error) { Task { await viewModel.load() } }
+                    .padding(Spacing.screen)
             case .loaded(let entry):
                 loaded(entry)
             }
@@ -48,67 +47,55 @@ struct JournalEntryView: View {
                 wordsHeader
                 wordsGrid(entry)
                 if let error = viewModel.actionError {
-                    Text(error.userMessage)
-                        .shoTextStyle(.uiCallout)
-                        .foregroundStyle(Color.sho.textAccentDeep)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, Spacing.xxs)
+                    InlineError(error)
                 }
             }
             .padding(.horizontal, Spacing.screen)
-            .padding(.top, Metrics.contentTop)
+            .padding(.top, Spacing.mdMinus)
             .padding(.bottom, Spacing.md)
         }
         .safeAreaInset(edge: .bottom) {
-            actions(entry)
+            actions
                 .padding(.horizontal, Spacing.screen)
-                .padding(.vertical, Spacing.xs)
+                .padding(.top, Spacing.mdMinus)
+                .padding(.bottom, Spacing.xs)
         }
     }
 
     private func japaneseCard(_ entry: JournalEntry) -> some View {
-        let shape = RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
-        return VStack(alignment: .leading, spacing: Metrics.cardGap) {
-            HStack(alignment: .center, spacing: Spacing.xs) {
-                Text("In Japanese")
-                    .shoTextStyle(.uiOverline)
-                    .foregroundStyle(Color.sho.textGold)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 0)
-                if entry.copiedByHand {
-                    HankoSeal("書", variant: .onBrand, size: .small, accessibilityLabel: "Copied by hand")
+        ShoBrandCard(padding: .brandCardEntry, cornerRadius: Radius.xl, sun: .topCornerLarge) {
+            VStack(alignment: .leading, spacing: Spacing.smMinus) {
+                HStack(alignment: .center, spacing: Spacing.xs) {
+                    Text("In Japanese")
+                        .shoTextStyle(.uiOverline)
+                        .foregroundStyle(Color.sho.textGold)
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 0)
+                    ShoButton(
+                        "Listen", style: .onBrand, size: .extraSmall, textStyle: .uiCaptionBold, leadingIcon: .listen,
+                        action: viewModel.listen)
                 }
-                ShoButton("Listen", style: .onBrand, size: .small, leadingIcon: .listen, action: viewModel.listen)
+
+                FuriganaText(
+                    entry.tokens.map { FuriganaSegment($0.text, reading: $0.reading) },
+                    baseColor: Color.sho.textOnBrand,
+                    readingColor: Color.sho.textOnBrand)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text(verbatim: entry.japaneseText))
+
+                Text(verbatim: entry.sourceText)
+                    .shoTextStyle(.uiCallout)
+                    .foregroundStyle(Color.sho.textOnBrandSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, Spacing.smMinus)
+                    .overlay(alignment: .top) {
+                        Rectangle()
+                            .fill(Color.sho.borderOnBrand.opacity(Metrics.dividerOpacity))
+                            .frame(height: Metrics.dividerHeight)
+                    }
             }
-
-            FuriganaText(
-                entry.tokens.map { FuriganaSegment($0.text, reading: $0.reading) },
-                baseColor: Color.sho.textOnBrand,
-                readingColor: Color.sho.textGold)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(verbatim: entry.japaneseText))
-
-            Text(verbatim: entry.sourceText)
-                .shoTextStyle(.uiCallout)
-                .foregroundStyle(Color.sho.textOnBrandSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.top, Metrics.cardGap)
-                .overlay(alignment: .top) {
-                    Rectangle()
-                        .fill(Color.sho.borderOnBrand.opacity(Metrics.dividerOpacity))
-                        .frame(height: Metrics.dividerHeight)
-                }
         }
-        .padding(.horizontal, Spacing.xl)
-        .padding(.top, Spacing.lg)
-        .padding(.bottom, Spacing.md)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.sho.bgBrand)
-        .sunMotif(
-            .onBrand, diameter: Metrics.sunDiameter,
-            insets: EdgeInsets(top: -Metrics.sunOverhang, leading: 0, bottom: 0, trailing: -Metrics.sunOverhang))
-        .clipShape(shape)
     }
 
     private var wordsHeader: some View {
@@ -126,63 +113,75 @@ struct JournalEntryView: View {
         .padding(.top, Spacing.xxs)
     }
 
+    /// 2 cột; thẻ cùng hàng cao bằng nhau (`SelectableWord` giãn theo hàng, hàng ôm thẻ cao nhất).
     private func wordsGrid(_ entry: JournalEntry) -> some View {
-        LazyVGrid(
-            columns: [GridItem(.flexible(), spacing: Spacing.xs), GridItem(.flexible())],
-            spacing: Spacing.xs
-        ) {
-            ForEach(entry.vocabulary) { word in
-                SelectableWord(
-                    kanji: word.written, kana: word.reading, meaning: word.meanings.joined,
-                    isSelected: word.isSelected
-                ) {
-                    Task { await viewModel.toggle(word) }
+        let words = entry.vocabulary
+        let rowStarts = Array(stride(from: 0, to: words.count, by: Metrics.gridColumns))
+        return Grid(horizontalSpacing: Spacing.xs, verticalSpacing: Spacing.xs) {
+            ForEach(rowStarts, id: \.self) { start in
+                let row = words[start..<min(start + Metrics.gridColumns, words.count)]
+                GridRow {
+                    ForEach(row) { word in
+                        SelectableWord(
+                            kanji: word.written, kana: word.reading, meaning: word.meanings.joined,
+                            isSelected: word.isSelected
+                        ) {
+                            Task { await viewModel.toggle(word) }
+                        }
+                    }
+                    if row.count < Metrics.gridColumns {
+                        Color.clear
+                            .gridCellUnsizedAxes([.horizontal, .vertical])
+                    }
                 }
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
 
     // MARK: - Actions
 
-    private func actions(_ entry: JournalEntry) -> some View {
-        HStack(spacing: Spacing.xs) {
-            if viewModel.isAddedToReview {
-                ShoButton("Added to review", style: .secondary, leadingIcon: .check, fullWidth: true) {}
-                    .disabled(true)
-            } else {
-                ShoButton("Add \(viewModel.reviewableWordIds.count) to review", style: .secondary, fullWidth: true) {
-                    Task { await viewModel.addToReview() }
-                }
-                .disabled(!viewModel.canAddToReview)
+    /// 2 nút tỉ lệ 1 : 1.4 (JournalEntry.dc.html flex-grow 1 / 1.4), chữ 1 dòng.
+    private var actions: some View {
+        GeometryReader { proxy in
+            let available = max(0, proxy.size.width - Spacing.smMinus)
+            let addWidth = available / (1 + Metrics.copyButtonRatio)
+            HStack(spacing: Spacing.smMinus) {
+                addToReviewButton
+                    .frame(width: addWidth)
+                ShoButton(
+                    "Copy by hand", style: .primary, textStyle: .uiBodyBold, leadingIcon: .edit, fullWidth: true,
+                    action: viewModel.copyByHand)
             }
-            ShoButton("Copy by hand", style: .primary, leadingIcon: .edit, fullWidth: true, action: viewModel.copyByHand)
-                .layoutPriority(1)
+            .lineLimit(1)
         }
+        .frame(height: ShoSize.buttonLarge)
     }
 
-    private func failure(_ error: AppError) -> some View {
-        VStack(spacing: Spacing.sm) {
-            Text(error.userMessage)
-                .shoTextStyle(.uiBody)
-                .foregroundStyle(Color.sho.textSecondary)
-                .multilineTextAlignment(.center)
-            ShoButton("Try again", style: .secondary, size: .medium) {
-                Task { await viewModel.load() }
+    @ViewBuilder
+    private var addToReviewButton: some View {
+        if viewModel.isAddedToReview {
+            ShoButton(
+                "Added to review", style: .secondary, textStyle: .uiButtonMedium, leadingIcon: .check, fullWidth: true
+            ) {}
+            .disabled(true)
+        } else {
+            ShoButton(
+                "Add \(viewModel.reviewableWordIds.count) to review", style: .secondary, textStyle: .uiButtonMedium,
+                fullWidth: true, isLoading: viewModel.isAddingToReview
+            ) {
+                Task { await viewModel.addToReview() }
             }
+            .disabled(!viewModel.canAddToReview && !viewModel.isAddingToReview)
         }
-        .padding(Spacing.screen)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
 private enum Metrics {
-    /// JournalEntry.dc.html: thẻ cách top bar 14.
-    static let contentTop: CGFloat = 14
-    /// Khoảng giữa các phần trong thẻ Ai (gap 10).
-    static let cardGap: CGFloat = 10
-    /// Mặt trời Shu 120, lòi ra góc trên phải 36.
-    static let sunDiameter: CGFloat = 120
-    static let sunOverhang: CGFloat = 36
+    /// Lưới từ 2 cột.
+    static let gridColumns = 2
+    /// Nút "Copy by hand" rộng gấp 1.4 nút "Add N to review".
+    static let copyButtonRatio: CGFloat = 1.4
     /// Đường chia Washi 16% trên nền Ai.
     static let dividerOpacity: Double = 0.16
     static let dividerHeight: CGFloat = 1

@@ -20,19 +20,11 @@ struct NotebookView: View {
     private var content: some View {
         switch viewModel.state {
         case .loading:
-            ProgressView()
-                .tint(Color.sho.textSecondary)
+            ShoLoadingView()
         case .failed(let error):
-            VStack(spacing: Spacing.md) {
-                Text(error.userMessage)
-                    .shoTextStyle(.uiBody)
-                    .foregroundStyle(Color.sho.textSecondary)
-                    .multilineTextAlignment(.center)
-                ShoButton("Try again", style: .secondary, size: .medium) {
-                    Task { await viewModel.load() }
-                }
+            ErrorState(error) {
+                Task { await viewModel.load() }
             }
-            .padding(.horizontal, Spacing.screen)
         case .loaded(let content):
             loaded(content)
         }
@@ -40,9 +32,9 @@ struct NotebookView: View {
 
     private func loaded(_ content: NotebookViewModel.Content) -> some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Metrics.sectionSpacing) {
+            VStack(alignment: .leading, spacing: Spacing.mdMinus) {
                 BrandHeader(japanese: "手帳", title: "Notebook", style: .plain)
-                VStack(spacing: Metrics.sectionSpacing) {
+                VStack(spacing: Spacing.mdMinus) {
                     stats(content)
                     calendar(content)
                     dueForReview(content)
@@ -69,8 +61,8 @@ struct NotebookView: View {
 
     private func calendar(_ content: NotebookViewModel.Content) -> some View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: Metrics.gridSpacing), count: 7)
-        return ShoCard(elevation: .flat, padding: Metrics.cardPadding) {
-            VStack(spacing: Metrics.calendarSpacing) {
+        return ShoCard(elevation: .flat, padding: Spacing.mdMinus) {
+            VStack(spacing: Spacing.smMinus) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("\(content.monthName) · Daily seals")
                         .shoTextStyle(.uiOverline)
@@ -82,7 +74,7 @@ struct NotebookView: View {
                         .accessibilityLabel(
                             Text("\(content.sealedDays) of \(content.elapsedDays) days sealed"))
                 }
-                .padding(.horizontal, Metrics.headerInset)
+                .padding(.horizontal, Spacing.xxxs)
 
                 LazyVGrid(columns: columns, spacing: Metrics.gridSpacing) {
                     ForEach(Array(content.weekdaySymbols.enumerated()), id: \.offset) { _, symbol in
@@ -117,40 +109,36 @@ struct NotebookView: View {
                         .foregroundStyle(Color.sho.textSecondary)
                     Spacer(minLength: Spacing.xs)
                     if !content.dueWords.isEmpty {
-                        ShoButton("Review now", style: .primary, size: .small, action: viewModel.reviewNow)
+                        ShoButton("Review now", style: .primary, size: .extraSmall, action: viewModel.reviewNow)
                     }
                 }
-                .padding(.horizontal, Metrics.headerInset)
-                .padding(.vertical, Metrics.dueHeaderVerticalPadding)
+                .padding(.horizontal, Spacing.xxxs)
+                .padding(.vertical, Spacing.xsPlus)
 
                 if content.dueWords.isEmpty {
                     Text("Nothing due. You're all caught up.")
                         .shoTextStyle(.uiCallout)
                         .foregroundStyle(Color.sho.textSecondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, Metrics.headerInset)
+                        .padding(.horizontal, Spacing.xxxs)
                         .padding(.bottom, Spacing.sm)
                 } else {
                     ForEach(content.dueWords) { word in
-                        WordRow(kanji: word.kanji, kana: word.kana, meaning: word.meaning, dueLabel: "\(word.dueLabel)")
+                        WordRow(kanji: word.kanji, kana: word.kana, meaning: word.meaning, dueLabel: word.dueLabel)
                     }
                 }
             }
-            .padding(.horizontal, Metrics.cardPadding)
-            .padding(.top, Spacing.xxs)
+            .padding(.horizontal, Spacing.mdMinus)
+            .padding(.top, Spacing.xsPlus)
             .padding(.bottom, Spacing.xxs)
         }
     }
 }
 
 private enum Metrics {
-    /// Notebook.dc.html: khoảng cách khối 14, padding thẻ 14, lưới lịch 5, khoảng cách trong thẻ lịch 10.
-    static let sectionSpacing: CGFloat = 14
-    static let cardPadding: CGFloat = 14
+    /// Notebook.dc.html: lưới lịch gap 5 (không có token; khối/padding 14 = `Spacing.mdMinus`,
+    /// trong thẻ lịch 10 = `Spacing.smMinus`, lề tiêu đề 2 = `Spacing.xxxs`).
     static let gridSpacing: CGFloat = 5
-    static let calendarSpacing: CGFloat = 10
-    static let headerInset: CGFloat = 2
-    static let dueHeaderVerticalPadding: CGFloat = 6
     static let dayHeight: CGFloat = 30
     /// Mặt trời Sun tint 150, tràn phải 50, cao hơn tiêu đề ~24.
     static let sunDiameter: CGFloat = 150

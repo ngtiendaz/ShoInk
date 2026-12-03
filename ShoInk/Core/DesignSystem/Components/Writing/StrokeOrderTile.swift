@@ -10,15 +10,29 @@ struct StrokeOrderTile: View {
     let strokes: [String]
     let strokeIndex: Int
     let showsNumber: Bool
+    let accessibilityLabel: LocalizedStringResource?
 
     /// - Parameters:
     ///   - strokes: toàn bộ nét mẫu (path SVG `d`, hệ 109) theo thứ tự.
     ///   - strokeIndex: nét được tô (0-based); tile vẽ nét 0…strokeIndex.
     ///   - showsNumber: hiện số `strokeIndex + 1` cạnh điểm đầu nét.
-    init(strokes: [String], strokeIndex: Int, showsNumber: Bool = true) {
+    ///   - accessibilityLabel: nhãn VoiceOver; mặc định "Stroke <n> of <tổng>".
+    init(
+        strokes: [String],
+        strokeIndex: Int,
+        showsNumber: Bool = true,
+        accessibilityLabel: LocalizedStringResource? = nil
+    ) {
         self.strokes = strokes
         self.strokeIndex = strokeIndex
         self.showsNumber = showsNumber
+        self.accessibilityLabel = accessibilityLabel
+    }
+
+    /// Nhãn VoiceOver mặc định.
+    static func defaultAccessibilityLabel(strokeNumber: Int, total: Int) -> LocalizedStringResource {
+        LocalizedStringResource(
+            "Stroke \(strokeNumber) of \(total)", comment: "Stroke order tile VoiceOver label")
     }
 
     private enum Metrics {
@@ -28,9 +42,15 @@ struct StrokeOrderTile: View {
         static let guideDash: CGFloat = 0.03
         /// Nét: 6% cạnh.
         static let strokeWidth: CGFloat = 0.06
-        /// Số thứ tự đặt lùi khỏi điểm đầu nét 11% cạnh, ngược hướng nét, và nằm trong lề 9%.
-        static let numberOffset: CGFloat = 0.11
+        /// Số thứ tự đặt lệch khỏi điểm đầu nét 10% cạnh theo phương vuông góc với hướng nét
+        /// (lùi thêm 3% ngược hướng nét), về phía thoáng hơn, và nằm trong lề 9% (Word.dc.html).
+        static let numberPerpendicularOffset: CGFloat = 0.10
+        static let numberBackOffset: CGFloat = 0.03
         static let numberMargin: CGFloat = 0.09
+        /// Số điểm lấy mẫu mỗi nét khi đo độ thoáng.
+        static let clearanceSamples = 16
+        /// Chênh độ thoáng dưới 1% cạnh coi như bằng nhau.
+        static let clearanceTolerance: CGFloat = 0.01
     }
 
     private var visibleStrokes: [StrokePath] {
@@ -62,7 +82,7 @@ struct StrokeOrderTile: View {
                         .font(.sho.uiLabelBold)
                         .foregroundStyle(Color.sho.textAccent)
                         .fixedSize()
-                        .position(numberPosition(for: highlighted, in: rect))
+                        .position(numberPosition(for: highlighted, among: paths, in: rect))
                 }
             }
             .frame(width: side, height: side)
@@ -72,18 +92,47 @@ struct StrokeOrderTile: View {
         .background(Color.sho.bgSurfaceWarm)
         .clipShape(RoundedRectangle(cornerRadius: Radius.sm))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Stroke \(strokeIndex + 1) of \(strokes.count)"))
+        .accessibilityLabel(Text(
+            accessibilityLabel
+                ?? Self.defaultAccessibilityLabel(strokeNumber: strokeIndex + 1, total: strokes.count)))
     }
 
-    private func numberPosition(for stroke: StrokePath, in rect: CGRect) -> CGPoint {
+    /// Vị trí số thứ tự: hai ứng viên vuông góc với hướng đầu nét (hai bên điểm đầu), chọn bên xa các nét
+    /// đã vẽ hơn (hoà thì chọn bên xa tâm ô), rồi kẹp trong lề.
+    private func numberPosition(for stroke: StrokePath, among paths: [StrokePath], in rect: CGRect) -> CGPoint {
         let transform = StrokePath.transform(to: rect)
         guard let start = stroke.startPoint?.applying(transform) else { return CGPoint(x: rect.midX, y: rect.midY) }
         let direction = stroke.startDirection ?? CGVector(dx: 1, dy: 0)
-        let offset = rect.width * Metrics.numberOffset
+        let perpendicular = rect.width * Metrics.numberPerpendicularOffset
+        let back = rect.width * Metrics.numberBackOffset
         let margin = rect.width * Metrics.numberMargin
-        let x = start.x - direction.dx * offset
-        let y = start.y - direction.dy * offset
-        return CGPoint(x: min(max(x, margin), rect.maxX - margin), y: min(max(y, margin), rect.maxY - margin))
+
+        func clamp(_ point: CGPoint) -> CGPoint {
+            CGPoint(
+                x: min(max(point.x, rect.minX + margin), rect.maxX - margin),
+                y: min(max(point.y, rect.minY + margin), rect.maxY - margin))
+        }
+        // Hai pháp tuyến (dy, -dx) và (-dy, dx).
+        let normals = [CGVector(dx: direction.dy, dy: -direction.dx), CGVector(dx: -direction.dy, dy: direction.dx)]
+        let candidates: [CGPoint] = normals.map { normal in
+            let x: CGFloat = start.x + normal.dx * perpendicular - direction.dx * back
+            let y: CGFloat = start.y + normal.dy * perpendicular - direction.dy * back
+            return clamp(CGPoint(x: x, y: y))
+        }
+        let inkPoints = paths.flatMap { $0.sampledPoints(count: Metrics.clearanceSamples, in: rect) }
+        let center = CGPoint(x: rect.midX, y: rect.midY)
+
+        func clearance(_ point: CGPoint) -> CGFloat {
+            inkPoints.map { hypot($0.x - point.x, $0.y - point.y) }.min() ?? .greatestFiniteMagnitude
+        }
+        func distanceFromCenter(_ point: CGPoint) -> CGFloat { hypot(point.x - center.x, point.y - center.y) }
+
+        let tolerance = rect.width * Metrics.clearanceTolerance
+        return candidates.max { lhs, rhs in
+            let (cl, cr) = (clearance(lhs), clearance(rhs))
+            if abs(cl - cr) > tolerance { return cl < cr }
+            return distanceFromCenter(lhs) < distanceFromCenter(rhs)
+        } ?? candidates[0]
     }
 }
 

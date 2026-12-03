@@ -17,6 +17,8 @@ final class WordViewModel {
     struct Content {
         let word: Word
         let meaning: String
+        /// Loại từ đã bản địa hoá ("noun").
+        let partOfSpeech: LocalizedStringResource
         let characters: [CharacterItem]
         let example: ExampleSentence?
         let exampleTranslation: String?
@@ -73,6 +75,7 @@ final class WordViewModel {
                 Content(
                     word: word,
                     meaning: Self.sentenceCase(word.meanings.joined),
+                    partOfSpeech: Self.partOfSpeechTitle(word.partOfSpeech),
                     characters: kanji.enumerated().map { Self.item(index: $0.offset, kanji: $0.element) },
                     example: example,
                     exampleTranslation: example?.translation.current))
@@ -137,6 +140,24 @@ final class WordViewModel {
             id: index, kanji: kanji, meaning: meaning,
             onyomi: kanji.onyomi.isEmpty ? nil : kanji.onyomi.joined(separator: "、"),
             kunyomi: kanji.kunyomi.isEmpty ? nil : kanji.kunyomi.joined(separator: "、"))
+    }
+
+    /// Mã loại từ trong data ("noun", "godan verb"…) → nhãn UI qua String Catalog.
+    static func partOfSpeechTitle(_ code: String) -> LocalizedStringResource {
+        switch code {
+        case "noun": LocalizedStringResource("noun", comment: "Part of speech")
+        case "pronoun": LocalizedStringResource("pronoun", comment: "Part of speech")
+        case "godan verb": LocalizedStringResource("godan verb", comment: "Part of speech: 五段動詞")
+        case "ichidan verb": LocalizedStringResource("ichidan verb", comment: "Part of speech: 一段動詞")
+        case "suru verb": LocalizedStringResource("suru verb", comment: "Part of speech: する動詞")
+        case "verb": LocalizedStringResource("verb", comment: "Part of speech")
+        case "i-adjective": LocalizedStringResource("i-adjective", comment: "Part of speech: い形容詞")
+        case "na-adjective": LocalizedStringResource("na-adjective", comment: "Part of speech: な形容詞")
+        case "adverb": LocalizedStringResource("adverb", comment: "Part of speech")
+        case "expression": LocalizedStringResource("expression", comment: "Part of speech")
+        // Mã lạ: tra động theo chính mã (không sinh key rác trong String Catalog).
+        default: LocalizedStringResource(String.LocalizationValue(code))
+        }
     }
 
     private static func sentenceCase(_ text: String) -> String {

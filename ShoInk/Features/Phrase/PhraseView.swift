@@ -3,6 +3,8 @@ import SwiftUI
 /// 4 · Copy the phrase (Phrase.dc.html) — cũng dùng để chép tay bài nhật ký.
 struct PhraseView: View {
     @State private var viewModel: PhraseViewModel
+    /// Chiều cao ô viết (đo khi layout) — cột 原稿用紙 cao bằng ô viết.
+    @State private var padHeight: CGFloat = 0
 
     init(viewModel: PhraseViewModel) {
         _viewModel = State(initialValue: viewModel)
@@ -10,15 +12,16 @@ struct PhraseView: View {
 
     private enum Metrics {
         /// Khoảng từ top bar tới thẻ câu (spec 14).
-        static let contentTopPadding: CGFloat = 14
-        /// Thẻ câu: bo 24, nghĩa cách dòng trên 6 (trừ spacing 4).
-        static let cardRadius: CGFloat = 24
-        static let meaningTopPadding: CGFloat = 2
-        /// Mặt trời Shu ở góc thẻ: đường kính 110, lệch ra ngoài 30.
-        static let sunDiameter: CGFloat = 110
-        static let sunOffset: CGFloat = -30
+        static let contentTopPadding: CGFloat = Spacing.mdMinus
+        /// Nghĩa cách dòng trên 6 (trừ spacing 4).
+        static let meaningTopPadding: CGFloat = Spacing.xxxs
         /// Khoảng giữa con dấu nhỏ và chú thích (spec 10).
-        static let footerSpacing: CGFloat = 10
+        static let footerSpacing: CGFloat = Spacing.smMinus
+        /// Mặt trời của thẻ câu.
+        static let cardSun: ShoBrandSun = .topCorner
+        /// Phần mặt trời nằm trong vùng nội dung thẻ (theo chiều ngang) → chừa chỗ để chữ không đè lên mặt trời.
+        static let sunClearance: CGFloat =
+            cardSun.diameter - cardSun.horizontalOverhang - EdgeInsets.brandCard.trailing
     }
 
     var body: some View {
@@ -27,23 +30,14 @@ struct PhraseView: View {
             case .loading:
                 VStack(spacing: 0) {
                     topBar
-                    ProgressView()
-                        .tint(Color.sho.textSecondary)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    ShoLoadingView()
                 }
             case .failed(let error):
-                VStack(spacing: Spacing.md) {
+                VStack(spacing: 0) {
                     topBar
-                    Spacer()
-                    Text(error.userMessage)
-                        .shoTextStyle(.uiBody)
-                        .foregroundStyle(Color.sho.textSecondary)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, Spacing.screen)
-                    ShoButton("Try again", style: .secondary, size: .medium) {
+                    ErrorState(error) {
                         Task { await viewModel.load() }
                     }
-                    Spacer()
                 }
             case .loaded(let content):
                 loaded(content)
@@ -51,6 +45,7 @@ struct PhraseView: View {
         }
         .shoScreenBackground()
         .task { await viewModel.load() }
+        .onDisappear { viewModel.disappear() }
     }
 
     // MARK: Top bar
@@ -99,26 +94,21 @@ struct PhraseView: View {
     }
 
     private func card(_ content: PhraseViewModel.Content) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.xxs) {
-            Text(verbatim: content.text)
-                .shoTextStyle(.jpPhrase)
-                .foregroundStyle(Color.sho.textOnBrand)
-            Text(verbatim: content.subtitle)
-                .shoTextStyle(.uiCallout)
-                .foregroundStyle(Color.sho.textOnBrandSecondary)
-            Text(verbatim: content.meaning)
-                .shoTextStyle(.uiBody)
-                .foregroundStyle(Color.sho.textOnBrand)
-                .padding(.top, Metrics.meaningTopPadding)
+        ShoBrandCard(sun: Metrics.cardSun) {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                // Câu nhật ký dài → chữ nhỏ hơn; dòng đầu chừa chỗ cho mặt trời ở góc.
+                Text(verbatim: content.text)
+                    .shoTextStyle(content.isJournal ? .jpTitle : .jpPhrase)
+                    .padding(.trailing, Metrics.sunClearance)
+                Text(verbatim: content.subtitle)
+                    .shoTextStyle(.uiCallout)
+                    .foregroundStyle(Color.sho.textOnBrandSecondary)
+                    .padding(.trailing, Metrics.sunClearance)
+                Text(verbatim: content.meaning)
+                    .shoTextStyle(.uiBody)
+                    .padding(.top, Metrics.meaningTopPadding)
+            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, Spacing.lg)
-        .padding(.horizontal, Spacing.xl)
-        .sunMotif(
-            .onBrand, diameter: Metrics.sunDiameter, alignment: .topTrailing,
-            insets: EdgeInsets(top: Metrics.sunOffset, leading: 0, bottom: 0, trailing: Metrics.sunOffset))
-        .background(Color.sho.bgBrand)
-        .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius))
         .accessibilityElement(children: .combine)
     }
 
@@ -129,7 +119,7 @@ struct PhraseView: View {
             WritingPad(
                 character: character?.character ?? "",
                 referenceStrokes: viewModel.referenceStrokes,
-                mode: .guided,
+                mode: .trace,
                 nextStrokeIndex: viewModel.nextStrokeIndex,
                 strokes: $viewModel.strokes,
                 feedback: viewModel.feedback,
@@ -148,9 +138,20 @@ struct PhraseView: View {
                 }
             }
             .frame(maxWidth: .infinity)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { padHeight = $0 }
 
-            ManuscriptColumn(characters: window.characters, currentIndex: window.currentIndex)
+            ManuscriptColumn(
+                characters: window.characters, currentIndex: window.currentIndex,
+                cellSize: manuscriptCellSize(count: window.characters.count))
         }
+    }
+
+    /// Ô 原稿用紙 chia đều chiều cao ô viết (trừ vạch chia) để cột cao bằng ô viết.
+    private func manuscriptCellSize(count: Int) -> CGSize {
+        let defaultSize = ManuscriptCell.defaultSize
+        guard count > 0, padHeight > 0 else { return defaultSize }
+        let dividers = CGFloat(count - 1) * ManuscriptColumn.dividerHeight
+        return CGSize(width: defaultSize.width, height: max((padHeight - dividers) / CGFloat(count), 0))
     }
 
     @ViewBuilder
@@ -219,14 +220,8 @@ struct PhraseView: View {
     // MARK: Tools
 
     private func errorView(_ error: AppError) -> some View {
-        HStack(spacing: Spacing.sm) {
-            Text(error.userMessage)
-                .shoTextStyle(.uiCallout)
-                .foregroundStyle(Color.sho.textAccent)
-            Spacer(minLength: 0)
-            ShoButton("Try again", style: .secondary, size: .small) {
-                Task { await viewModel.retryFinish() }
-            }
+        InlineError(error, retryTitle: "Try again") {
+            Task { await viewModel.retryFinish() }
         }
         .padding(.horizontal, Spacing.screen)
         .padding(.bottom, Spacing.sm)

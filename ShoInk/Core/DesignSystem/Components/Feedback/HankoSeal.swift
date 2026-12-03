@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Con dấu hanko 判子 (Figma: Hanko Seal) — viền vuông bo ~22%, xoay −8°, chữ Shippori Mincho ExtraBold.
 /// - Variant: `.shu` (Shu trên nền sáng) · `.onBrand` (Shu light trên Ai) · `.onSun` (Washi trên mặt trời Shu).
-/// - Size: `.small` 30 · `.medium` 40 · `.large` 112 (viền 3).
+/// - Size: `.extraSmall` 26 · `.small` 30 · `.medium` 40 · `.large` 112 (viền 3).
 /// Mặc định là trang trí (ẩn VoiceOver); truyền `accessibilityLabel` khi con dấu mang nghĩa (vd. "Copied by hand").
 struct HankoSeal: View {
     enum Variant: CaseIterable, Sendable {
@@ -12,6 +12,7 @@ struct HankoSeal: View {
     }
 
     enum Size: CaseIterable, Sendable {
+        case extraSmall
         case small
         case medium
         case large
@@ -52,6 +53,7 @@ struct HankoSeal: View {
 
     private var spec: Metrics.Spec {
         switch size {
+        case .extraSmall: Metrics.extraSmall
         case .small: Metrics.small
         case .medium: Metrics.medium
         case .large: Metrics.large
@@ -85,7 +87,9 @@ struct HankoSeal: View {
             let glyphSize: CGFloat
         }
 
-        // DesignSystem.dc.html (40/18), Phrase.dc.html (30/13), Done.dc.html (112/72, viền 3).
+        // DesignSystem.dc.html (40/18), Phrase.dc.html (30/13), Done.dc.html (112/72, viền 3),
+        // Journal.dc.html thẻ nhật ký (26/12).
+        static let extraSmall = Spec(side: 26, border: 1.5, glyphSize: 12)
         static let small = Spec(side: 30, border: 1.5, glyphSize: 13)
         static let medium = Spec(side: 40, border: 1.5, glyphSize: 18)
         static let large = Spec(side: 112, border: 3, glyphSize: 72)

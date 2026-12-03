@@ -79,7 +79,7 @@ final class JournalEntryViewModel {
 
     func listen() {
         guard let entry else { return }
-        speech.speak(entry.tokens.map { $0.reading ?? $0.text }.joined())
+        speech.speak(entry.reading)
     }
 
     func toggle(_ word: JournalWord) async {
