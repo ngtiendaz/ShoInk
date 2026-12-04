@@ -27,7 +27,8 @@ struct MainTabView: View {
                 .accessibilityHidden(!isSelected)
             }
         }
-        // Tab bar đo từ mép dưới màn hình (28pt, như thiết kế), không cộng vùng home indicator.
+        // Tab bar đo từ mép dưới màn hình (28pt, như thiết kế), không cộng vùng home indicator,
+        // và luôn nằm ở đáy — bỏ qua cả safe area bàn phím nên không bị đẩy lên khi gõ.
         .overlay(alignment: .bottom) {
             ZStack(alignment: .bottom) {
                 Color.clear
@@ -36,7 +37,7 @@ struct MainTabView: View {
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
-            .ignoresSafeArea(.container, edges: .bottom)
+            .ignoresSafeArea(.all, edges: .bottom)
         }
         .animation(.easeOut(duration: 0.2), value: router.isAtRoot(router.selectedTab))
         .background(Color.sho.bgApp)

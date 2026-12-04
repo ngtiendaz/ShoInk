@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Kéo để tải lại với vòng ensō (thay `.refreshable` hệ thống — MOTION_PLAN §4.2, 2026-12-04):
-/// kéo xuống thì nét ensō vẽ dần theo quãng kéo; đủ ngưỡng (72 pt) → rung nhẹ; thả tay → nội dung dừng
+/// kéo xuống thì nét ensō bút lông viết dần theo quãng kéo; đủ ngưỡng (72 pt) → rung nhẹ; thả tay → nội dung dừng
 /// cách đỉnh 56 pt, `InkLoader` quay tới khi `action` xong (tối thiểu 0,6 s) rồi nội dung trượt về.
 /// Đặt trực tiếp trên `ScrollView` gốc của màn. VoiceOver: thao tác "Refresh".
 ///
@@ -58,8 +58,7 @@ private struct ShoRefreshModifier: ViewModifier {
             if isRefreshing {
                 InkLoader(diameter: Metrics.indicatorSize, tone: tone)
             } else {
-                EnsoStroke(
-                    progress: progress * EnsoStroke.maxTrim, diameter: Metrics.indicatorSize, color: tone.color)
+                EnsoBrush(progress: progress, diameter: Metrics.indicatorSize, color: tone.color)
                     .opacity(min(progress * Metrics.fadeInRate, 1))
             }
         }

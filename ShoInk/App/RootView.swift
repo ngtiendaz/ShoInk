@@ -20,6 +20,8 @@ struct RootView: View {
             }
         }
         .animation(.easeInOut(duration: 0.3), value: showsSplash)
+        // Chạm ra ngoài ô nhập ở bất kỳ màn nào → ẩn bàn phím.
+        .dismissesKeyboardOnTapOutside()
         .task {
             await container.appState.restore(using: container.auth)
             #if DEBUG
