@@ -113,7 +113,8 @@ struct BrandHeader<Accessory: View, Content: View>: View {
 }
 
 /// Mặt trời Shu của header `.brand`: cùng vị trí & cỡ với mặt trời Sun tint của Notebook / Journal
-/// (đường kính 150, lòi ra mép phải 50, đỉnh cao hơn mép trên safe area 18) — đổi 2026-12-04 theo góp ý.
+/// (`ScreenSun`: 150, lòi phải 50, đỉnh cao hơn safe area 18 nhưng không cao hơn 44 tính từ đỉnh màn).
+/// ScrollView của màn cần `.readsScreenSafeArea()`.
 private struct BrandHeaderSun: ViewModifier {
     let isEnabled: Bool
     let trailingInset: CGFloat
@@ -122,14 +123,7 @@ private struct BrandHeaderSun: ViewModifier {
 
     func body(content: Content) -> some View {
         if isEnabled {
-            content.sunMotif(
-                .onBrand,
-                diameter: Metrics.sunDiameter,
-                alignment: .topTrailing,
-                insets: EdgeInsets(
-                    top: -(topInset + Metrics.sunAboveSafeArea), leading: 0,
-                    bottom: 0,
-                    trailing: -(trailingInset + Metrics.sunOverhang)))
+            content.screenSun(.onBrand, topInset: topInset, trailingInset: trailingInset)
         } else {
             content
         }
@@ -139,11 +133,6 @@ private struct BrandHeaderSun: ViewModifier {
 private enum Metrics {
     /// Today header: bo 2 góc dưới 32.
     static let brandBottomRadius: CGFloat = 32
-    /// Mặt trời Shu 150, lòi ra ngoài mép phải 50 — khớp Notebook / Journal (Main.dc.html cũ: 132 / 36).
-    static let sunDiameter: CGFloat = 150
-    static let sunOverhang: CGFloat = 50
-    /// Đỉnh mặt trời cao hơn mép trên safe area 18 (như Journal `sunTop = −18`).
-    static let sunAboveSafeArea: CGFloat = 18
     /// Phần nền kéo lên trên đỉnh header để phủ status bar + vùng nảy khi cuộn.
     static let topBleed: CGFloat = 1000
 }

@@ -19,11 +19,10 @@ struct JournalView: View {
             .padding(.top, Spacing.xsPlus)
             .padding(.bottom, ShoSize.tabBarContentInset)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(alignment: .topTrailing) {
-                SunMotif(.onLight, diameter: Metrics.sunDiameter)
-                    .offset(x: Metrics.sunOverhang, y: Metrics.sunTop)
-            }
+            .screenSun(.onLight)
         }
+        .shoRefreshable { await viewModel.load() }
+        .readsScreenSafeArea()
         .shoScreenBackground()
         .task { await viewModel.load() }
     }
@@ -126,12 +125,6 @@ struct JournalView: View {
     }
 }
 
-private enum Metrics {
-    /// Mặt trời Sun tint 150, lòi ra mép phải 50, đỉnh ở 36 (tức −18 so với safe area).
-    static let sunDiameter: CGFloat = 150
-    static let sunOverhang: CGFloat = 50
-    static let sunTop: CGFloat = -18
-}
 
 #Preview {
     let container = AppContainer.preview

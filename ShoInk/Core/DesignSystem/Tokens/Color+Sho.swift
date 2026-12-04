@@ -32,6 +32,7 @@ private enum ShoPalette {
     static let lineStrong = Color(hex: 0xDDD5C6)
     static let divider = Color(hex: 0xEDE7DB)
     static let track = Color(hex: 0xEFE9DD)
+    static let white = Color(hex: 0xFFFFFF)
 }
 
 // MARK: - Semantic (dùng trong toàn app)
@@ -48,6 +49,8 @@ struct ShoColors {
     let bgBrandTint = ShoPalette.aiTint
     let bgAccentTint = ShoPalette.shuTint
     let bgSunTint = ShoPalette.sunTint
+    /// Trắng tinh — splash, trùng nền launch screen của hệ thống (giao diện sáng) để không bị chớp.
+    let bgSplash = ShoPalette.white
     let bgInactive = ShoPalette.lineStrong
 
     // Text

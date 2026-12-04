@@ -1,21 +1,25 @@
 import SwiftUI
 
-/// Chưa đăng nhập → Sign in; đã đăng nhập → MainTabView.
+/// Splash (Lottie) → chưa đăng nhập: Sign in; đã đăng nhập: MainTabView.
+/// Splash phủ lên trên cho tới khi animation chạy xong VÀ đã khôi phục xong phiên đăng nhập.
 struct RootView: View {
     @Environment(AppContainer.self) private var container
+    @State private var isSplashFinished = false
+
+    private var showsSplash: Bool {
+        !isSplashFinished || container.appState.phase == .launching
+    }
 
     var body: some View {
-        Group {
-            switch container.appState.phase {
-            case .launching:
-                Color.sho.bgApp.ignoresSafeArea()
-            case .signedOut:
-                ScreenFactory.signIn(container: container)
-            case .signedIn:
-                MainTabView()
+        ZStack {
+            content
+            if showsSplash {
+                SplashView { isSplashFinished = true }
+                    .transition(.opacity)
+                    .zIndex(1)
             }
         }
-        .animation(.easeInOut(duration: 0.25), value: container.appState.phase)
+        .animation(.easeInOut(duration: 0.3), value: showsSplash)
         .task {
             await container.appState.restore(using: container.auth)
             #if DEBUG
@@ -25,6 +29,20 @@ struct RootView: View {
         .onChange(of: container.appState.phase) { _, phase in
             if phase == .signedOut { container.router.reset() }
         }
+    }
+
+    private var content: some View {
+        Group {
+            switch container.appState.phase {
+            case .launching:
+                Color.sho.bgSplash.ignoresSafeArea()
+            case .signedOut:
+                ScreenFactory.signIn(container: container)
+            case .signedIn:
+                MainTabView()
+            }
+        }
+        .animation(.easeInOut(duration: 0.25), value: container.appState.phase)
     }
 }
 

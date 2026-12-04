@@ -53,11 +53,10 @@ struct NotebookView: View {
             }
             .padding(.top, Spacing.xs)
             .padding(.bottom, ShoSize.tabBarContentInset)
-            .sunMotif(
-                .onLight, diameter: Metrics.sunDiameter,
-                insets: EdgeInsets(top: -Metrics.sunRaise, leading: 0, bottom: 0, trailing: -Metrics.sunOverhang))
+            .screenSun(.onLight)
         }
-        .scrollBounceBehavior(.basedOnSize)
+        .shoRefreshable { await viewModel.load() }
+        .readsScreenSafeArea()
         .scrollDismissesKeyboard(.immediately)
         .wordDetailSheet(item: $viewModel.presentedWord, makeViewModel: viewModel.detailViewModel(for:))
     }
@@ -241,10 +240,6 @@ struct NotebookView: View {
 private enum Metrics {
     /// Chỗ cho vòng quay khi đang tra (giữ layout không nhảy).
     static let searchPlaceholderHeight: CGFloat = 120
-    /// Mặt trời Sun tint 150, tràn phải 50, cao hơn tiêu đề ~24.
-    static let sunDiameter: CGFloat = 150
-    static let sunOverhang: CGFloat = 50
-    static let sunRaise: CGFloat = 16
     static let selectDuration: Double = 0.25
     static let characterColumns = Array(repeating: GridItem(.flexible(), spacing: Spacing.xs), count: 4)
 }

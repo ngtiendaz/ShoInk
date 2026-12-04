@@ -56,6 +56,8 @@ struct TodayView: View {
             .padding(.bottom, ShoSize.tabBarContentInset)
         }
         .scrollIndicators(.hidden)
+        .shoRefreshable(tone: .onBrand) { await viewModel.load() }
+        .readsScreenSafeArea()
     }
 
     private func header(_ content: TodayViewModel.Content) -> some View {

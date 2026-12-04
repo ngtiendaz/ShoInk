@@ -37,13 +37,11 @@ struct SettingsView: View {
             .padding(.top, Spacing.xsPlus)
             .padding(.bottom, ShoSize.tabBarContentInset)
             .frame(maxWidth: .infinity, alignment: .leading)
-            // Mặt trời Sun tint giống Journal / Notebook (150, lòi phải 50, đỉnh −18 so với safe area).
-            .background(alignment: .topTrailing) {
-                SunMotif(.onLight, diameter: Metrics.sunDiameter)
-                    .offset(x: Metrics.sunOverhang, y: Metrics.sunTop)
-            }
+            // Mặt trời Sun tint giống Journal / Notebook (`ScreenSun`).
+            .screenSun(.onLight)
             .coordinateSpace(.named(Metrics.contentSpace))
         }
+        .readsScreenSafeArea()
         .shoScreenBackground()
         .task { await viewModel.load() }
     }
@@ -71,24 +69,11 @@ struct SettingsView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.brandCardCompact)
         .background {
-            profileSun
+            ProfileCardSun()
                 .clipShape(RoundedRectangle(cornerRadius: Radius.lgPlus, style: .continuous))
         }
         .shoBrandSurface(sun: nil)
         .accessibilityElement(children: .combine)
-    }
-
-    /// Mặt trời Shu trong thẻ profile: cùng tâm, cùng cỡ với mặt trời Sun tint của nền màn hình,
-    /// nên phần nằm trong thẻ nối liền với vòng tròn bên ngoài.
-    private var profileSun: some View {
-        GeometryReader { proxy in
-            let card = proxy.frame(in: .named(Metrics.contentSpace))
-            let radius = Metrics.sunDiameter / 2
-            SunMotif(.onBrand, diameter: Metrics.sunDiameter)
-                .position(
-                    x: card.width + Spacing.screen + Metrics.sunOverhang - radius,
-                    y: Metrics.sunTop + radius - card.minY)
-        }
     }
 
     // MARK: - Learning
@@ -238,10 +223,24 @@ extension StrokeChecking {
     .environment(container)
 }
 
+/// Mặt trời Shu trong thẻ profile: cùng tâm, cùng cỡ với mặt trời Sun tint của nền màn (`ScreenSun`),
+/// nên phần nằm trong thẻ nối liền với vòng tròn bên ngoài.
+private struct ProfileCardSun: View {
+    @Environment(\.screenSafeAreaTop) private var safeAreaTop
+
+    var body: some View {
+        GeometryReader { proxy in
+            let card = proxy.frame(in: .named(Metrics.contentSpace))
+            let radius = ScreenSun.diameter / 2
+            SunMotif(.onBrand, diameter: ScreenSun.diameter)
+                .position(
+                    x: card.width + Spacing.screen + ScreenSun.overhang - radius,
+                    y: ScreenSun.top(safeAreaTop: safeAreaTop) + radius - card.minY)
+        }
+    }
+}
+
 private enum Metrics {
-    static let sunDiameter: CGFloat = 150
-    static let sunOverhang: CGFloat = 50
-    static let sunTop: CGFloat = -18
     /// Toạ độ của nội dung cuộn — để đặt mặt trời trong thẻ profile khớp với mặt trời nền.
     static let contentSpace = "SettingsContent"
 }

@@ -31,6 +31,8 @@ Claude viết code, chủ dự án duyệt. Mỗi đợt: **phạm vi → code �
 - [ ] **M0–M4 · Motion** — xem `Docs/MOTION_PLAN.md` (M0 spec HTML đã vẽ, chờ duyệt; M1–M4 chưa code).
 - [ ] **B10 · Today + streak** — đưa lịch con dấu tháng (streak) từ Notebook về cuối màn Today. *(đã code 2026-12-04, chờ duyệt)*
 - [ ] **B11 · Notebook** — thanh tìm kiếm (gõ tiếng Anh/kana/kanji/romaji → từ tiếng Nhật); 3 thẻ số liệu words / characters / phrases là bộ chọn mục (thẻ chọn nền Ai), nội dung đổi theo mục; chạm từ / ký tự → bottom sheet chi tiết + "Learn to write" → luyện viết từ đó; chạm câu → chép câu. *(đã code 2026-12-04, chờ duyệt)*
+- [ ] **B12 · Splash** — màn splash nền trắng chạy animation Lottie `ShoInkSplash.json` (nét bút + mặt trời) rồi vào Today hoặc Sign in; thêm thư viện `lottie-spm` (SPM). *(đã code 2026-12-04, chờ duyệt)*
+- [ ] **M3a · Loading & kéo để tải lại** — `InkLoader` (vòng ensō 円相) thay spinner ở mọi `ShoLoadingView` (chỉ hiện khi tải > 300 ms); `.shoRefreshable` tự vẽ: kéo xuống nét ensō vẽ dần, đủ ngưỡng rung nhẹ, thả tay vòng quay tới khi tải xong — Today, Journal, Notebook. Sửa mặt trời các tab không sát pin trên máy tai thỏ (`ScreenSun`). *(đã code 2026-12-04, chờ duyệt)*
 - [ ] **B9 · Hoàn thiện** — điều hướng đủ 12 màn, chuỗi UI vào String Catalog, test ViewModel, rà kiến trúc → PR vào `develop`.
 
 ## Phase 2 — Data & Logic

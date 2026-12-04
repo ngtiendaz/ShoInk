@@ -150,6 +150,12 @@ Line icon 24, nét 1.8, đầu bo tròn (Figma: trang Assets, 19 icon). Trong co
 - **Brand Header** (cập nhật 2026-12-04: mặt trời `.brand` đổi thành 150, lòi phải 50, đỉnh cao hơn safe area 18 — cùng vị trí với mặt trời Sun tint của Notebook / Journal / Me; Today bỏ dòng "N-day streak" trên header vì đã có ở thẻ lịch con dấu) (cập nhật 2026-12-03): nền Ai + shippo Washi 7% tự kéo lên dưới status bar (cả trong ScrollView), eyebrow UI/Eyebrow Kin, JP/Display, EN UI/Subtitle Mist, mặt trời 132 neo cạnh hàng tiêu đề (không đè hàng "streak"). Kiểu `.plain` dùng JP/Screen Title 40.
 - **Ghép sẵn**: Top Bar, Brand Header, Word Card, Phrase Card (chữ dọc), Journal Card, Info Note, Stat Card, List Row, Word Row, Settings Row, Selectable Word, Character Tile, Stroke Order Tile, Writing Pad (田字格: kẻ ô, nét mờ, mực, gợi ý nét kế), Manuscript Cell (原稿用紙), Tool Pill, Text Area, Kamon Emblem.
 
+- **Splash** (2026-12-04): nền `bgSplash` trắng tinh `#FFFFFF` (cùng màu launch screen hệ thống để không chớp), logo động Lottie `Resources/Animations/ShoInkSplash.json` cỡ 240pt giữa màn: nét bút Ai quét (0,13–1s) → mặt trời Shu hiện + phóng nhẹ (0,83–1,37s), tổng 2s; giữ 0,25s rồi mờ dần 0,3s sang Today / Sign in. Reduce Motion: khung cuối tĩnh.
+
+- **InkLoader** (2026-12-04): vòng ensō 円相 vẽ bằng `trim` 0 → 0.92 (đường cong ink, 0,88 s) → mờ → lặp 1,6 s; 72 pt toàn màn (nét 6%), nhỏ nhất nét 2,2 pt; màu Ai (`textBrand`), trên nền Ai dùng Mist; Reduce Motion → 3 chấm. `ShoLoadingView` dùng InkLoader, chỉ hiện khi tải > 300 ms.
+- **Kéo để tải lại** `.shoRefreshable(tone:action:)` (2026-12-04): xem MOTION_PLAN §4.2.
+- **ScreenSun** (2026-12-04): mặt trời góc phải trên của các tab (Today Shu, Journal / Notebook / Me Sun tint) — 150, lòi phải 50, đỉnh = safe area − 18 nhưng không cao hơn 44 tính từ đỉnh màn (máy tai thỏ không sát pin). ScrollView gốc gắn `.readsScreenSafeArea()`, nội dung gắn `.screenSun(_:)`.
+
 ## Logo
 "Fude & Hi 筆と日": một nét bút lông (có hất *hane*) dưới mặt trời đỏ. Không có chữ.
 - **Logo chính (chốt 2026-11-16): bản nền sáng** — nền Paper `#FFFDF8`, nét bút Ai `#1E2B45`, mặt trời Shu `#B23A30`; bản bo góc có viền Line `#E8E1D3` 0.5%. File: `shoink-logo.svg`, `shoink-logo-rounded.svg`, `shoink-app-icon-1024.png` (vuông, không alpha — App Store), `shoink-logo-rounded-1024/512.png`.

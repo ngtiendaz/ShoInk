@@ -80,7 +80,7 @@ Kèm helper: `View.shoAnimation(_:value:)` tự chuyển về cross-fade khi Red
 ### 4.2 Vào màn & tải lại (reload)
 - **Vào màn lần đầu**: các khối nội dung fade + trượt lên 8 pt, **stagger** 0.05 s (Today: header → thẻ từ → thẻ câu → CTA). Chỉ chạy lần đầu mỗi phiên app, không chạy lại khi quay tab.
 - **Lần tải đầu**: skeleton theo đúng bố cục (Today, Notebook list, Journal list, Word card). Dữ liệu về → cross-fade skeleton → nội dung (`standard`).
-- **Pull-to-refresh** (Notebook, Journal; sau này đồng bộ CloudKit): `.refreshable` hệ thống ở Phase 1; nâng cấp sau thành indicator riêng — giọt mực rơi xuống loang thành vòng tròn khi kéo đủ ngưỡng.
+- **Pull-to-refresh** (Today, Notebook, Journal; sau này đồng bộ CloudKit): **đổi 2026-12-04 theo chủ dự án** — dùng indicator riêng `.shoRefreshable` thay `.refreshable` hệ thống: kéo xuống thì vòng ensō vẽ dần theo quãng kéo (ngưỡng 72 pt, rung nhẹ khi đủ), thả tay → nội dung dừng cách đỉnh 56 pt, `InkLoader` 28 pt quay tới khi xong (tối thiểu 0,6 s), rồi trượt về. Trên nền Ai (Today) vòng màu Mist.
 - **Đổi tab**: giữ instant (chuẩn iOS), chỉ icon tab có `symbolEffect(.bounce)` khi chọn.
 - **Push màn (Today → Word/Writing…)**: navigation hệ thống; thêm `navigationTransition(.zoom)` từ thẻ ở Today sang màn chi tiết (iOS 18+) → cảm giác "mở thẻ".
 - **Lỗi → Thử lại**: nút thử lại chuyển sang loading tại chỗ, không nháy cả màn.
