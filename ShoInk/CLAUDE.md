@@ -4,10 +4,10 @@ App iOS học **viết chữ Nhật** mỗi ngày: một từ mới, một câu 
 
 ## Cách làm việc (quan trọng) — vibe code (từ 2026-11-26)
 - **Claude viết code**; chủ dự án là **product owner**: duyệt kế hoạch từng đợt, xem app trên Simulator, góp ý, chấp nhận.
-- Làm theo **đợt** trong `docs/ROADMAP.md` (B0…B9 cho Phase 1; C*, D*, E* cho Phase 2–4). Dòng "👉 Đợt tiếp theo" ở đầu file là việc hiện tại.
-- Mỗi đợt: nói trước phạm vi → code đúng `docs/architecture/ARCHITECTURE.md` + `docs/DESIGN_SYSTEM.md` → **build sạch không warning**, chạy test → chạy Simulator, chụp màn hình so với `docs/design/screens/*.dc.html` → báo cáo (ảnh, file thay đổi, phần chưa xong) → sửa theo góp ý → commit + push lên nhánh làm việc → tick ROADMAP, chuyển dòng 👉.
-- **Git: theo `docs/GIT_RULES.md`.** Nhánh `feature/<đợt>_<mô-tả>` · `refactor/` · `chore/` · `fixbug/`; commit title 1 dòng tiếng Anh. Trên các nhánh làm việc này agent **được tự commit + push** khi xong task (build sạch, test qua). Commit/push/merge/PR vào `main`, `develop`, `release/*`, `hotfix/*` → **phải hỏi chủ dự án**.
-- Phase 1 dùng **dữ liệu giả (mock)** — một file `Resources/MockData/MockData.json` (schema ở `docs/DATA_SCHEMA.md`); SwiftData + CloudKit ở Phase 2–3; serverless dịch nhật ký ở Phase 3.
+- Làm theo **đợt** trong `Docs/ROADMAP.md` (B0…B9 cho Phase 1; C*, D*, E* cho Phase 2–4). Dòng "👉 Đợt tiếp theo" ở đầu file là việc hiện tại.
+- Mỗi đợt: nói trước phạm vi → code đúng `Docs/architecture/ARCHITECTURE.md` + `Docs/DESIGN_SYSTEM.md` → **build sạch không warning**, chạy test → chạy Simulator, chụp màn hình so với `Docs/design/screens/*.dc.html` → báo cáo (ảnh, file thay đổi, phần chưa xong) → sửa theo góp ý → commit + push lên nhánh làm việc → tick ROADMAP, chuyển dòng 👉.
+- **Git: theo `Docs/GIT_RULES.md`.** Nhánh `feature/<đợt>_<mô-tả>` · `refactor/` · `chore/` · `fixbug/`; commit title 1 dòng tiếng Anh. Trên các nhánh làm việc này agent **được tự commit + push** khi xong task (build sạch, test qua). Commit/push/merge/PR vào `main`, `develop`, `release/*`, `hotfix/*` → **phải hỏi chủ dự án**.
+- Phase 1 dùng **dữ liệu giả (mock)** — một file `Resources/MockData/MockData.json` (schema ở `Docs/DATA_SCHEMA.md`); SwiftData + CloudKit ở Phase 2–3; serverless dịch nhật ký ở Phase 3.
 - Build kiểm tra: `xcodebuild -project ShoInk.xcodeproj -scheme ShoInk -destination 'generic/platform=iOS Simulator' build CODE_SIGNING_ALLOWED=NO`.
 
 ## Quyết định đã chốt
@@ -20,13 +20,13 @@ App iOS học **viết chữ Nhật** mỗi ngày: một từ mới, một câu 
 - Câu mỗi ngày: ことわざ + câu nói hay, câu ngắn 4–12 chữ.
 - Data đóng gói sẵn trong app (offline). "Từ của ngày" chọn bằng seed theo ngày + cấp JLPT, không cần server.
 
-## Màn hình (12) — spec ở `docs/design/screens/`
+## Màn hình (12) — spec ở `Docs/design/screens/`
 0 Sign in · 1 Today · 2 Word of the day · 3 Writing practice (Trace/Guided/Free) · 4 Copy the phrase · 5 Notebook · 6 Review (SRS Again/Hard/Good/Easy) · 7 Session complete · 8 Journal · 9 New entry (English) · 10 Entry in Japanese (furigana, chọn từ để ôn, chép tay) · 11 Me & settings.
 Tab bar nổi: **Today · Review · Journal · Notebook · Me**.
 
 ## Design system
-Xem `docs/DESIGN_SYSTEM.md` (màu, font, spacing, radius, shadow, component, icon → SF Symbols). Figma: https://www.figma.com/design/nZaxSau7UxvLVsJNVVXI73
-- Gói Figma Starter/ghế View: chỉ ~20 lượt gọi Figma MCP mỗi tháng → hạn chế gọi Figma; ưu tiên đọc `docs/DESIGN_SYSTEM.md` và file HTML trong repo.
+Xem `Docs/DESIGN_SYSTEM.md` (màu, font, spacing, radius, shadow, component, icon → SF Symbols). Figma: https://www.figma.com/design/nZaxSau7UxvLVsJNVVXI73
+- Gói Figma Starter/ghế View: chỉ ~20 lượt gọi Figma MCP mỗi tháng → hạn chế gọi Figma; ưu tiên đọc `Docs/DESIGN_SYSTEM.md` và file HTML trong repo.
 - Màu chính: washi `#F5F1E8`, paper `#FFFDF8`, sumi `#1C1C1C`, ai `#1E2B45`, shu `#B23A30`, kin `#B08D57`, stone `#6B665E`.
 - Font (OFL, phải bundle): Shippori Mincho, Klee One, Zen Kaku Gothic New.
 
@@ -38,7 +38,7 @@ Xem `docs/DESIGN_SYSTEM.md` (màu, font, spacing, radius, shadow, component, ico
 - Dịch nhật ký: LLM qua backend nhỏ (trả câu theo cấp JLPT + furigana + danh sách từ), dự phòng Apple Translation framework; tách từ/furigana bằng `CFStringTokenizer` hoặc MeCab.
 - Data CC BY-SA cần màn "Credits & data licenses" trong app (đã có trong màn Me).
 
-## Kiến trúc — BẮT BUỘC đọc `docs/architecture/ARCHITECTURE.md` trước khi viết code
+## Kiến trúc — BẮT BUỘC đọc `Docs/architecture/ARCHITECTURE.md` trước khi viết code
 **MVVM + Repository** (không UseCase, không tách Domain/Data). Thư mục: `App/ · Core/{DesignSystem, Networking, Persistence, Services, Utilities} · Models/ · Repositories/ · Logic/ · Features/ · Resources/`.
 Rule tóm tắt:
 - View chỉ dựng UI từ `Core/DesignSystem` + state của ViewModel; không gọi Repository/API/SwiftData.
@@ -56,11 +56,11 @@ Rule tóm tắt:
 - Lưu trữ: SwiftData + CloudKit private database; tiến độ SRS (SM-2/FSRS).
 
 ## Tài liệu trong repo
-- `docs/PLAN.md` — kế hoạch đầy đủ, lộ trình, rủi ro.
-- `docs/architecture/ARCHITECTURE.md` — kiến trúc, cấu trúc thư mục, rule từng phần, quy ước đặt tên, checklist.
-- `docs/DESIGN_SYSTEM.md` — token & component.
-- `docs/design/screens/` — HTML từng màn (+ `canvas.json`).
-- `docs/brand/logo/` — logo SVG/PNG. **Logo chính = bản nền sáng** (Paper, nét bút Ai, mặt trời Shu); bản nền Ai là `*-dark-*`. App icon: Any = sáng, Dark = tối (đã gắn vào `Assets.xcassets/AppIcon.appiconset`).
+- `Docs/PLAN.md` — kế hoạch đầy đủ, lộ trình, rủi ro.
+- `Docs/architecture/ARCHITECTURE.md` — kiến trúc, cấu trúc thư mục, rule từng phần, quy ước đặt tên, checklist.
+- `Docs/DESIGN_SYSTEM.md` — token & component.
+- `Docs/design/screens/` — HTML từng màn (+ `canvas.json`).
+- `Docs/brand/logo/` — logo SVG/PNG. **Logo chính = bản nền sáng** (Paper, nét bút Ai, mặt trời Shu); bản nền Ai là `*-dark-*`. App icon: Any = sáng, Dark = tối (đã gắn vào `Assets.xcassets/AppIcon.appiconset`).
 
 ## Bước tiếp theo
-Xem dòng "👉 Đợt tiếp theo" trong `docs/ROADMAP.md`.
+Xem dòng "👉 Đợt tiếp theo" trong `Docs/ROADMAP.md`.
