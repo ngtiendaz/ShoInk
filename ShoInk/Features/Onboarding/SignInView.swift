@@ -1,9 +1,14 @@
 import AuthenticationServices
 import SwiftUI
 
-/// 0 · Sign in (Login.dc.html) — nền Ai + shippo, mặt trời Shu, kamon 書, chọn cấp, Sign in with Apple.
+/// 0 · Sign in — nền Washi + shippo giống Onboarding (2026-12-04, trước là nền Ai):
+/// mặt trời Shu sau kamon 書 (như logo), wordmark ShoInk, tagline, chữ dọc 一日一字; đáy là Sign in with Apple
+/// (đen trên nền sáng) + ghi chú iCloud. Hero hiện dần khi vào màn (Reduce Motion: hiện ngay).
+/// Cấp JLPT đã chọn ở màn cuối Onboarding.
 struct SignInView: View {
     @State private var viewModel: SignInViewModel
+    @State private var hasAppeared = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(viewModel: SignInViewModel) {
         _viewModel = State(initialValue: viewModel)
@@ -16,35 +21,53 @@ struct SignInView: View {
             bottomPanel
         }
         .background { decoration }
-        .shoScreenBackground(.dark)
-        .task { await viewModel.load() }
+        .shoScreenBackground()
+        .onAppear {
+            withAnimation(reduceMotion ? nil : .smooth(duration: Metrics.appearDuration)) { hasAppeared = true }
+        }
     }
 
     // MARK: Hero
 
     private var hero: some View {
-        VStack(spacing: Spacing.md) {
-            KamonEmblem("書", size: .large, filled: true)
-            wordmark
-            // Login.dc.html: 17 Regular, line 1.6.
-            Text("One word. One phrase.\nWritten by hand, every day.")
-                .shoTextStyle(.uiTagline)
-                .foregroundStyle(Color.sho.textOnBrand)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, Spacing.xxs)
+        VStack(spacing: Spacing.xl) {
+            emblem
+            VStack(spacing: Spacing.sm) {
+                wordmark
+                Text("One word. One phrase.\nWritten by hand, every day.")
+                    .shoTextStyle(.uiTagline)
+                    .foregroundStyle(Color.sho.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .opacity(hasAppeared ? 1 : 0)
+            .offset(y: hasAppeared ? 0 : Metrics.riseOffset)
         }
         .padding(.horizontal, Metrics.heroHorizontalPadding)
-        .padding(.top, Metrics.heroTopPadding)
+    }
+
+    /// Kamon 書 nền Ai đè lên mặt trời Shu lệch phải trên — bố cục logo "Fude & Hi".
+    private var emblem: some View {
+        ZStack {
+            Circle()
+                .fill(Color.sho.motifSun)
+                .frame(width: Metrics.sunDiameter, height: Metrics.sunDiameter)
+                .offset(x: Metrics.sunOffset.width, y: hasAppeared ? Metrics.sunOffset.height : Metrics.sunStartY)
+                .opacity(hasAppeared ? 1 : 0)
+            KamonEmblem("書", size: .large, filled: true)
+                .shoShadow(.floating)
+                .scaleEffect(hasAppeared ? 1 : Metrics.emblemStartScale)
+                .opacity(hasAppeared ? 1 : 0)
+        }
+        .accessibilityHidden(true)
     }
 
     /// "ShoInk" — tên thương hiệu, không dịch; "Ink" màu Kin.
     private var wordmark: some View {
         HStack(spacing: 0) {
-            Text(verbatim: "Sho").foregroundStyle(Color.sho.textOnBrand)
+            Text(verbatim: "Sho").foregroundStyle(Color.sho.textPrimary)
             Text(verbatim: "Ink").foregroundStyle(Color.sho.textGold)
         }
-        // Login.dc.html: 26 Bold, +4%.
         .shoTextStyle(.uiWordmark)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: "ShoInk"))
@@ -54,41 +77,24 @@ struct SignInView: View {
     // MARK: Bottom panel
 
     private var bottomPanel: some View {
-        VStack(spacing: Spacing.lg) {
-            levelPicker
+        VStack(spacing: Spacing.md) {
             signInButton
             if case .failed(let error) = viewModel.status {
                 Text(error.userMessage)
                     .shoTextStyle(.uiCallout)
-                    .foregroundStyle(Color.sho.textOnBrand)
+                    .foregroundStyle(Color.sho.textAccentDeep)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Text("Your progress syncs with iCloud.\nTerms · Privacy")
                 .shoTextStyle(.uiCaption)
-                .foregroundStyle(Color.sho.textOnBrandSecondary)
+                .foregroundStyle(Color.sho.textMuted)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, Spacing.xxl)
         .padding(.bottom, Spacing.xs)
-    }
-
-    private var levelPicker: some View {
-        VStack(spacing: Spacing.smMinus) {
-            // Login.dc.html: 12 Regular Mist, +14%, viết hoa.
-            Text("Choose your level")
-                .shoTextStyle(.uiOverlineSmall)
-                .foregroundStyle(Color.sho.textOnBrandSecondary)
-                .accessibilityAddTraits(.isHeader)
-            HStack(spacing: Spacing.xs) {
-                ForEach(viewModel.levels) { level in
-                    LevelPill(level.label, isSelected: level == viewModel.selectedLevel, appearance: .onBrand) {
-                        viewModel.select(level)
-                    }
-                }
-            }
-        }
+        .opacity(hasAppeared ? 1 : 0)
     }
 
     /// Nút hệ thống `SignInWithAppleButton` chỉ để hiển thị (Phase 1 chưa có entitlement);
@@ -98,16 +104,16 @@ struct SignInView: View {
             Task { await viewModel.signIn() }
         } label: {
             SignInWithAppleButton(.signIn, onRequest: { _ in }, onCompletion: { _ in })
-                .signInWithAppleButtonStyle(.white)
+                .signInWithAppleButtonStyle(.black)
                 .allowsHitTesting(false)
                 .frame(height: ShoSize.buttonLarge)
                 .clipShape(Capsule())
                 .overlay {
                     if viewModel.isSigningIn {
                         ZStack {
-                            Capsule().fill(Color.sho.bgApp)
+                            Capsule().fill(Color.sho.bgInverse)
                             ProgressView()
-                                .tint(Color.sho.textPrimary)
+                                .tint(Color.sho.textOnBrand)
                         }
                     }
                 }
@@ -120,34 +126,27 @@ struct SignInView: View {
 
     // MARK: Decoration
 
-    /// Mặt trời Shu lệch ra mép phải + chữ dọc 一日一字 bên trái (trang trí).
+    /// Chữ dọc 一日一字 sát mép trái (trang trí).
     private var decoration: some View {
-        ZStack(alignment: .topLeading) {
-            Color.clear
-            SunMotif(.onBrand, diameter: Metrics.sunDiameter)
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .offset(x: Metrics.sunOverhang, y: Metrics.sunTop)
-            VerticalText("一日一字", style: .jpVerticalCaption, characterSpacing: Spacing.xs)
-                .foregroundStyle(Color.sho.textGold)
-                .padding(.leading, Metrics.mottoLeading)
-                .padding(.top, Metrics.mottoTop)
-        }
-        .ignoresSafeArea()
-        .accessibilityHidden(true)
+        VerticalText("一日一字", style: .jpVerticalCaption, characterSpacing: Spacing.xs)
+            .foregroundStyle(Color.sho.textGold)
+            .padding(.leading, Metrics.mottoLeading)
+            .padding(.top, Metrics.mottoTop)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .accessibilityHidden(true)
     }
 
     private enum Metrics {
-        // Login.dc.html: hero padding 60 32 0.
-        static let heroTopPadding: CGFloat = 60
         static let heroHorizontalPadding: CGFloat = 32
-        // Mặt trời: 220, right -70, top 70 (tính từ mép màn hình). Thiết kế có opacity 0.92 — bỏ vì
-        // không có token độ mờ; trên nền Ai khác biệt không đáng kể.
-        static let sunDiameter: CGFloat = 220
-        static let sunOverhang: CGFloat = 70
-        static let sunTop: CGFloat = 70
-        // Chữ dọc 一日一字: left 22, top 110.
+        /// Mặt trời sau kamon (196): đường kính 150, lệch phải-lên như logo.
+        static let sunDiameter: CGFloat = 150
+        static let sunOffset = CGSize(width: 78, height: -70)
+        static let sunStartY: CGFloat = -30
+        static let emblemStartScale: CGFloat = 0.92
+        static let riseOffset: CGFloat = 12
+        static let appearDuration: Double = 0.8
         static let mottoLeading: CGFloat = Spacing.xlPlus
-        static let mottoTop: CGFloat = 110
+        static let mottoTop: CGFloat = Spacing.xxl
     }
 }
 

@@ -15,6 +15,8 @@ final class AppContainer {
     let journal: any JournalRepository
     let auth: any AuthRepository
     let settings: any SettingsRepository
+    /// Tuỳ chọn theo máy (cờ đã xem onboarding).
+    let preferences: any AppPreferencesRepository
 
     let speech: any SpeechServicing
     /// Nguồn "bây giờ" cho ViewModel — factory truyền `clock.now` vào tham số `now:` của ViewModel.
@@ -23,7 +25,8 @@ final class AppContainer {
     init(
         router: Router, appState: AppState, words: any WordRepository, phrases: any PhraseRepository,
         reviews: any ReviewRepository, sessions: any SessionRepository, journal: any JournalRepository,
-        auth: any AuthRepository, settings: any SettingsRepository, speech: any SpeechServicing,
+        auth: any AuthRepository, settings: any SettingsRepository, preferences: any AppPreferencesRepository,
+        speech: any SpeechServicing,
         clock: AppClock = .system
     ) {
         self.router = router
@@ -35,19 +38,20 @@ final class AppContainer {
         self.journal = journal
         self.auth = auth
         self.settings = settings
+        self.preferences = preferences
         self.speech = speech
         self.clock = clock
     }
 
-    /// Container dùng khi chạy app (Phase 1: dữ liệu giả).
+    /// Container dùng khi chạy app (Phase 1: dữ liệu giả; cờ onboarding lưu thật trong `UserDefaults`).
     static func live() -> AppContainer {
-        mock()
+        mock(preferences: DefaultAppPreferencesRepository())
     }
 
     /// Container mới, dữ liệu giả độc lập — dùng cho `#Preview`.
-    static var preview: AppContainer { mock() }
+    static var preview: AppContainer { mock(preferences: MockAppPreferencesRepository()) }
 
-    private static func mock() -> AppContainer {
+    private static func mock(preferences: any AppPreferencesRepository) -> AppContainer {
         let database = MockDatabase()
         return AppContainer(
             router: Router(), appState: AppState(),
@@ -58,6 +62,7 @@ final class AppContainer {
             journal: MockJournalRepository(database: database),
             auth: MockAuthRepository(database: database),
             settings: MockSettingsRepository(database: database),
+            preferences: preferences,
             speech: SpeechService()
         )
     }

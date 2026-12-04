@@ -3,7 +3,7 @@ import Foundation
 
 /// Chỉ bản DEBUG: mở thẳng một màn khi khởi động, để chụp màn hình / kiểm tra nhanh.
 /// `xcrun simctl launch <device> Daz.ShoInk -ShoInkScreen word`
-/// Giá trị: signIn, daily, learn, word, writing, phrase, notebook, review, sessionComplete,
+/// Giá trị: onboarding, signIn, daily, learn, word, writing, phrase, notebook, review, sessionComplete,
 /// journal, journalNew, journalEntry, journalCopy, me, credits.
 enum DebugLaunch {
     static var screen: String? {
@@ -13,6 +13,11 @@ enum DebugLaunch {
     static func apply(to container: AppContainer) async {
         guard let screen else { return }
         let router = container.router
+        if screen == "onboarding" {
+            try? await container.auth.signOut()
+            container.appState.showOnboarding()
+            return
+        }
         if screen == "signIn" {
             try? await container.auth.signOut()
             container.appState.didSignOut()

@@ -9,7 +9,7 @@ Claude viết code, chủ dự án duyệt. Mỗi đợt: **phạm vi → code �
 | **3. Backend & tích hợp** | Sign in with Apple, CloudKit, serverless dịch nhật ký | `feature/phase-3-backend` | ⚪ |
 | **4. Hoàn thiện & phát hành** | Tiếng Việt, accessibility, tối ưu, App Store | `feature/phase-4-release` | ⚪ |
 
-> **👉 Đợt tiếp theo:** `B13` + `B9` — đã code (chưa commit, chưa chạy test): tab **Daily · Learn · Notebook · Journal · Me**, phiên **3 bước** (Review độc lập trong Notebook), luồng phiên §7 #1–#5 + test target. Chờ chủ dự án chạy trên Xcode (build + ⌘U) và duyệt. Vẫn chờ duyệt: B10, B11, B12, M3a, Motion M0.
+> **👉 Đợt tiếp theo:** `B14` Onboarding (đã code, chưa chạy trên máy — `ONBOARDING_PLAN.md`) · `B13` + `B9` — đã commit, chưa chạy test: tab **Daily · Learn · Notebook · Journal · Me**, phiên **3 bước** (Review độc lập trong Notebook), luồng phiên §7 #1–#5 + test target. Chờ chủ dự án chạy trên Xcode (build + ⌘U) và duyệt. Vẫn chờ duyệt: B10, B11, B12, M3a, Motion M0.
 >
 > Tiến trình chi tiết: `Docs/PHASE1_PROGRESS.md` (cập nhật 2026-12-04).
 
@@ -34,6 +34,7 @@ Claude viết code, chủ dự án duyệt. Mỗi đợt: **phạm vi → code �
 - [ ] **B12 · Splash** — màn splash nền trắng chạy animation Lottie `ShoInkSplash.json` (nét bút + mặt trời) rồi vào Today hoặc Sign in; thêm thư viện `lottie-spm` (SPM). *(đã code 2026-12-04, chờ duyệt)*
 - [ ] **M3a · Loading & kéo để tải lại** — `InkLoader` (vòng ensō 円相) thay spinner ở mọi `ShoLoadingView` (chỉ hiện khi tải > 300 ms); `.shoRefreshable` tự vẽ: kéo xuống nét ensō vẽ dần, đủ ngưỡng rung nhẹ, thả tay vòng quay tới khi tải xong — Today, Journal, Notebook. Sửa mặt trời các tab không sát pin trên máy tai thỏ (`ScreenSun`). *(đã code 2026-12-04, chờ duyệt)*
 - [ ] **B13 · Cấu trúc tab mới** — `AppTab` daily/learn/notebook/journal/me; tab Learn trống (giống màn gốc Notebook, "Coming soon"); phiên ngày 3 bước (New word → Write → Copy), Review thành route push **chỉ trong Notebook** (card "Due for review" / hàng "Review" đầu màn), không thuộc phiên; Today → Daily (毎日), Learn 学ぶ. *(đã code 2026-12-04, chưa commit; còn spec HTML tab bar)* Chi tiết `SCREEN_FLOWS.md` §0.3.
+- [ ] **B14 · Onboarding** — 5 màn toàn màn hình trước Sign in, chỉ lần đầu (cờ theo máy `AppPreferencesRepository`); cảnh animation SwiftUI (Welcome 日 + mặt trời, phiên 3 bước + con dấu 完, ngón tay vẽ 木 theo thứ tự nét, thẻ ôn lật, nhật ký Anh → Nhật); chọn cấp JLPT chuyển từ Sign in sang màn cuối. *(đã code 2026-12-04, chưa chạy; spec HTML bỏ qua theo yêu cầu làm luôn; còn: hàng "Show introduction again" ở Me)* Chi tiết `ONBOARDING_PLAN.md`.
 - [ ] **B9 · Hoàn thiện** — điều hướng đủ 12 màn, chuỗi UI vào String Catalog, test ViewModel, rà kiến trúc → PR vào `develop`. *(đang làm 2026-12-04: luồng phiên §7 #1–#5, test target `ShoInkTests` + scheme chia sẻ, test Router/repository/ViewModel, plural cho 8 key — chưa chạy test, chưa commit; đã sửa theo B13)*
 
 ## Phase 2 — Data & Logic

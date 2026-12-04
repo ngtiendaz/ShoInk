@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Splash (Lottie) → chưa đăng nhập: Sign in; đã đăng nhập: MainTabView.
+/// Splash (Lottie) → lần đầu: Onboarding → Sign in; đã đăng nhập: MainTabView.
 /// Splash phủ lên trên cho tới khi animation chạy xong VÀ đã khôi phục xong phiên đăng nhập.
 struct RootView: View {
     @Environment(AppContainer.self) private var container
@@ -23,7 +23,7 @@ struct RootView: View {
         // Chạm ra ngoài ô nhập ở bất kỳ màn nào → ẩn bàn phím.
         .dismissesKeyboardOnTapOutside()
         .task {
-            await container.appState.restore(using: container.auth)
+            await container.appState.restore(using: container.auth, preferences: container.preferences)
             #if DEBUG
                 await DebugLaunch.apply(to: container)
             #endif
@@ -38,6 +38,8 @@ struct RootView: View {
             switch container.appState.phase {
             case .launching:
                 Color.sho.bgSplash.ignoresSafeArea()
+            case .onboarding:
+                ScreenFactory.onboarding(container: container)
             case .signedOut:
                 ScreenFactory.signIn(container: container)
             case .signedIn:
