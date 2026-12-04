@@ -24,4 +24,8 @@ final class MockWordRepository: WordRepository {
                     kunyomi: [], jlpt: nil)
         }
     }
+
+    func search(_ query: String, limit: Int) async throws -> [Word] {
+        WordSearch.search(Array(database.words.values), query: query, limit: limit)
+    }
 }

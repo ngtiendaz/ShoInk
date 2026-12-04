@@ -4,12 +4,14 @@ Claude viết code, chủ dự án duyệt. Mỗi đợt: **phạm vi → code �
 
 | Phase | Nội dung | Nhánh | Trạng thái |
 |---|---|---|---|
-| **1. Frontend** | Design system, khung app, 12 màn, dữ liệu giả | `feature/phase-1-frontend` | 🔵 Đang làm |
+| **1. Frontend** | Design system, khung app, 12 màn, dữ liệu giả | `feature/phase_1_frontend` | 🔵 Đang làm (B0–B8 đã code, còn sửa review + B10/B11 + B9) |
 | **2. Data & Logic** | Data đóng gói thật, nét KanjiVG, chấm nét, SRS, SwiftData | `feature/phase-2-data` | ⚪ |
 | **3. Backend & tích hợp** | Sign in with Apple, CloudKit, serverless dịch nhật ký | `feature/phase-3-backend` | ⚪ |
 | **4. Hoàn thiện & phát hành** | Tiếng Việt, accessibility, tối ưu, App Store | `feature/phase-4-release` | ⚪ |
 
-> **👉 Đợt tiếp theo:** `B0` — Dọn dẹp
+> **👉 Đợt tiếp theo:** `B10` + `B11` đã code (2026-12-04), **chờ chủ dự án duyệt** trên Simulator → sau đó: trả lời câu hỏi luồng phiên (`SCREEN_FLOWS.md` §7) · duyệt Motion M0 · B9
+>
+> Tiến trình chi tiết: `Docs/PHASE1_PROGRESS.md` (cập nhật 2026-12-04).
 
 ---
 
@@ -17,15 +19,18 @@ Claude viết code, chủ dự án duyệt. Mỗi đợt: **phạm vi → code �
 
 Đã có trước khi chuyển sang vibe code: 3 font + `FontRegistrar`, `Color+Sho` (primitive + semantic), cấu trúc thư mục, String Catalog rỗng.
 
-- [ ] **B0 · Dọn dẹp** — xoá `Persistence.swift` + `Fonts.swift` rỗng, commit icon sáng `AppIcon-1024.png`, thêm `.swift-format`, khoá giao diện sáng, sửa log lỗi font.
-- [ ] **B1 · Tokens** — `Font+Sho` (21 kiểu, Preview tự có font), `Spacing`, `Radius`, `Shadow`, `DesignSystemGallery`.
-- [ ] **B2 · Components 1** — `ShoIcon`, `ShoButton` (+ On Brand), `ShoIconButton`, `ShoChip`, `ShoCard`, `TopBar`.
-- [ ] **B3 · Components 2** — Segmented, Toggle, LevelPill, ProgressBar, RepetitionDots, SessionProgress, HankoSeal, ShippoBackground, SunMotif, FloatingTabBar.
-- [ ] **B4 · Khung app + mock** — `AppTab`, `Route`, `Router`, `MainTabView`, `AppContainer`, `RootView`; Models; protocol repository + mock; `PreviewData`.
-- [ ] **B5 · Màn 1** — Sign in, Today, Word of the day (+ `SpeechService` đọc thật).
-- [ ] **B6 · Màn 2** — Writing (ô vẽ tay, Trace/Guided/Free, tool pill), Copy the phrase.
-- [ ] **B7 · Màn 3** — Review, Session complete, Notebook.
-- [ ] **B8 · Màn 4** — Journal list, New entry (dịch giả lập), Entry in Japanese (furigana), Me & settings.
+- [x] **B0 · Dọn dẹp** — xoá `Persistence.swift` + `Fonts.swift` rỗng, commit icon sáng `AppIcon-1024.png`, thêm `.swift-format`, khoá giao diện sáng, sửa log lỗi font.
+- [x] **B1 · Tokens** — `Font+Sho` (21 kiểu, Preview tự có font), `Spacing`, `Radius`, `Shadow`, `DesignSystemGallery`.
+- [x] **B2 · Components 1** — `ShoIcon`, `ShoButton` (+ On Brand), `ShoIconButton`, `ShoChip`, `ShoCard`, `TopBar`.
+- [x] **B3 · Components 2** — Segmented, Toggle, LevelPill, ProgressBar, RepetitionDots, SessionProgress, HankoSeal, ShippoBackground, SunMotif, FloatingTabBar.
+- [x] **B4 · Khung app + mock** — `AppTab`, `Route`, `Router`, `MainTabView`, `AppContainer`, `RootView`; Models; protocol repository + mock; `PreviewData`.
+- [x] **B5 · Màn 1** — Sign in, Today, Word of the day (+ `SpeechService` đọc thật).
+- [x] **B6 · Màn 2** — Writing (ô vẽ tay, Trace/Guided/Free, tool pill), Copy the phrase.
+- [x] **B7 · Màn 3** — Review, Session complete, Notebook.
+- [x] **B8 · Màn 4** — Journal list, New entry (dịch giả lập), Entry in Japanese (furigana), Me & settings.
+- [ ] **M0–M4 · Motion** — xem `Docs/MOTION_PLAN.md` (M0 spec HTML đã vẽ, chờ duyệt; M1–M4 chưa code).
+- [ ] **B10 · Today + streak** — đưa lịch con dấu tháng (streak) từ Notebook về cuối màn Today. *(đã code 2026-12-04, chờ duyệt)*
+- [ ] **B11 · Notebook** — thanh tìm kiếm (gõ tiếng Anh/kana/kanji/romaji → từ tiếng Nhật); 3 thẻ số liệu words / characters / phrases là bộ chọn mục (thẻ chọn nền Ai), nội dung đổi theo mục; chạm từ / ký tự → bottom sheet chi tiết + "Learn to write" → luyện viết từ đó; chạm câu → chép câu. *(đã code 2026-12-04, chờ duyệt)*
 - [ ] **B9 · Hoàn thiện** — điều hướng đủ 12 màn, chuỗi UI vào String Catalog, test ViewModel, rà kiến trúc → PR vào `develop`.
 
 ## Phase 2 — Data & Logic

@@ -7,6 +7,9 @@ import SwiftUI
 /// Bo góc & padding theo style: `.onBrand` bo `Radius.mdPlus`, padding 14/16; `.surface`/`.brand` bo `Radius.md`, padding 12/14.
 ///
 ///     StatCard(value: 14.formatted(), unit: "min", label: "time today", style: .onBrand)
+///
+/// Có `action` → thẻ bấm được (Notebook: chọn mục words / characters / phrases; thẻ đang chọn dùng `.brand`,
+/// truyền `isSelected` để VoiceOver đọc "Selected").
 struct StatCard: View {
     enum Style: CaseIterable {
         case surface, brand, onBrand
@@ -16,16 +19,34 @@ struct StatCard: View {
     private let unit: LocalizedStringKey?
     private let label: LocalizedStringKey
     private let style: Style
+    private let isSelected: Bool
+    private let action: (() -> Void)?
 
     /// - Parameter value: số đã định dạng sẵn bằng `FormatStyle` (vd. `0.91.formatted(.percent)`).
-    init(value: String, unit: LocalizedStringKey? = nil, label: LocalizedStringKey, style: Style = .surface) {
+    init(
+        value: String, unit: LocalizedStringKey? = nil, label: LocalizedStringKey, style: Style = .surface,
+        isSelected: Bool = false, action: (() -> Void)? = nil
+    ) {
         self.value = value
         self.unit = unit
         self.label = label
         self.style = style
+        self.isSelected = isSelected
+        self.action = action
     }
 
     var body: some View {
+        if let action {
+            Button(action: action) { card }
+                .buttonStyle(ShoPressableButtonStyle())
+                .accessibilityAddTraits(isSelected ? [.isSelected] : [])
+        } else {
+            card
+        }
+    }
+
+    @ViewBuilder
+    private var card: some View {
         let shape = RoundedRectangle(cornerRadius: style.cornerRadius, style: .continuous)
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: Spacing.xxs) {

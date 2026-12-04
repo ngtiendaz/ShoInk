@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 19 icon của Figma (trang Assets) → SF Symbols weight regular.
+/// 20 icon của Figma (trang Assets) → SF Symbols weight regular.
 /// Dùng: `ShoIcon.back.image` hoặc `ShoIconView(.back, size: ShoSize.iconLarge)`.
 enum ShoIcon: String, CaseIterable, Sendable {
     // Hành động
@@ -18,6 +18,7 @@ enum ShoIcon: String, CaseIterable, Sendable {
     case clear         // trash
     case hint          // lightbulb
     case info          // info.circle
+    case search        // magnifyingglass
 
     // Tab bar
     case tabToday
@@ -42,6 +43,7 @@ enum ShoIcon: String, CaseIterable, Sendable {
         case .clear: "trash"
         case .hint: "lightbulb"
         case .info: "info.circle"
+        case .search: "magnifyingglass"
         case .tabToday: "smallcircle.filled.circle"
         case .tabReview: "arrow.counterclockwise"
         case .tabJournal: "pencil"

@@ -24,6 +24,12 @@ struct ReviewCard: Identifiable, Hashable, Sendable {
     /// 0…1
     var lastStrokeAccuracy: Double?
 
+    /// Khoảng ôn từ ngưỡng này trở lên → coi là "đã thuộc" (Notebook › Known), dưới ngưỡng → "đang học".
+    static let knownIntervalDays = 21
+
+    /// Đã thuộc: khoảng ôn ≥ `knownIntervalDays` ngày.
+    var isKnown: Bool { intervalDays >= Self.knownIntervalDays }
+
     func isDue(on date: Date, calendar: Calendar = .current) -> Bool {
         guard let endOfDay = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: date)) else {
             return dueAt <= date

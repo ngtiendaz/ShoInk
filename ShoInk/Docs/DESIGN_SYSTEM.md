@@ -118,7 +118,7 @@ Tên token SwiftUI gợi ý: `Color.sho.<camelCase>` (đã đặt sẵn trong co
 - **Con dấu hanko**: viền 1.5 (lớn: 3), bo ~22%, xoay −8°, chữ Shippori Mincho ExtraBold. Trang trí — ẩn khỏi VoiceOver.
 
 ## Icon
-Line icon 24, nét 1.8, đầu bo tròn (Figma: trang Assets, 19 icon). Trong code dùng **SF Symbols** weight regular tương đương: arrow.right, chevron.left/right, xmark, checkmark, plus, bookmark, speaker.wave.1, pencil, arrow.uturn.backward, play, trash, lightbulb, info.circle; tab: smallcircle.filled.circle (Today), arrow.counterclockwise (Review), pencil (Journal), book.closed (Notebook), person (Me).
+Line icon 24, nét 1.8, đầu bo tròn (Figma: trang Assets, 19 icon). Trong code dùng **SF Symbols** weight regular tương đương: arrow.right, chevron.left/right, xmark, checkmark, plus, bookmark, speaker.wave.1, pencil, arrow.uturn.backward, play, trash, lightbulb, info.circle, magnifyingglass (search, thêm 2026-12-04); tab: smallcircle.filled.circle (Today), arrow.counterclockwise (Review), pencil (Journal), book.closed (Notebook), person (Me).
 
 ## Components (Figma → SwiftUI)
 - **Cơ bản**: Button (Primary/Accent/Secondary × L56/M40/S36), Button On Brand (On Brand/Outline On Brand), Icon Button (Surface 44 · Ghost 48 · Accent 64 · Brand 34), Chip (Level/Status/Success/Prompt/Prompt Selected/Tag), Segment + Segmented Control, Level Pill, Tab Item + Tab Bar (nổi, cách 2 bên 20, cách đáy 28), Toggle, Hanko Seal (Shu/On Brand/On Sun × XS/S/M/L), Session Progress (4 bước), Progress Bar, Repetition Dots, Rating Button (Again/Hard/Good/Easy), Calendar Day.
@@ -139,6 +139,12 @@ Line icon 24, nét 1.8, đầu bo tròn (Figma: trang Assets, 19 icon). Trong co
   - **Manuscript Column**: `ManuscriptColumn.dividerHeight` (1) + `ManuscriptColumn.height(forCount:cellSize:)` để caller căn cột theo ô viết.
   - **Chip** (`ShoChip`) thêm `textStyle` để thay chữ mặc định của variant (Journal "4 new words" = Level + UI/Tab 11 Regular).
   - **Button** cao theo `ShoSize`: Extra Large 58 · Large 56 · Large Compact 52 · Medium 40 · Small 36 · Extra Small 32.
+- **Mới / đổi (2026-12-04, B10–B11) — cần thêm vào Figma**:
+  - **Search Field** (`ShoSearchField`): viên thuốc cao 44, nền Paper, viền Line (Ai khi đang gõ), kính lúp 16 Stone bên trái, nút xoá ⓧ khi có chữ; chữ UI/Body. Icon mới `search` = `magnifyingglass`.
+  - **Stat Card** bấm được (`action`, `isSelected`): Notebook dùng 3 thẻ làm bộ chọn mục — thẻ đang chọn `.brand` (nền Ai), còn lại `.surface`; haptic `.selection`.
+  - **Example Sentence** (`ExampleSentenceText`) chuyển vào DesignSystem (dùng ở Word + bottom sheet chi tiết từ).
+  - **Bottom sheet chi tiết từ** (Notebook): detent medium/large, nền Washi, bo 28 (`Radius.pad`), grabber hệ thống. Thẻ đầu: trái = chip loại từ · cấp (+ chip learning/known), romaji UI/Caption, nghĩa UI/Body Large, nút tròn Surface 44 (Listen, Save); phải = chữ Nhật có furigana (Kanji/Card 50, từ > 3 chữ dùng Kanji/Answer 30). Dưới: Characters (Character Tile, lưới 4 cột), Example (thẻ phẳng), đáy: Button Primary L "Learn to write".
+  - **Seal Calendar Card** (Today, chuyển từ Notebook): tiêu đề "<Tháng> · Daily seals", phải "N-day streak · sealed / elapsed", lưới Calendar Day gap 5.
 - **Brand Header** (cập nhật 2026-12-03): nền Ai + shippo Washi 7% tự kéo lên dưới status bar (cả trong ScrollView), eyebrow UI/Eyebrow Kin, JP/Display, EN UI/Subtitle Mist, mặt trời 132 neo cạnh hàng tiêu đề (không đè hàng "streak"). Kiểu `.plain` dùng JP/Screen Title 40.
 - **Ghép sẵn**: Top Bar, Brand Header, Word Card, Phrase Card (chữ dọc), Journal Card, Info Note, Stat Card, List Row, Word Row, Settings Row, Selectable Word, Character Tile, Stroke Order Tile, Writing Pad (田字格: kẻ ô, nét mờ, mực, gợi ý nét kế), Manuscript Cell (原稿用紙), Tool Pill, Text Area, Kamon Emblem.
 

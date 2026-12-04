@@ -47,6 +47,8 @@ struct TodayView: View {
                     ListRow(
                         "Review", icon: .tabReview, value: "\(content.dueCount) words due", showsChevron: true,
                         action: viewModel.openReview)
+                    SealCalendarCard(calendar: content.sealCalendar, streak: content.streak)
+                        .padding(.top, Spacing.xs)
                 }
                 .padding(.horizontal, Spacing.screen)
                 .padding(.top, Spacing.lg)

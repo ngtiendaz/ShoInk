@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Câu ví dụ tiếng Nhật, đoạn `highlight` (từ đang học) gạch chân Shu (Word.dc.html).
+/// Câu ví dụ tiếng Nhật, đoạn `highlight` (từ đang học) gạch chân Shu (Word.dc.html, Notebook › chi tiết từ).
 struct ExampleSentenceText: View {
     let text: String
     let highlight: String

@@ -6,4 +6,6 @@ protocol WordRepository: Sendable {
     func words(ids: [Word.ID]) async throws -> [Word]
     /// Thông tin + nét chữ của từng ký tự, theo đúng thứ tự truyền vào.
     func characters(_ characters: [String]) async throws -> [Kanji]
+    /// Tra từ (Notebook › Search): nghĩa tiếng Anh/ngôn ngữ khác, kana, kanji hoặc romaji → từ khớp nhất trước.
+    func search(_ query: String, limit: Int) async throws -> [Word]
 }

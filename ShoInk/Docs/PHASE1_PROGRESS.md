@@ -1,8 +1,21 @@
-# Phase 1 — tiến trình (cập nhật 2026-12-01, tạm dừng theo yêu cầu)
+# Phase 1 — tiến trình (cập nhật 2026-12-04)
 
-Nhánh: `feature/phase-1-frontend` (tạo từ `develop`). **Chưa commit** gì trên nhánh này — mọi thay đổi đang nằm trong working tree, chờ chủ dự án duyệt.
-Build: `xcodebuild … build CODE_SIGNING_ALLOWED=NO` → **BUILD SUCCEEDED, 0 warning** (lần build cuối, sau các sửa ở mục "Đã sửa sau review").
+Nhánh: `feature/phase_1_frontend` (đã push lên origin). Commit:
+- `a76f521` (2026-12-01) — B0–B8: design system, khung app, 12 màn + Credits, mock data.
+- `3b430ff` (2026-12-03) — sửa theo review đợt 1 (phần lớn mục A/B bên dưới), thêm `RomajiConverter` (+ test), `StrokeCheckPlaceholder`, `Clock`, component `FlowLayout`/`SectionHeader`/`ShoDivider`/`VerticalText`/`ErrorState`/`ShoLoadingView`, docs `SCREEN_FLOWS.md`, `MOTION_PLAN.md`, spec `Motion*.dc.html`.
 
+## Tổng quan 2026-12-04
+| Hạng mục | Trạng thái |
+|---|---|
+| B0–B8 | Đã code + commit. Các sửa ngày 03/12 **chưa chụp lại Simulator để kiểm**. |
+| Danh sách review A/B (bên dưới) | Phần lớn đã sửa trong `3b430ff`; mục nào còn sót sẽ rà lại khi chụp lại 12 màn. |
+| M0 (spec Motion) | Đã vẽ, chờ chủ dự án duyệt. M1–M4 chưa code. |
+| **B10** Today + lịch con dấu | Đã code 2026-12-04, chờ duyệt. Logic tách ra `Logic/SealCalendar` (+ test); thẻ `Features/Today/Components/SealCalendarCard`. Lịch **đã bỏ khỏi Notebook**. |
+| **B11** Notebook tìm kiếm + bộ chọn mục + bottom sheet | Đã code 2026-12-04, chờ duyệt. `Logic/WordSearch` (+ test), `WordRepository.search`, `ShoSearchField`, `StatCard` bấm được, `WordDetailSheet`/`WordDetailViewModel`, `ReviewCard.isKnown` (khoảng ôn ≥ 21 ngày). Test Logic (24) pass qua SwiftPM tạm — project vẫn chưa có test target. |
+| B9 | Chưa làm. String Catalog đã có ~204 key (cần rà plural). **Chưa có test target** trong `ShoInk.xcodeproj` — file trong `ShoInkTests/` chưa chạy được. |
+| Câu hỏi luồng phiên (`SCREEN_FLOWS.md` §7) | Chờ chủ dự án trả lời 4 câu. |
+
+## Lịch sử (2026-12-01)
 ## Đã làm
 | Đợt | Nội dung | Trạng thái |
 |---|---|---|

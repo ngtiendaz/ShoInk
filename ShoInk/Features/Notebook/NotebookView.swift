@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// 5 · Notebook — gốc của tab Notebook: số liệu, lịch con dấu tháng này, từ đến hạn ôn.
+/// 5 · Notebook — gốc của tab Notebook: ô tra từ, ba thẻ số liệu làm bộ chọn mục (words / characters / phrases,
+/// thẻ đang chọn nền Ai), nội dung mục đang chọn. Chạm từ → bottom sheet chi tiết → "Learn to write".
 struct NotebookView: View {
     @State private var viewModel: NotebookViewModel
 
@@ -35,9 +36,17 @@ struct NotebookView: View {
             VStack(alignment: .leading, spacing: Spacing.mdMinus) {
                 BrandHeader(japanese: "手帳", title: "Notebook", style: .plain)
                 VStack(spacing: Spacing.mdMinus) {
-                    stats(content)
-                    calendar(content)
-                    dueForReview(content)
+                    ShoSearchField(text: $viewModel.query, placeholder: "Search in English, kana or kanji")
+                    if viewModel.search == .idle {
+                        sectionPicker(content)
+                        switch viewModel.section {
+                        case .words: wordsSection(content)
+                        case .characters: charactersSection(content.characters)
+                        case .phrases: phrasesSection(content.phrases)
+                        }
+                    } else {
+                        searchResults
+                    }
                 }
                 .padding(.horizontal, Spacing.screen)
             }
@@ -48,114 +57,195 @@ struct NotebookView: View {
                 insets: EdgeInsets(top: -Metrics.sunRaise, leading: 0, bottom: 0, trailing: -Metrics.sunOverhang))
         }
         .scrollBounceBehavior(.basedOnSize)
+        .scrollDismissesKeyboard(.immediately)
+        .wordDetailSheet(item: $viewModel.presentedWord, makeViewModel: viewModel.detailViewModel(for:))
     }
 
-    private func stats(_ content: NotebookViewModel.Content) -> some View {
+    // MARK: Bộ chọn mục
+
+    private func sectionPicker(_ content: NotebookViewModel.Content) -> some View {
         HStack(spacing: Spacing.xs) {
-            StatCard(value: content.wordCount.formatted(), label: "words", style: .brand)
-            StatCard(value: content.characterCount.formatted(), label: "characters")
-            StatCard(value: content.phraseCount.formatted(), label: "phrases")
+            sectionCard(.words, value: content.words.count, label: "words")
+            sectionCard(.characters, value: content.characters.count, label: "characters")
+            sectionCard(.phrases, value: content.phrases.count, label: "phrases")
         }
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func calendar(_ content: NotebookViewModel.Content) -> some View {
-        let columns = Array(repeating: GridItem(.flexible(), spacing: Metrics.gridSpacing), count: 7)
-        return ShoCard(elevation: .flat, padding: Spacing.mdMinus) {
-            VStack(spacing: Spacing.smMinus) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("\(content.monthName) · Daily seals")
-                        .shoTextStyle(.uiOverline)
-                        .foregroundStyle(Color.sho.textSecondary)
-                    Spacer(minLength: Spacing.xs)
-                    Text("\(content.sealedDays) / \(content.elapsedDays)")
-                        .shoTextStyle(.uiCaption)
-                        .foregroundStyle(Color.sho.textSecondary)
-                        .accessibilityLabel(
-                            Text("\(content.sealedDays) of \(content.elapsedDays) days sealed"))
-                }
-                .padding(.horizontal, Spacing.xxxs)
+    private func sectionCard(_ section: NotebookViewModel.Section, value: Int, label: LocalizedStringKey) -> some View {
+        let isSelected = viewModel.section == section
+        return StatCard(
+            value: value.formatted(), label: label, style: isSelected ? .brand : .surface, isSelected: isSelected
+        ) {
+            withAnimation(.snappy(duration: Metrics.selectDuration)) { viewModel.select(section) }
+        }
+        .sensoryFeedback(.selection, trigger: isSelected)
+    }
 
-                LazyVGrid(columns: columns, spacing: Metrics.gridSpacing) {
-                    ForEach(Array(content.weekdaySymbols.enumerated()), id: \.offset) { _, symbol in
-                        Text(verbatim: symbol)
-                            .shoTextStyle(.uiFurigana)
-                            .foregroundStyle(Color.sho.textMuted)
-                    }
-                }
-                .accessibilityHidden(true)
+    // MARK: Words
 
-                LazyVGrid(columns: columns, spacing: Metrics.gridSpacing) {
-                    ForEach(content.days) { day in
-                        if let number = day.number {
-                            CalendarDay(number, state: day.status.dayState, accessibilityDate: day.accessibilityDate)
-                        } else {
-                            Color.clear
-                                .frame(height: Metrics.dayHeight)
-                                .accessibilityHidden(true)
-                        }
+    @ViewBuilder
+    private func wordsSection(_ content: NotebookViewModel.Content) -> some View {
+        if !content.dueWords.isEmpty {
+            dueForReview(content.dueWords)
+        }
+        listCard(title: "All words · \(content.words.count)") {
+            if content.words.isEmpty {
+                emptyText("Save a word to see it here.")
+            } else {
+                ForEach(content.words) { item in
+                    WordRow(
+                        kanji: item.kanji, kana: item.kana, meaning: item.meaning,
+                        dueLabel: item.status.map { Text($0.title) }
+                    ) {
+                        viewModel.open(item)
                     }
                 }
             }
         }
     }
 
-    private func dueForReview(_ content: NotebookViewModel.Content) -> some View {
+    private func dueForReview(_ dueWords: [NotebookViewModel.DueWord]) -> some View {
+        listCard(title: "Due for review · \(dueWords.count)") {
+            ForEach(dueWords) { word in
+                WordRow(kanji: word.kanji, kana: word.kana, meaning: word.meaning, dueLabel: word.dueLabel) {
+                    viewModel.open(word)
+                }
+            }
+        } accessory: {
+            ShoButton("Review now", style: .primary, size: .extraSmall, action: viewModel.reviewNow)
+        }
+    }
+
+    // MARK: Characters
+
+    private func charactersSection(_ characters: [NotebookViewModel.CharacterItem]) -> some View {
+        listCard(title: "Characters · \(characters.count)") {
+            if characters.isEmpty {
+                emptyText("Characters from your saved words will show up here.")
+            } else {
+                LazyVGrid(columns: Metrics.characterColumns, spacing: Spacing.xs) {
+                    ForEach(characters) { item in
+                        Button {
+                            viewModel.open(item)
+                        } label: {
+                            CharacterTile(character: item.character, meaning: item.meaning, strokeCount: item.strokeCount)
+                        }
+                        .buttonStyle(ShoPressableButtonStyle())
+                    }
+                }
+                .padding(.bottom, Spacing.sm)
+            }
+        }
+    }
+
+    // MARK: Phrases
+
+    @ViewBuilder
+    private func phrasesSection(_ phrases: [NotebookViewModel.PhraseItem]) -> some View {
+        if phrases.isEmpty {
+            listCard(title: "Phrases · 0") {
+                emptyText("Phrases you copy by hand will show up here.")
+            }
+        } else {
+            VStack(spacing: Spacing.xs) {
+                ForEach(phrases) { item in
+                    Button {
+                        viewModel.open(item)
+                    } label: {
+                        NotebookPhraseRow(text: item.text, reading: item.reading, kind: item.kind, meaning: item.meaning)
+                    }
+                    .buttonStyle(ShoPressableButtonStyle())
+                }
+            }
+        }
+    }
+
+    // MARK: Search
+
+    @ViewBuilder
+    private var searchResults: some View {
+        switch viewModel.search {
+        case .idle:
+            EmptyView()
+        case .searching:
+            ShoLoadingView()
+                .frame(height: Metrics.searchPlaceholderHeight)
+        case .failed:
+            ErrorState(.unknown) { viewModel.clearSearch() }
+        case .results(let items) where items.isEmpty:
+            Text("No words match \u{201C}\(viewModel.query)\u{201D}.")
+                .shoTextStyle(.uiCallout)
+                .foregroundStyle(Color.sho.textSecondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .padding(.top, Spacing.xxl)
+        case .results(let items):
+            listCard(title: "Results · \(items.count)") {
+                ForEach(items) { item in
+                    WordRow(
+                        kanji: item.kanji, kana: item.kana, meaning: item.meaning,
+                        dueLabel: item.status.map { Text($0.title) }, showsChevron: true
+                    ) {
+                        viewModel.open(item)
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: Helpers
+
+    /// Thẻ phẳng: tiêu đề overline (+ phụ kiện bên phải) rồi các hàng.
+    private func listCard<Rows: View>(
+        title: LocalizedStringKey, @ViewBuilder rows: () -> Rows
+    ) -> some View {
+        listCard(title: title, rows: rows) { EmptyView() }
+    }
+
+    private func listCard<Rows: View, Accessory: View>(
+        title: LocalizedStringKey, @ViewBuilder rows: () -> Rows, @ViewBuilder accessory: () -> Accessory
+    ) -> some View {
         ShoCard(elevation: .flat, padding: 0) {
             VStack(spacing: 0) {
                 HStack {
-                    Text("Due for review · \(content.dueWords.count)")
+                    Text(title)
                         .shoTextStyle(.uiOverline)
                         .foregroundStyle(Color.sho.textSecondary)
+                        .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: Spacing.xs)
-                    if !content.dueWords.isEmpty {
-                        ShoButton("Review now", style: .primary, size: .extraSmall, action: viewModel.reviewNow)
-                    }
+                    accessory()
                 }
+                .frame(minHeight: ShoSize.buttonExtraSmall)
                 .padding(.horizontal, Spacing.xxxs)
                 .padding(.vertical, Spacing.xsPlus)
-
-                if content.dueWords.isEmpty {
-                    Text("Nothing due. You're all caught up.")
-                        .shoTextStyle(.uiCallout)
-                        .foregroundStyle(Color.sho.textSecondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, Spacing.xxxs)
-                        .padding(.bottom, Spacing.sm)
-                } else {
-                    ForEach(content.dueWords) { word in
-                        WordRow(kanji: word.kanji, kana: word.kana, meaning: word.meaning, dueLabel: word.dueLabel)
-                    }
-                }
+                rows()
             }
             .padding(.horizontal, Spacing.mdMinus)
             .padding(.top, Spacing.xsPlus)
             .padding(.bottom, Spacing.xxs)
         }
     }
+
+    private func emptyText(_ text: LocalizedStringKey) -> some View {
+        Text(text)
+            .shoTextStyle(.uiCallout)
+            .foregroundStyle(Color.sho.textSecondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Spacing.xxxs)
+            .padding(.bottom, Spacing.sm)
+    }
 }
 
 private enum Metrics {
-    /// Notebook.dc.html: lưới lịch gap 5 (không có token; khối/padding 14 = `Spacing.mdMinus`,
-    /// trong thẻ lịch 10 = `Spacing.smMinus`, lề tiêu đề 2 = `Spacing.xxxs`).
-    static let gridSpacing: CGFloat = 5
-    static let dayHeight: CGFloat = 30
+    /// Chỗ cho vòng quay khi đang tra (giữ layout không nhảy).
+    static let searchPlaceholderHeight: CGFloat = 120
     /// Mặt trời Sun tint 150, tràn phải 50, cao hơn tiêu đề ~24.
     static let sunDiameter: CGFloat = 150
     static let sunOverhang: CGFloat = 50
     static let sunRaise: CGFloat = 16
-}
-
-extension NotebookViewModel.DayStatus {
-    fileprivate var dayState: CalendarDay.DayState {
-        switch self {
-        case .sealed: .sealed
-        case .started: .started
-        case .missed: .missed
-        case .today: .today
-        case .future: .future
-        }
-    }
+    static let selectDuration: Double = 0.25
+    static let characterColumns = Array(repeating: GridItem(.flexible(), spacing: Spacing.xs), count: 4)
 }
 
 #Preview {

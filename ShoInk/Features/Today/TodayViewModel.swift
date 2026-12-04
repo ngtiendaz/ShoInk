@@ -20,6 +20,8 @@ final class TodayViewModel {
         let phraseExplanation: String
         let isPhraseCopied: Bool
         let dueCount: Int
+        /// Lịch con dấu tháng này (cuối màn).
+        let sealCalendar: SealCalendar
     }
 
     enum ViewState {
@@ -36,12 +38,13 @@ final class TodayViewModel {
     private let sessions: any SessionRepository
     private let settings: any SettingsRepository
     private let router: Router
+    private let calendar: Calendar
     private let now: () -> Date
 
     init(
         words: any WordRepository, phrases: any PhraseRepository, reviews: any ReviewRepository,
         sessions: any SessionRepository, settings: any SettingsRepository, router: Router,
-        now: @escaping () -> Date = { .now }
+        calendar: Calendar = .current, now: @escaping () -> Date = { .now }
     ) {
         self.words = words
         self.phrases = phrases
@@ -49,6 +52,7 @@ final class TodayViewModel {
         self.sessions = sessions
         self.settings = settings
         self.router = router
+        self.calendar = calendar
         self.now = now
     }
 
@@ -66,6 +70,7 @@ final class TodayViewModel {
             let streak = try await sessions.streak(asOf: date)
             let due = try await reviews.dueCards(on: date)
             let userSettings = try await settings.settings()
+            let history = try await sessions.history()
 
             state = .loaded(
                 Content(
@@ -82,7 +87,8 @@ final class TodayViewModel {
                     phraseKind: phrase.kind.title,
                     phraseExplanation: phrase.explanation.current ?? "",
                     isPhraseCopied: session.step(.copy)?.status == .done,
-                    dueCount: due.count))
+                    dueCount: due.count,
+                    sealCalendar: SealCalendar(containing: date, history: history, calendar: calendar)))
         } catch {
             state = .failed(error as? AppError ?? .unknown)
         }
