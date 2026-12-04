@@ -114,6 +114,7 @@ Chèn vào ROADMAP sau B8, trước B9 (B9 vẫn là hoàn thiện + PR):
 - [ ] **M1 · Motion foundation** — `Motion.swift` (token + helper Reduce Motion), `Haptics`, gom `Metrics.*Duration` cũ về token; Gallery có trang Motion.
 - [ ] **M2 · Overlays** — alert/confirmationDialog hệ thống, `ShoSheet` style, `ShoToast` + `ToastCenter`, gắn: Sign out, thoát phiên, bỏ bản nháp, xoá entry (+ Undo), sheet chi tiết từ ở Notebook/Journal Entry, sheet cài đặt ở Me.
 - [ ] **M3 · Loading & reload** — `InkLoader`, `ShoSkeleton`, skeleton cho Today/Notebook/Journal/Word, `.refreshable` Notebook/Journal, numericText cho số liệu, stagger vào màn, zoom transition Today → chi tiết.
+- [ ] **M4a · Mực ô viết** — nét bút lông theo tốc độ, giữ bút thì mực loang, vuốt nhanh thả tay thì đuôi nhọn (`InkBrush`, `InkTrace` trong `Core/DesignSystem/Components/Writing`; đã bỏ `InkBleed` vì gây nhấp nháy). *(đã code 2026-12-04, chưa build/chưa duyệt)*
 - [ ] **M4 · Khoảnh khắc** — Review lật/bay thẻ, Session complete kịch bản, Journal `TranslatingView`, Word mực loang, Phrase/Writing phản hồi (mock).
 - Phase 2 (khi có data thật): Writing phản hồi nét theo chấm thật, Streak milestone, pull-to-refresh tuỳ biến khi có CloudKit sync.
 

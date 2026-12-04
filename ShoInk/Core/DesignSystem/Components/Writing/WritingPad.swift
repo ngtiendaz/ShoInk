@@ -20,6 +20,9 @@ enum WritingPadFeedback: Sendable, Hashable {
 }
 
 /// Writing Pad (田字格) — ô viết chữ: kẻ ô, nét mẫu mờ, mực sumi, gợi ý nét kế (chấm Shu + mũi tên).
+/// Mực là nét bút lông (`InkBrush`, 2026-12-04): dày mỏng theo tốc độ tay, giữ bút một chỗ thì mực loang
+/// rộng dần, vuốt nhanh rồi thả thì đuôi mảnh và nhọn. Nét đang viết và nét đã xong vẽ cùng một công thức
+/// (không lớp phủ khi nhấc bút) nên không nhấp nháy.
 ///
 /// Nét người dùng lưu ở `strokes`, toạ độ **chuẩn hoá 0…1** theo cạnh ô (đổi kích thước không mất nét).
 /// Kích thước: ô vuông lấp chiều rộng được cấp (`aspectRatio(1)`); caller đặt `.frame` nếu cần nhỏ hơn.
@@ -43,7 +46,10 @@ struct WritingPad: View {
     let accessibilityValue: Text?
     let onStrokeEnded: ([CGPoint]) -> Void
 
-    @State private var currentStroke: [CGPoint] = []
+    @State private var trace = InkTrace()
+    /// Nét đã viết kèm dữ liệu thời gian (giữ bút, tốc độ nhấc), cùng chỉ số với `strokes`. Nét nào không
+    /// khớp (màn hình tự đổi `strokes`) thì vẽ theo mặc định.
+    @State private var timedStrokes: [InkBrush.Stroke] = []
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// - Parameters:
@@ -109,6 +115,8 @@ struct WritingPad: View {
         static let fallbackGlyphScale: CGFloat = 0.76
         /// Bỏ điểm cách điểm trước < 0.4% cạnh (giảm nhiễu, nhẹ dữ liệu).
         static let minPointDistance: CGFloat = 0.004
+        /// Bút đứng yên quá 0,08 s rồi mới nhấc → nhấc chậm (đầu tròn, không vuốt nhọn).
+        static let stopBeforeLift: Double = 0.08
         /// Viền ô.
         static let borderWidth: CGFloat = 1
         static let feedbackBorderWidth: CGFloat = 2
@@ -125,7 +133,12 @@ struct WritingPad: View {
             let glyphFont = Font.sho.kanji(size: side * Metrics.fallbackGlyphScale, semibold: false)
             ZStack {
                 guides(side: side)
-                canvas(side: side, glyphFont: glyphFont)
+                referenceLayer(glyphFont: glyphFont)
+                // Nét đã viết: chỉ vẽ lại khi có nét mới / đổi phản hồi, không vẽ lại theo từng chạm.
+                InkLayer(strokes: strokes, timedStrokes: timedStrokes, lastColor: lastInkColor, inkWidth: Metrics.inkWidth)
+                    .equatable()
+                liveStrokeLayer
+                hintLayer
             }
             .frame(width: side, height: side)
             .contentShape(Rectangle())
@@ -176,21 +189,20 @@ struct WritingPad: View {
         .accessibilityHidden(true)
     }
 
-    private func canvas(side: CGFloat, glyphFont: Font) -> some View {
+    private var lastInkColor: Color {
+        feedback == .incorrect ? Color.sho.textAccent : Color.sho.textPrimary
+    }
+
+    /// Nét mẫu mờ (Divider) hoặc chữ mẫu khi thiếu dữ liệu nét.
+    private func referenceLayer(glyphFont: Font) -> some View {
         let reference = parsedStrokes
         let ghostIndices = ghostStrokeIndices(count: reference?.count ?? 0)
-        let hintStroke = hintStroke(in: reference)
         let showsGlyph = reference == nil && (mode == .trace || mode == .guided)
-        let ink = strokes
-        let current = currentStroke
-        let lastInkColor = feedback == .incorrect ? Color.sho.textAccent : Color.sho.textPrimary
         let glyph = Text(verbatim: character).font(glyphFont).foregroundStyle(Color.sho.borderDivider)
 
         return Canvas { context, size in
             let rect = CGRect(origin: .zero, size: size)
             let side = min(size.width, size.height)
-
-            // Nét mẫu mờ (Divider).
             if let reference {
                 for index in ghostIndices {
                     context.stroke(
@@ -201,20 +213,35 @@ struct WritingPad: View {
             if showsGlyph {
                 context.draw(glyph, at: CGPoint(x: rect.midX, y: rect.midY), anchor: .center)
             }
+        }
+        .accessibilityHidden(true)
+    }
 
-            // Mực người dùng.
-            let inkStyle = StrokeStyle.shoInk(width: side * Metrics.inkWidth)
-            for (index, stroke) in ink.enumerated() {
-                let color = index == ink.count - 1 ? lastInkColor : Color.sho.textPrimary
-                Self.drawInk(stroke, side: side, color: color, style: inkStyle, in: &context)
-            }
-            Self.drawInk(current, side: side, color: Color.sho.textPrimary, style: inkStyle, in: &context)
-
-            // Gợi ý nét kế: đường đứt Shu + chấm đầu + mũi tên cuối.
-            if let hintStroke {
-                Self.drawHint(hintStroke, in: rect, context: &context)
+    /// Nét đang viết: vẽ lại theo khung hình khi đang chạm để vũng mực ở chỗ giữ bút loang dần.
+    private var liveStrokeLayer: some View {
+        let current = trace
+        return TimelineView(.animation(paused: current.isEmpty)) { timeline in
+            Canvas { context, size in
+                guard !current.isEmpty else { return }
+                let side = min(size.width, size.height)
+                InkBrush.draw(
+                    current.stroke(now: timeline.date.timeIntervalSinceReferenceDate),
+                    side: side, baseWidth: side * Metrics.inkWidth, color: Color.sho.textPrimary, in: &context)
             }
         }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    /// Gợi ý nét kế: đường đứt Shu + chấm đầu + mũi tên cuối.
+    private var hintLayer: some View {
+        let hintStroke = hintStroke(in: parsedStrokes)
+        return Canvas { context, size in
+            if let hintStroke {
+                Self.drawHint(hintStroke, in: CGRect(origin: .zero, size: size), context: &context)
+            }
+        }
+        .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 
@@ -241,29 +268,6 @@ struct WritingPad: View {
     }
 
     // MARK: Drawing helpers
-
-    private static func drawInk(
-        _ points: [CGPoint], side: CGFloat, color: Color, style: StrokeStyle, in context: inout GraphicsContext
-    ) {
-        guard let first = points.first else { return }
-        let scaled = points.map { CGPoint(x: $0.x * side, y: $0.y * side) }
-        if scaled.count == 1 {
-            let r = style.lineWidth / 2
-            let dot = Path(ellipseIn: CGRect(x: scaled[0].x - r, y: scaled[0].y - r, width: 2 * r, height: 2 * r))
-            context.fill(dot, with: .color(color))
-            return
-        }
-        // Làm mượt: đường cong bậc 2 qua trung điểm các điểm liên tiếp.
-        var path = Path()
-        path.move(to: CGPoint(x: first.x * side, y: first.y * side))
-        for i in 1..<scaled.count {
-            let previous = scaled[i - 1], point = scaled[i]
-            let mid = CGPoint(x: (previous.x + point.x) / 2, y: (previous.y + point.y) / 2)
-            path.addQuadCurve(to: mid, control: previous)
-        }
-        path.addLine(to: scaled[scaled.count - 1])
-        context.stroke(path, with: .color(color), style: style)
-    }
 
     private static func drawHint(_ stroke: StrokePath, in rect: CGRect, context: inout GraphicsContext) {
         let side = min(rect.width, rect.height)
@@ -304,26 +308,53 @@ struct WritingPad: View {
         DragGesture(minimumDistance: 0, coordinateSpace: .local)
             .onChanged { value in
                 guard side > 0 else { return }
-                let point = Self.normalized(value.location, side: side)
-                if let last = currentStroke.last,
-                   hypot(point.x - last.x, point.y - last.y) < Metrics.minPointDistance {
-                    return
-                }
-                currentStroke.append(point)
+                trace.add(
+                    Self.normalized(value.location, side: side),
+                    at: value.time.timeIntervalSinceReferenceDate, minDistance: Metrics.minPointDistance)
             }
             .onEnded { value in
                 guard side > 0 else { return }
-                var stroke = currentStroke
-                let end = Self.normalized(value.location, side: side)
-                if stroke.last != end { stroke.append(end) }
-                currentStroke = []
-                strokes.append(stroke)
-                onStrokeEnded(stroke)
+                var finished = trace
+                let endTime = value.time.timeIntervalSinceReferenceDate
+                finished.add(Self.normalized(value.location, side: side), at: endTime, minDistance: Metrics.minPointDistance)
+                // Tốc độ nhấc bút; dừng lại trước khi nhấc thì coi như nhấc chậm (đầu tròn).
+                let stoppedBeforeLift = endTime - (finished.times.last ?? endTime) > Metrics.stopBeforeLift
+                let liftSpeed = stoppedBeforeLift ? 0 : hypot(value.velocity.width, value.velocity.height) / side
+                let stroke = finished.stroke(now: endTime, liftSpeed: liftSpeed)
+                let index = strokes.count
+                trace = InkTrace()
+                timedStrokes = Array(timedStrokes.prefix(index)) + [stroke]
+                strokes.append(stroke.points)
+                onStrokeEnded(stroke.points)
             }
     }
 
     private static func normalized(_ location: CGPoint, side: CGFloat) -> CGPoint {
         CGPoint(x: min(max(location.x / side, 0), 1), y: min(max(location.y / side, 0), 1))
+    }
+}
+
+/// Lớp mực các nét đã viết. `Equatable` để SwiftUI bỏ qua vẽ lại khi chỉ nét đang viết thay đổi.
+private struct InkLayer: View, Equatable {
+    let strokes: [[CGPoint]]
+    let timedStrokes: [InkBrush.Stroke]
+    let lastColor: Color
+    let inkWidth: CGFloat
+
+    var body: some View {
+        Canvas { context, size in
+            let side = min(size.width, size.height)
+            for (index, points) in strokes.enumerated() {
+                let stroke = timedStrokes.indices.contains(index) && timedStrokes[index].points == points
+                    ? timedStrokes[index]
+                    : InkBrush.Stroke(points: points)
+                InkBrush.draw(
+                    stroke, side: side, baseWidth: side * inkWidth,
+                    color: index == strokes.count - 1 ? lastColor : Color.sho.textPrimary, in: &context)
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 
