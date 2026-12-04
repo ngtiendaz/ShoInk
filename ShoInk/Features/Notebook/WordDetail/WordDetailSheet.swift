@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Notebook › bottom sheet chi tiết từ (mở từ kết quả tìm kiếm hoặc danh sách Learning / Known).
+/// Notebook › bottom sheet chi tiết từ (`shoBottomSheet`, dính sát đáy màn) (mở từ kết quả tìm kiếm hoặc danh sách Learning / Known).
 /// Bố cục: thẻ đầu (thông tin + nút nhỏ bên trái, chữ Nhật lớn bên phải) → ký tự → câu ví dụ → nút "Learn to write" ở đáy.
 struct WordDetailSheet: View {
     @State private var viewModel: WordDetailViewModel
@@ -22,10 +22,6 @@ struct WordDetailSheet: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .task { await viewModel.load() }
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
-        .presentationCornerRadius(Radius.pad)
-        .presentationBackground(Color.sho.bgApp)
     }
 
     private func loaded(_ content: WordDetailViewModel.Content) -> some View {
@@ -40,7 +36,7 @@ struct WordDetailSheet: View {
                 }
             }
             .padding(.horizontal, Spacing.screen)
-            .padding(.top, Spacing.xxl)
+            .padding(.top, Spacing.xxs)
             .padding(.bottom, Spacing.lg)
         }
         .scrollIndicators(.hidden)
@@ -155,7 +151,7 @@ extension View {
         item: Binding<WordDetailItem?>,
         makeViewModel: @escaping (WordDetailItem) -> WordDetailViewModel
     ) -> some View {
-        sheet(item: item) { item in
+        shoBottomSheet(item: item) { item in
             WordDetailSheet(viewModel: makeViewModel(item))
         }
     }
@@ -163,7 +159,7 @@ extension View {
 
 #Preview {
     Color.sho.bgApp
-        .sheet(isPresented: .constant(true)) {
+        .shoBottomSheet(item: .constant(WordDetailItem(id: "w-komorebi"))) { _ in
             WordDetailSheet(
                 viewModel: WordDetailViewModel(
                     wordId: "w-komorebi", words: AppContainer.preview.words, reviews: AppContainer.preview.reviews,

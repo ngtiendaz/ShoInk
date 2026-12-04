@@ -15,6 +15,7 @@ struct NotebookView: View {
             .shoScreenBackground()
             // Các tab luôn nằm trong cây view nên `.onAppear` chỉ chạy một lần: tải lại khi tab được chọn.
             .task(id: viewModel.isTabSelected) { await viewModel.appear() }
+            .hidesTabBar(viewModel.presentedWord != nil)
     }
 
     @ViewBuilder

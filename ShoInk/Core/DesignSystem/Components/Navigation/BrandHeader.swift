@@ -55,7 +55,9 @@ struct BrandHeader<Accessory: View, Content: View>: View {
                     .foregroundStyle(style.secondaryColor)
                     .padding(.bottom, Spacing.xsPlus)
             }
-            .modifier(BrandHeaderSun(isEnabled: style == .brand, trailingInset: style.horizontalPadding))
+            .modifier(
+                BrandHeaderSun(
+                    isEnabled: style == .brand, trailingInset: style.horizontalPadding, topInset: style.topPadding))
             content
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -110,21 +112,23 @@ struct BrandHeader<Accessory: View, Content: View>: View {
     }
 }
 
-/// Mặt trời Shu của header `.brand`: neo vào đáy-phải hàng tiêu đề (nên không bao giờ đè lên
-/// nội dung bên dưới như "N-day streak"), lòi ra ngoài mép phải màn hình `Metrics.sunOverhang`.
+/// Mặt trời Shu của header `.brand`: cùng vị trí & cỡ với mặt trời Sun tint của Notebook / Journal
+/// (đường kính 150, lòi ra mép phải 50, đỉnh cao hơn mép trên safe area 18) — đổi 2026-12-04 theo góp ý.
 private struct BrandHeaderSun: ViewModifier {
     let isEnabled: Bool
     let trailingInset: CGFloat
+    /// Khoảng từ mép trên safe area tới đỉnh hàng tiêu đề (padding trên của header).
+    let topInset: CGFloat
 
     func body(content: Content) -> some View {
         if isEnabled {
             content.sunMotif(
                 .onBrand,
                 diameter: Metrics.sunDiameter,
-                alignment: .bottomTrailing,
+                alignment: .topTrailing,
                 insets: EdgeInsets(
-                    top: 0, leading: 0,
-                    bottom: -Metrics.sunBelowTitle,
+                    top: -(topInset + Metrics.sunAboveSafeArea), leading: 0,
+                    bottom: 0,
                     trailing: -(trailingInset + Metrics.sunOverhang)))
         } else {
             content
@@ -135,11 +139,11 @@ private struct BrandHeaderSun: ViewModifier {
 private enum Metrics {
     /// Today header: bo 2 góc dưới 32.
     static let brandBottomRadius: CGFloat = 32
-    /// Mặt trời Shu 132, lòi ra ngoài mép phải 36 (Main.dc.html).
-    static let sunDiameter: CGFloat = 132
-    static let sunOverhang: CGFloat = 36
-    /// Đáy mặt trời thấp hơn đáy hàng tiêu đề 8 — vẫn cách hàng "streak" (gap 18) 10pt.
-    static let sunBelowTitle: CGFloat = Spacing.xs
+    /// Mặt trời Shu 150, lòi ra ngoài mép phải 50 — khớp Notebook / Journal (Main.dc.html cũ: 132 / 36).
+    static let sunDiameter: CGFloat = 150
+    static let sunOverhang: CGFloat = 50
+    /// Đỉnh mặt trời cao hơn mép trên safe area 18 (như Journal `sunTop = −18`).
+    static let sunAboveSafeArea: CGFloat = 18
     /// Phần nền kéo lên trên đỉnh header để phủ status bar + vùng nảy khi cuộn.
     static let topBleed: CGFloat = 1000
 }

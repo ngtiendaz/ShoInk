@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// 11 · Me & settings (tab root "Me") — Me.dc.html.
+/// 11 · Me & settings (tab root "Me") — Me.dc.html. Tiêu đề "私 Me" giống Notebook / Journal (2026-12-04).
 struct SettingsView: View {
     @State private var viewModel: SettingsViewModel
     @Environment(\.openURL) private var openURL
@@ -13,6 +13,9 @@ struct SettingsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.sm) {
+                BrandHeader(japanese: "私", title: "Me", style: .plain)
+                    .padding(.horizontal, -Spacing.screen)
+                    .padding(.bottom, Spacing.xxs)
                 switch viewModel.state {
                 case .loading:
                     ShoLoadingView()
@@ -33,6 +36,12 @@ struct SettingsView: View {
             .padding(.horizontal, Spacing.screen)
             .padding(.top, Spacing.xsPlus)
             .padding(.bottom, ShoSize.tabBarContentInset)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // Mặt trời Sun tint giống Journal / Notebook (150, lòi phải 50, đỉnh −18 so với safe area).
+            .background(alignment: .topTrailing) {
+                SunMotif(.onLight, diameter: Metrics.sunDiameter)
+                    .offset(x: Metrics.sunOverhang, y: Metrics.sunTop)
+            }
         }
         .shoScreenBackground()
         .task { await viewModel.load() }
@@ -207,4 +216,10 @@ extension StrokeChecking {
         ScreenFactory.me(container: container)
     }
     .environment(container)
+}
+
+private enum Metrics {
+    static let sunDiameter: CGFloat = 150
+    static let sunOverhang: CGFloat = 50
+    static let sunTop: CGFloat = -18
 }

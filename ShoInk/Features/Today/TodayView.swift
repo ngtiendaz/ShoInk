@@ -66,13 +66,8 @@ struct TodayView: View {
             style: .brand
         ) {
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                HStack(spacing: Spacing.sm) {
-                    Text("Daily session · \(content.sessionMinutes) min")
-                    Spacer(minLength: 0)
-                    if content.streak > 0 {
-                        Text("\(content.streak)-day streak")
-                    }
-                }
+                // Streak hiện ở thẻ lịch con dấu cuối màn (mặt trời header nằm chỗ góc phải dòng này).
+                Text("Daily session · \(content.sessionMinutes) min")
                 .shoTextStyle(.uiCaption)
                 .foregroundStyle(Color.sho.textOnBrandSecondary)
                 SessionProgress(titles: ["New word", "Write", "Copy", "Review"], states: content.stepStates)
