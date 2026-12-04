@@ -111,6 +111,10 @@ extension ShoTextStyle {
     static let uiTab = ShoTextStyle(
         fontName: FontName.gothicRegular, size: 11, lineHeight: 14, trackingPercent: 0, uppercased: false,
         relativeTo: .caption2)
+    /// Nhãn tab đang chọn — cùng cỡ `uiTab`, đậm Medium.
+    static let uiTabSelected = ShoTextStyle(
+        fontName: FontName.gothicMedium, size: 11, lineHeight: 14, trackingPercent: 0, uppercased: false,
+        relativeTo: .caption2)
     static let uiFurigana = ShoTextStyle(
         fontName: FontName.gothicRegular, size: 10, lineHeight: 12, trackingPercent: 0.02, uppercased: false,
         relativeTo: nil)
@@ -216,7 +220,7 @@ extension ShoTextStyle {
         ("Kana/Reading", .kanaReading), ("UI/Title", .uiTitle), ("UI/Headline", .uiHeadline),
         ("UI/Body Large", .uiBodyLarge), ("UI/Body", .uiBody), ("UI/Body Strong", .uiBodyStrong),
         ("UI/Button", .uiButton), ("UI/Callout", .uiCallout), ("UI/Caption", .uiCaption),
-        ("UI/Overline", .uiOverline), ("UI/Label Bold", .uiLabelBold), ("UI/Tab", .uiTab),
+        ("UI/Overline", .uiOverline), ("UI/Label Bold", .uiLabelBold), ("UI/Tab", .uiTab), ("UI/Tab Selected", .uiTabSelected),
         ("UI/Furigana", .uiFurigana),
     ]
 

@@ -16,7 +16,8 @@ enum ShoSize {
     /// 58 — CTA chính đáy màn (Word "Start writing", JournalNew "Translate to Japanese").
     static let buttonExtraLarge: CGFloat = 58
     static let buttonXL: CGFloat = 64
-    static let tabBar: CGFloat = 62
+    /// Tab bar nổi: icon 26 trên nhãn (2026-12-04, trước 62).
+    static let tabBar: CGFloat = 68
     /// Tab bar nổi: cách 2 bên 20, cách đáy 28.
     static let tabBarSideInset: CGFloat = 20
     static let tabBarBottomInset: CGFloat = 28
