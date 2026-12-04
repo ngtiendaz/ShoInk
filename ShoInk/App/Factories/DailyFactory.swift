@@ -2,9 +2,9 @@ import SwiftUI
 
 // Owner: B5 (Today).
 extension ScreenFactory {
-    static func today(container: AppContainer) -> some View {
-        TodayView(
-            viewModel: TodayViewModel(
+    static func daily(container: AppContainer) -> some View {
+        DailyView(
+            viewModel: DailyViewModel(
                 words: container.words,
                 phrases: container.phrases,
                 reviews: container.reviews,

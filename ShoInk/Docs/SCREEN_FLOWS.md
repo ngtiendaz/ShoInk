@@ -3,6 +3,76 @@
 > Tài liệu này mô tả **code đang chạy thực tế** trên nhánh `feature/phase_1_frontend` (ViewModel + Router + Mock repository), không phải thiết kế mong muốn. Phần cuối liệt kê chỗ lủng củng và đề xuất để chủ dự án quyết định.
 > Sơ đồ dùng Mermaid (Obsidian/GitHub hiển thị được).
 
+> **Cập nhật 2026-12-04:** §0 là **cấu trúc tab mới + phiên 3 bước** (đã code ở đợt `B13`, chưa commit). **§0 thay thế §1–§6 khi mâu thuẫn** — §1–§6 còn mô tả luồng cũ (tab Today · Review · Journal · Notebook · Me, phiên 4 bước có Review). Quyết định §7 #1–#5 đã chốt (xem cuối §7).
+
+---
+
+## 0. Cấu trúc tab mới — Daily · Learn · Notebook · Journal · Me (chốt 2026-12-04)
+
+### 0.1 Vai trò từng tab
+
+| Tab | Vai trò | Phase 1 (mock) làm gì |
+|---|---|---|
+| **Daily** 毎日 (đổi tên từ Today) | Tổng quan hôm nay: phần đang dở, nhiệm vụ hôm nay, từ mới, câu mới, chuỗi ngày học. Nút **Continue** đưa về đúng phần đang làm. | Header 毎日 + thanh **3 bước** (New word → Write → Copy), nút "Continue: <bước kế>" / "See today's seal", thẻ Từ, thẻ Câu, hàng "N words due" (→ Review trong Notebook), lịch con dấu + streak. |
+| **Learn** 学ぶ (mới, icon `square.stack`) | Nơi bắt đầu buổi học và chọn kiểu luyện (**kiểu học chốt sau**). | **Tab trống**: BrandHeader 学ぶ "Learn" + mặt trời + thẻ "Coming soon". Không ViewModel. |
+| **Notebook** | Kho tra cứu & lưu trữ (từ, ký tự, câu; tìm kiếm; chi tiết; "Learn to write"). **Ôn tập (Review) nằm ở đây.** | Đầu màn (trên 3 thẻ chọn mục): có thẻ đến hạn → card **"Due for review · N"** + nút **"Review now"**; không có → hàng **"Review · Nothing due"**. Cả hai push màn Review **trong stack Notebook**. |
+| **Journal** | Viết nhật ký. | Giữ nguyên. |
+| **Me** | JLPT, cài đặt, tài khoản. | Giữ nguyên. |
+
+Mở app → tab Daily.
+
+### 0.2 Phiên ngày 3 bước — Review **không** thuộc phiên
+
+- `DailySession.StepKind = newWord, write, copy`. Phiên **hoàn thành** (con dấu, streak) khi đủ 3 bước.
+- Viết xong / chép câu xong → đi tới bước chưa xong kế tiếp; đủ 3 bước → **Session complete** (fullScreenCover). Không còn "Continue to review".
+- Review là **ôn tự do**, chỉ mở từ Notebook (hoặc hàng "N words due" ở Daily, mở Notebook › Review). Ôn xong chỉ cộng số liệu ngày (`recordActivity`: số từ ôn, số chữ viết) — **không đổi bước phiên, không mở Session complete**; "Done"/Close = pop về Notebook.
+
+```mermaid
+flowchart TD
+    Tabs["MainTabView (5 tab, stack riêng)"] --> Daily["Tab Daily"]
+    Tabs --> Learn["Tab Learn (trống)"]
+    Tabs --> Notebook["Tab Notebook"]
+    Tabs --> Journal["Tab Journal"]
+    Tabs --> Me["Tab Me"]
+
+    Daily -- "Continue: <bước kế>" --> Next{"bước chưa xong kế tiếp"}
+    Next -- "New word" --> Word["Word"] --> Writing["Writing"]
+    Next -- "Write" --> Writing
+    Next -- "Copy" --> Phrase["Copy phrase"]
+    Next -- "đủ 3 bước" --> SC["Session complete<br/>(fullScreenCover)"]
+    Writing -- "xong" --> Next
+    Phrase -- "Continue… / See today's seal" --> Next
+    SC -- "Back to Daily" --> Daily
+    SC -- "Write a journal entry" --> Journal
+
+    Daily -- "hàng 'N words due'" --> RN
+    Notebook -- "Review now / hàng Review" --> RN["Review (push trong stack Notebook)"]
+    RN -- "Done / Close (pop)" --> Notebook
+    Notebook -- "chạm từ / ký tự" --> Sheet["Sheet chi tiết"] -- "Learn to write" --> W2["Writing (stack Notebook)"]
+    Notebook -- "chạm câu" --> P2["Copy phrase (stack Notebook)"]
+```
+
+### 0.3 Đã sửa trong code (B13)
+
+| Chỗ | Sửa |
+|---|---|
+| `AppTab` | `daily, learn, notebook, journal, me`; icon `.tabDaily` (`smallcircle.filled.circle`), `.tabLearn` (`square.stack`); bỏ `tabToday`, `tabReview`; thêm icon `.review` (`arrow.counterclockwise`). |
+| `DailySession` | Bỏ bước `.review` (3 bước); `continueTitle(for:)` chỉ còn New word / Write / Copy / "See today's seal". MockData `todaySession.steps` bỏ review. |
+| `SessionRepository` | `completeSession` → `summary(on:)` chỉ đọc; bỏ `markReviewDoneIfNothingDue`; bản ghi ngày ghi mỗi lần `updateStep` / `recordActivity`. |
+| `Route` + `ScreenFactory` | Thêm `.review` (push); bỏ `.sessionComplete` (thành fullScreenCover ở `MainTabView`, cờ `Router.isSessionCompletePresented`). |
+| `Router` | `continueSession` không có nhánh Review; `dismissSessionComplete()` / `dismissSessionComplete(thenOpen:in:)`. |
+| Features | `Today` → `Daily` (`DailyView`, `DailyViewModel`, `DailyFactory`); `Features/Learn/LearnView` + `LearnFactory`; `ReviewViewModel` thành màn push (`finished(wordsReviewed:)`, `close()` = pop); `NotebookViewModel.reviewNow` = `push(.review)`; Phrase/Session complete "Back to Daily". |
+| String Catalog | Thêm "Daily", "Learn", "Coming soon", "Nothing due", "Back to Daily"…; bỏ "Back to Today", "Continue to review". |
+| Test (`ShoInkTests`) | Router, MockSessionRepository, luồng ViewModel theo phiên 3 bước + Review độc lập. |
+| Chưa làm | Spec HTML `Main.dc.html` (tab bar), `Review.dc.html`, `Notebook.dc.html`; Figma Tab Bar (chỉ khi chủ dự án yêu cầu). §1–§6 tài liệu này chưa viết lại. |
+
+### 0.4 Đã chốt 2026-12-04
+1. Tiêu đề Daily **毎日**; Learn **学ぶ**.
+2. Icon Learn `square.stack`.
+3. "Lưu vào Notebook" vs "đưa vào danh sách học" (hiện cả hai = thẻ SRS) — chốt cùng Learn.
+4. Ôn từ Notebook là ôn tự do, không đổi phiên.
+5. Viết/chép xong **không** chuyển sang Review nữa; Review chỉ độc lập trong Notebook.
+
 ---
 
 ## 1. Khung app & điều hướng
@@ -192,6 +262,8 @@ flowchart TD
 | **10** | Từ của ngày **không tự vào ôn tập** — chỉ khi bấm Bookmark. Thẻ mới đến hạn ngay hôm nay; nếu bước Review đã tự `done` (lúc trước không có thẻ) thì giờ Today hiện "1 word due" nhưng bước Review vẫn ✓. | Notebook "words" chỉ đếm từ đã bookmark; trạng thái Review mâu thuẫn. | (a) Tự thêm từ hôm nay vào ôn tập khi viết xong, **đến hạn từ ngày mai**; (b) thẻ thêm hôm nay không tính vào bước Review hôm nay. |
 | **11** | Review: "Again" (1 phút) không được hỏi lại trong cùng phiên; thẻ đó đến hạn lại ngay → mở lại tab Review lại có thẻ dù bước đã ✓. | Lệch với cách SRS thường làm. | Đưa thẻ "Again" về cuối hàng đợi của phiên (chờ C5 `SRSScheduler`). |
 | **12** | Đổi cấp JLPT ở Me không ảnh hưởng từ/câu hôm nay (đã cố định trong phiên). | Người dùng đổi cấp mà Today không đổi, không có giải thích. | Ghi chú dưới mục cấp: "Applies from tomorrow's word" (hoặc tạo lại phiên nếu chưa bắt đầu bước nào). |
+
+> **Đã chốt 2026-12-04:** #1–#5 theo đề xuất; #4 chọn (a) Session complete toàn màn hình — và với cấu trúc tab mới (§0) Review cũng chạy trong stack Daily như (b). Đã code trong B9 (chưa commit): bản ghi ngày ghi ở repository mỗi lần đổi bước (`SessionRepository.summary(on:)` chỉ đọc), `Router.continueSession`, nút "Continue: <bước>" ở Today/Phrase/Review, `fullScreenCover` cho Session complete. #6–#12 chưa xử lý.
 
 ### Luồng đề xuất (nếu đồng ý #1–#5)
 

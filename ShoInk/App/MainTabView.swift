@@ -41,6 +41,10 @@ struct MainTabView: View {
         }
         .animation(.easeOut(duration: 0.2), value: router.isAtRoot(router.selectedTab))
         .background(Color.sho.bgApp)
+        // 7 · Session complete: toàn màn hình, mở được từ bất kỳ tab nào (Router.continueSession).
+        .fullScreenCover(isPresented: Bindable(router).isSessionCompletePresented) {
+            ScreenFactory.sessionComplete(container: container)
+        }
     }
 
     private var tabItems: [FloatingTabBarItem<AppTab>] {

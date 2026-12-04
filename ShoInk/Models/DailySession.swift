@@ -1,9 +1,10 @@
 import Foundation
 
-/// Phiên học hôm nay: 4 bước Từ mới → Luyện viết → Chép câu → Ôn tập.
+/// Phiên học hôm nay: 3 bước Từ mới → Luyện viết → Chép câu. Ôn tập (Review) độc lập ở Notebook, không thuộc
+/// phiên (chốt 2026-12-04, SCREEN_FLOWS §0).
 struct DailySession: Hashable, Sendable {
     enum StepKind: String, CaseIterable, Hashable, Sendable {
-        case newWord, write, copy, review
+        case newWord, write, copy
     }
 
     enum StepStatus: String, Hashable, Sendable {

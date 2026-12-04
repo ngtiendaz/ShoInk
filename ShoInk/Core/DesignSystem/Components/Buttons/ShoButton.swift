@@ -12,7 +12,7 @@ import SwiftUI
 /// - `.small` 36 · 12 · không bóng ("Copy it out").
 /// - `.extraSmall` 32 · 12 · không bóng ("Review now").
 ///
-/// `textStyle` thay chữ mặc định của cỡ (vd. `.uiButtonBold` cho "Back to Today").
+/// `textStyle` thay chữ mặc định của cỡ (vd. `.uiButtonBold` cho "Back to Daily").
 /// `isLoading`: hiện vòng xoay thay nhãn (giữ nguyên kích thước), bỏ qua chạm.
 ///
 ///     ShoButton("Start writing", style: .primary, size: .extraLarge, leadingIcon: .edit, fullWidth: true) { ... }
@@ -24,7 +24,7 @@ struct ShoButton: View {
         case accent
         /// Nền Paper, viền Sumi 1pt.
         case secondary
-        /// Trên nền Ai: nền Washi, chữ Ai ("Back to Today").
+        /// Trên nền Ai: nền Washi, chữ Ai ("Back to Daily").
         case onBrand
         /// Trên nền Ai: viền Washi 40%, chữ Washi ("Write in your journal").
         case outlineOnBrand
@@ -34,7 +34,7 @@ struct ShoButton: View {
         case extraLarge, large, largeCompact, medium, small, extraSmall
     }
 
-    private let title: LocalizedStringKey
+    private let title: Text
     private let style: Style
     private let size: Size
     private let textStyle: ShoTextStyle?
@@ -54,6 +54,33 @@ struct ShoButton: View {
         fullWidth: Bool = false,
         isLoading: Bool = false,
         action: @escaping () -> Void
+    ) {
+        self.init(
+            title: Text(title), style: style, size: size, textStyle: textStyle, leadingIcon: leadingIcon,
+            trailingIcon: trailingIcon, fullWidth: fullWidth, isLoading: isLoading, action: action)
+    }
+
+    /// Tiêu đề dựng sẵn, vd. `Text(resource)` khi chuỗi đến từ Models ("Continue: Write" theo bước kế của
+    /// phiên). Nhận `Text` thay vì `LocalizedStringResource` để chuỗi literal không bị mơ hồ giữa hai init.
+    init(
+        _ title: Text,
+        style: Style = .primary,
+        size: Size = .large,
+        textStyle: ShoTextStyle? = nil,
+        leadingIcon: ShoIcon? = nil,
+        trailingIcon: ShoIcon? = nil,
+        fullWidth: Bool = false,
+        isLoading: Bool = false,
+        action: @escaping () -> Void
+    ) {
+        self.init(
+            title: title, style: style, size: size, textStyle: textStyle, leadingIcon: leadingIcon,
+            trailingIcon: trailingIcon, fullWidth: fullWidth, isLoading: isLoading, action: action)
+    }
+
+    private init(
+        title: Text, style: Style, size: Size, textStyle: ShoTextStyle?, leadingIcon: ShoIcon?,
+        trailingIcon: ShoIcon?, fullWidth: Bool, isLoading: Bool, action: @escaping () -> Void
     ) {
         self.title = title
         self.style = style
@@ -75,7 +102,7 @@ struct ShoButton: View {
                 if let leadingIcon {
                     ShoIconView(leadingIcon, size: size.iconSize)
                 }
-                Text(title)
+                title
                 if let trailingIcon {
                     ShoIconView(trailingIcon, size: size.iconSize)
                 }
@@ -109,7 +136,7 @@ struct ShoButton: View {
 
 #Preview("On brand") {
     VStack(spacing: Spacing.sm) {
-        ShoButton("Back to Today", style: .onBrand, textStyle: .uiButtonBold, fullWidth: true) {}
+        ShoButton("Back to Daily", style: .onBrand, textStyle: .uiButtonBold, fullWidth: true) {}
         ShoButton("Write in your journal", style: .outlineOnBrand, size: .largeCompact, leadingIcon: .edit,
                   fullWidth: true) {}
         ShoButton("Copy it out", style: .outlineOnBrand, size: .small, trailingIcon: .next) {}

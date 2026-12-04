@@ -12,7 +12,7 @@ App iOS học **viết chữ Nhật** mỗi ngày: một từ mới, một câu 
 
 ## Quyết định đã chốt
 - Nền tảng: **iOS native, SwiftUI**. Xcode project `ShoInk.xcodeproj`, bundle `Daz.ShoInk`, deployment target iOS 26.2. Không dùng Core Data (đã gỡ template). App khoá giao diện sáng (`UIUserInterfaceStyle = Light`).
-- Người dùng: **đã biết kana**, muốn học từ vựng nhanh + cách viết, phiên ~**15 phút/ngày**: Từ mới (3') → Luyện viết (5') → Chép câu (4') → Ôn tập (3').
+- Người dùng: **đã biết kana**, muốn học từ vựng nhanh + cách viết, phiên ~**15 phút/ngày**: Từ mới (3') → Luyện viết (5') → Chép câu (4') = phiên **3 bước** (con dấu khi đủ 3); Ôn tập SRS (~3') làm riêng trong Notebook, không thuộc phiên (chốt 2026-12-04).
 - Thị trường **nước ngoài** → UI **tiếng Anh** trước; dùng String Catalog để thêm tiếng Việt sau.
 - **Kiến trúc: MVVM + Repository** (chốt 2026-12-01).
 - **Lưu trữ dữ liệu người dùng: CloudKit** (chốt 2026-12-01) — SwiftData đồng bộ vào CloudKit **private database** (`iCloud.Daz.ShoInk`); không tự dựng server lưu trữ. Nội dung học (từ, chữ, nét, câu) đóng gói trong app, không nằm trên CloudKit. Chi tiết: ARCHITECTURE.md §8.
@@ -21,8 +21,8 @@ App iOS học **viết chữ Nhật** mỗi ngày: một từ mới, một câu 
 - Data đóng gói sẵn trong app (offline). "Từ của ngày" chọn bằng seed theo ngày + cấp JLPT, không cần server.
 
 ## Màn hình (12) — spec ở `Docs/design/screens/`
-0 Sign in · 1 Today · 2 Word of the day · 3 Writing practice (Trace/Guided/Free) · 4 Copy the phrase · 5 Notebook · 6 Review (SRS Again/Hard/Good/Easy) · 7 Session complete · 8 Journal · 9 New entry (English) · 10 Entry in Japanese (furigana, chọn từ để ôn, chép tay) · 11 Me & settings.
-Tab bar nổi: **Today · Review · Journal · Notebook · Me**.
+0 Sign in · 1 Daily (trước gọi Today) · 2 Word of the day · 3 Writing practice (Trace/Guided/Free) · 4 Copy the phrase · 5 Notebook · 6 Review (SRS Again/Hard/Good/Easy — màn push trong Notebook) · 7 Session complete · 8 Journal · 9 New entry (English) · 10 Entry in Japanese (furigana, chọn từ để ôn, chép tay) · 11 Me & settings · Learn (tab mới, tạm trống — kiểu học chốt sau).
+Tab bar nổi: **Daily · Learn · Notebook · Journal · Me** (chốt 2026-12-04, thay Today · Review · Journal · Notebook · Me; đã code đợt B13). Daily 毎日 = tổng quan hôm nay + nút Continue; Learn 学ぶ = chọn kiểu học (tạm trống); Notebook = kho tra cứu/lưu trữ + **ôn tập (Review)**; Journal giữ nguyên; Me = JLPT, cài đặt, tài khoản. Chi tiết: `Docs/SCREEN_FLOWS.md` §0.
 
 ## Design system
 Xem `Docs/DESIGN_SYSTEM.md` (màu, font, spacing, radius, shadow, component, icon → SF Symbols). Figma: https://www.figma.com/design/nZaxSau7UxvLVsJNVVXI73

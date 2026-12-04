@@ -8,8 +8,7 @@ final class MockSessionRepository: SessionRepository {
     }
 
     func session(on date: Date) async throws -> DailySession {
-        markReviewDoneIfNothingDue(on: date)
-        return database.todaySession
+        database.todaySession
     }
 
     func updateStep(_ kind: DailySession.StepKind, status: DailySession.StepStatus, progress: Int?, on date: Date)
@@ -23,7 +22,7 @@ final class MockSessionRepository: SessionRepository {
         if step.status != .done { step.status = status }
         if let progress { step.progress = progress }
         database.todaySession.steps[index] = step
-        markReviewDoneIfNothingDue(on: date)
+        saveDayRecord()
         return database.todaySession
     }
 
@@ -37,21 +36,12 @@ final class MockSessionRepository: SessionRepository {
             session.strokeAccuracy = session.strokeAccuracy.map { ($0 + strokeAccuracy) / 2 } ?? strokeAccuracy
         }
         database.todaySession = session
-        markReviewDoneIfNothingDue(on: date)
+        saveDayRecord()
         return database.todaySession
     }
 
-    func completeSession(on date: Date) async throws -> SessionSummary {
-        markReviewDoneIfNothingDue(on: date)
-        let session = database.todaySession
-        let record = SessionSummary(
-            date: database.calendar.startOfDay(for: session.date), wordId: session.wordId,
-            phraseId: session.phraseId, minutes: max(session.minutesSoFar, 1),
-            charactersWritten: session.charactersWritten, wordsReviewed: session.wordsReviewed,
-            strokeAccuracy: session.strokeAccuracy ?? 0, sealEarned: session.isComplete)
-        database.history.removeAll { database.isSameDay($0.date, record.date) }
-        database.history.insert(record, at: 0)
-        return record
+    func summary(on date: Date) async throws -> SessionSummary {
+        Self.record(of: database.todaySession, calendar: database.calendar)
     }
 
     func history() async throws -> [SessionSummary] {
@@ -75,14 +65,18 @@ final class MockSessionRepository: SessionRepository {
         return count
     }
 
-    /// Luật: hôm nay không còn thẻ nào đến hạn → bước Ôn tập tính là xong (phiên vẫn hoàn thành được).
-    /// Đọc thẻ từ `MockDatabase` dùng chung (repository không gọi `ReviewRepository`).
-    private func markReviewDoneIfNothingDue(on date: Date) {
-        let hasDueCards = database.reviewCards.contains { $0.isDue(on: date, calendar: database.calendar) }
-        guard !hasDueCards,
-            let index = database.todaySession.steps.firstIndex(where: { $0.kind == .review }),
-            database.todaySession.steps[index].status != .done
-        else { return }
-        database.todaySession.steps[index].status = .done
+    /// Ghi / cập nhật bản ghi hôm nay trong lịch sử sau mỗi thay đổi của phiên (con dấu = đủ 3 bước).
+    private func saveDayRecord() {
+        let record = Self.record(of: database.todaySession, calendar: database.calendar)
+        database.history.removeAll { database.isSameDay($0.date, record.date) }
+        database.history.insert(record, at: 0)
+    }
+
+    private static func record(of session: DailySession, calendar: Calendar) -> SessionSummary {
+        SessionSummary(
+            date: calendar.startOfDay(for: session.date), wordId: session.wordId, phraseId: session.phraseId,
+            minutes: max(session.minutesSoFar, 1), charactersWritten: session.charactersWritten,
+            wordsReviewed: session.wordsReviewed, strokeAccuracy: session.strokeAccuracy ?? 0,
+            sealEarned: session.isComplete)
     }
 }

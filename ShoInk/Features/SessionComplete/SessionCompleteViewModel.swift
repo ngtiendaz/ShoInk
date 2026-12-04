@@ -1,7 +1,8 @@
 import Foundation
 import Observation
 
-/// 7 · Session complete — lưu phiên hôm nay vào lịch sử (con dấu 完) và tóm tắt số liệu.
+/// 7 · Session complete — tóm tắt số liệu hôm nay (chỉ xem: con dấu 完 / lịch sử / streak đã được repository
+/// ghi khi xong bước cuối). Trình bày toàn màn hình (`Router.isSessionCompletePresented`).
 @Observable
 @MainActor
 final class SessionCompleteViewModel {
@@ -50,7 +51,7 @@ final class SessionCompleteViewModel {
         state = .loading
         do {
             let today = now()
-            let record = try await sessions.completeSession(on: today)
+            let record = try await sessions.summary(on: today)
             let streak = try await sessions.streak(asOf: today)
             let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) ?? today
             let tomorrowCount = try await reviews.dueCards(on: tomorrow).count
@@ -60,13 +61,11 @@ final class SessionCompleteViewModel {
         }
     }
 
-    func backToToday() {
-        router.popToRoot(.review)
-        router.select(.today, resetStack: true)
+    func backToDaily() {
+        router.dismissSessionComplete()
     }
 
     func writeJournalEntry() {
-        router.popToRoot(.review)
-        router.open(.journalNew, in: .journal)
+        router.dismissSessionComplete(thenOpen: .journalNew, in: .journal)
     }
 }

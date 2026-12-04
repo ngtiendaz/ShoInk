@@ -1977,10 +1977,6 @@
           "status": "inProgress",
           "progress": 3,
           "total": 6
-        },
-        {
-          "kind": "review",
-          "status": "notStarted"
         }
       ],
       "minutesSoFar": 8,

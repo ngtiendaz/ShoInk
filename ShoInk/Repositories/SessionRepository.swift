@@ -2,10 +2,8 @@ import Foundation
 
 /// Phiên học hằng ngày, lịch sử, streak, con dấu (Phase 2: SwiftData + CloudKit).
 protocol SessionRepository: Sendable {
-    /// Phiên của ngày `date` (tạo mới với từ/câu của ngày nếu chưa có).
-    ///
-    /// Luật bước Ôn tập: nếu không có thẻ nào đến hạn trong ngày `date` thì bước `.review` được trả về
-    /// với `status == .done` (mọi hàm trả `DailySession` đều áp luật này) — phiên vẫn hoàn thành được.
+    /// Phiên của ngày `date` (tạo mới với từ/câu của ngày nếu chưa có). 3 bước New word · Write · Copy;
+    /// ôn tập không thuộc phiên (chỉ cộng số từ đã ôn qua `recordActivity`).
     func session(on date: Date) async throws -> DailySession
     @discardableResult
     func updateStep(_ kind: DailySession.StepKind, status: DailySession.StepStatus, progress: Int?, on date: Date)
@@ -14,9 +12,10 @@ protocol SessionRepository: Sendable {
     @discardableResult
     func recordActivity(charactersWritten: Int, wordsReviewed: Int, strokeAccuracy: Double?, on date: Date)
         async throws -> DailySession
-    /// Lưu phiên hôm nay vào lịch sử (đủ 4 bước → con dấu).
-    @discardableResult
-    func completeSession(on date: Date) async throws -> SessionSummary
+    /// Bản ghi lịch sử của ngày `date` (chỉ đọc). Bản ghi được cập nhật **mỗi khi** `updateStep` /
+    /// `recordActivity` chạy (SCREEN_FLOWS §7 #1): ngày làm dở có bản ghi `sealEarned == false`, đủ 3 bước →
+    /// con dấu (đủ 3 bước) + streak ngay, không cần mở màn Session complete.
+    func summary(on date: Date) async throws -> SessionSummary
     /// Lịch sử, mới nhất trước.
     func history() async throws -> [SessionSummary]
     /// Số ngày liên tiếp có con dấu tính đến `date` (tính cả hôm nay nếu đã xong).

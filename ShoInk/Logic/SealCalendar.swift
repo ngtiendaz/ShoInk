@@ -4,9 +4,9 @@ import Foundation
 /// Thuần, không phụ thuộc UI — dùng `Calendar` truyền vào để test được.
 struct SealCalendar: Hashable, Sendable {
     enum DayStatus: Hashable, Sendable {
-        /// Phiên đủ 4 bước → con dấu.
+        /// Phiên đủ 3 bước → con dấu.
         case sealed
-        /// Có học nhưng chưa đủ 4 bước.
+        /// Có học nhưng chưa đủ 3 bước.
         case started
         case missed
         case today

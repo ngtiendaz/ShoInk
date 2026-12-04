@@ -9,7 +9,7 @@ Claude viết code, chủ dự án duyệt. Mỗi đợt: **phạm vi → code �
 | **3. Backend & tích hợp** | Sign in with Apple, CloudKit, serverless dịch nhật ký | `feature/phase-3-backend` | ⚪ |
 | **4. Hoàn thiện & phát hành** | Tiếng Việt, accessibility, tối ưu, App Store | `feature/phase-4-release` | ⚪ |
 
-> **👉 Đợt tiếp theo:** `B10` + `B11` đã code (2026-12-04), **chờ chủ dự án duyệt** trên Simulator → sau đó: trả lời câu hỏi luồng phiên (`SCREEN_FLOWS.md` §7) · duyệt Motion M0 · B9
+> **👉 Đợt tiếp theo:** `B13` + `B9` — đã code (chưa commit, chưa chạy test): tab **Daily · Learn · Notebook · Journal · Me**, phiên **3 bước** (Review độc lập trong Notebook), luồng phiên §7 #1–#5 + test target. Chờ chủ dự án chạy trên Xcode (build + ⌘U) và duyệt. Vẫn chờ duyệt: B10, B11, B12, M3a, Motion M0.
 >
 > Tiến trình chi tiết: `Docs/PHASE1_PROGRESS.md` (cập nhật 2026-12-04).
 
@@ -33,7 +33,8 @@ Claude viết code, chủ dự án duyệt. Mỗi đợt: **phạm vi → code �
 - [ ] **B11 · Notebook** — thanh tìm kiếm (gõ tiếng Anh/kana/kanji/romaji → từ tiếng Nhật); 3 thẻ số liệu words / characters / phrases là bộ chọn mục (thẻ chọn nền Ai), nội dung đổi theo mục; chạm từ / ký tự → bottom sheet chi tiết + "Learn to write" → luyện viết từ đó; chạm câu → chép câu. *(đã code 2026-12-04, chờ duyệt)*
 - [ ] **B12 · Splash** — màn splash nền trắng chạy animation Lottie `ShoInkSplash.json` (nét bút + mặt trời) rồi vào Today hoặc Sign in; thêm thư viện `lottie-spm` (SPM). *(đã code 2026-12-04, chờ duyệt)*
 - [ ] **M3a · Loading & kéo để tải lại** — `InkLoader` (vòng ensō 円相) thay spinner ở mọi `ShoLoadingView` (chỉ hiện khi tải > 300 ms); `.shoRefreshable` tự vẽ: kéo xuống nét ensō vẽ dần, đủ ngưỡng rung nhẹ, thả tay vòng quay tới khi tải xong — Today, Journal, Notebook. Sửa mặt trời các tab không sát pin trên máy tai thỏ (`ScreenSun`). *(đã code 2026-12-04, chờ duyệt)*
-- [ ] **B9 · Hoàn thiện** — điều hướng đủ 12 màn, chuỗi UI vào String Catalog, test ViewModel, rà kiến trúc → PR vào `develop`.
+- [ ] **B13 · Cấu trúc tab mới** — `AppTab` daily/learn/notebook/journal/me; tab Learn trống (giống màn gốc Notebook, "Coming soon"); phiên ngày 3 bước (New word → Write → Copy), Review thành route push **chỉ trong Notebook** (card "Due for review" / hàng "Review" đầu màn), không thuộc phiên; Today → Daily (毎日), Learn 学ぶ. *(đã code 2026-12-04, chưa commit; còn spec HTML tab bar)* Chi tiết `SCREEN_FLOWS.md` §0.3.
+- [ ] **B9 · Hoàn thiện** — điều hướng đủ 12 màn, chuỗi UI vào String Catalog, test ViewModel, rà kiến trúc → PR vào `develop`. *(đang làm 2026-12-04: luồng phiên §7 #1–#5, test target `ShoInkTests` + scheme chia sẻ, test Router/repository/ViewModel, plural cho 8 key — chưa chạy test, chưa commit; đã sửa theo B13)*
 
 ## Phase 2 — Data & Logic
 - [ ] **C1** Script build data (`tools/`, Python): KanjiVG + jmdict-simplified + kanji-data → `Resources/BundledData`.

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Figma: **Calendar Day** — một ô ngày trong lịch con dấu của Notebook.
 /// - `.sealed`: nền Shu, số Mincho chữ Paper (như con dấu hanko).
-/// - `.started`: nền Sun tint, chữ Shu deep (có học, chưa đủ 4 bước).
+/// - `.started`: nền Sun tint, chữ Shu deep (có học, chưa đủ 3 bước).
 /// - `.missed`: viền đứt, chữ Muted.
 /// - `.today`: viền Ai 1.5, chữ Ai đậm.
 /// - `.future`: chỉ số, chữ Muted.

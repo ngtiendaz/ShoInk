@@ -19,12 +19,13 @@ enum ShoIcon: String, CaseIterable, Sendable {
     case hint          // lightbulb
     case info          // info.circle
     case search        // magnifyingglass
+    case review        // arrow.counterclockwise (ôn tập — không còn là tab, 2026-12-04)
 
     // Tab bar
-    case tabToday
-    case tabReview
-    case tabJournal
+    case tabDaily
+    case tabLearn
     case tabNotebook
+    case tabJournal
     case tabMe
 
     var systemName: String {
@@ -44,8 +45,9 @@ enum ShoIcon: String, CaseIterable, Sendable {
         case .hint: "lightbulb"
         case .info: "info.circle"
         case .search: "magnifyingglass"
-        case .tabToday: "smallcircle.filled.circle"
-        case .tabReview: "arrow.counterclockwise"
+        case .review: "arrow.counterclockwise"
+        case .tabDaily: "smallcircle.filled.circle"
+        case .tabLearn: "square.stack"
         case .tabJournal: "pencil"
         case .tabNotebook: "book.closed"
         case .tabMe: "person"
@@ -56,6 +58,7 @@ enum ShoIcon: String, CaseIterable, Sendable {
     var filledSystemName: String {
         switch self {
         case .save: "bookmark.fill"
+        case .tabLearn: "square.stack.fill"
         case .tabNotebook: "book.closed.fill"
         case .tabMe: "person.fill"
         case .play: "play.fill"

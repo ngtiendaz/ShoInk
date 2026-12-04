@@ -11,6 +11,6 @@ struct SessionSummary: Identifiable, Hashable, Sendable {
     let charactersWritten: Int
     let wordsReviewed: Int
     let strokeAccuracy: Double
-    /// Hoàn thành đủ 4 bước → được con dấu.
+    /// Hoàn thành đủ 3 bước → được con dấu.
     let sealEarned: Bool
 }

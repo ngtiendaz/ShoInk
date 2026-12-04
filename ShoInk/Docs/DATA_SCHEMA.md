@@ -52,12 +52,12 @@ File gồm 3 phần, tương ứng 3 nơi dữ liệu sẽ nằm khi app chạy 
 |---|---|---|
 | `profile` | Sign in, Me | `displayName`, `authProvider: apple`, `isSignedIn`, `syncStatus` (`synced` \| `syncing` \| `localOnly`) |
 | `settings` | Me, Today, Writing, Journal | `jlptLevel`, `dailySessionMinutes`, `strokeChecking` (`gentle` \| `standard` \| `strict`), `morningReminder {enabled, time}`, `soundAndHaptics` |
-| `todaySession` | Today, Word, Writing, Phrase | `wordId`, `phraseId`, `steps[]` (`newWord` / `write` / `copy` / `review` + `status`: `notStarted` \| `inProgress` \| `done`, có thể kèm `progress/total`), số liệu tạm |
+| `todaySession` | Daily, Word, Writing, Phrase | `wordId`, `phraseId`, `steps[]` (`newWord` / `write` / `copy` — phiên 3 bước từ 2026-12-04 + `status`: `notStarted` \| `inProgress` \| `done`, có thể kèm `progress/total`), số liệu tạm |
 | `sessionHistory[]` | Notebook (lịch con dấu), Today (streak), Session complete | Mỗi ngày đã học: `wordId`, `phraseId`, `minutes`, `charactersWritten`, `wordsReviewed`, `strokeAccuracy` (0–1), `sealEarned`. **Ngày không có bản ghi = bỏ lỡ.** Streak = số ngày `sealEarned` liên tiếp tính lùi từ hôm qua (cộng hôm nay nếu đã xong) |
 | `reviewCards[]` | Review, Notebook (Due for review), Today ("12 words due") | `wordId`, `source` (`dailyWord` \| `journal`), trạng thái SRS: `repetitions`, `easeFactor`, `intervalDays`, `dueAt`, `lastReviewedAt`, `lastRating` (`again` \| `hard` \| `good` \| `easy`), `lastStrokeAccuracy`. Đến hạn = `dueAt ≤ cuối ngày hôm nay` |
 | `journalEntries[]` | Journal, Entry in Japanese | `sourceText` + `sourceLanguage`, `level` lúc dịch, `tokens[]` (`text`, `reading` nếu có furigana), `vocabulary[]` (`wordId` nullable, `written`, `reading`, `meanings`, `selected`), `addedToReview`, `copiedByHand` (→ dấu 書), `copiedAt` |
 
-**Luật bước Ôn tập:** nếu ngày đó không có thẻ nào đến hạn (`dueAt ≤ cuối ngày`), bước `review` của phiên được tính là `done` — kể cả khi chưa mở màn Review — nên phiên vẫn xong 4/4 và được con dấu. `SessionRepository` áp luật này mỗi khi trả `DailySession` (mock: `MockSessionRepository` đọc `reviewCards` trong `MockDatabase` dùng chung).
+**Ôn tập không thuộc phiên (2026-12-04):** phiên đủ 3 bước là được con dấu; ôn thẻ (mở từ Notebook) chỉ cộng `wordsReviewed` / `charactersWritten` của ngày qua `recordActivity`. Bản ghi `sessionHistory` của hôm nay được ghi lại mỗi lần `updateStep` / `recordActivity` (luật bước Ôn tập cũ đã bỏ).
 
 Không lưu số tổng (128 words, 312 characters…): Notebook **tính** từ `reviewCards` và `sessionHistory`.
 

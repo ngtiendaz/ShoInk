@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Today › thẻ lịch con dấu trong tháng (chuyển từ Notebook về, 2026-12-04) — mỗi ngày đủ 4 bước là một con dấu.
+/// Daily › thẻ lịch con dấu trong tháng (chuyển từ Notebook về, 2026-12-04) — mỗi ngày đủ 3 bước là một con dấu.
 /// Tiêu đề: "November · Daily seals", bên phải "12 / 20" và chuỗi ngày liên tiếp.
 struct SealCalendarCard: View {
     let calendar: SealCalendar

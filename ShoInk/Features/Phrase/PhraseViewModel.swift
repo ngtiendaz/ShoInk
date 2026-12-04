@@ -34,8 +34,8 @@ final class PhraseViewModel {
 
     /// Kết thúc: quyết định con dấu + nút.
     enum Completion: Equatable {
-        /// Câu hôm nay; `sessionComplete` = cả 4 bước đã xong.
-        case todaysPhrase(sessionComplete: Bool)
+        /// Câu hôm nay; `next` = bước chưa xong kế tiếp của phiên (`nil` = đủ 3 bước).
+        case todaysPhrase(next: DailySession.StepKind?)
         case otherPhrase
         case journalEntry
     }
@@ -58,6 +58,8 @@ final class PhraseViewModel {
     private(set) var actionError: AppError?
 
     private var tracksSessionProgress = false
+    /// Phiên hôm nay sau khi chép xong câu — để nút "đi tiếp" biết bước kế.
+    private var finishedSession: DailySession?
     private var advanceTask: Task<Void, Never>?
     private var isFinishing = false
 
@@ -234,18 +236,14 @@ final class PhraseViewModel {
         cancelAdvance()
     }
 
-    /// "Continue to review": về Today rồi mở tab Review (phiên đã đủ 4 bước → màn Session complete).
-    func continueToReview() {
-        router.popToRoot(.today)
-        if completion == .todaysPhrase(sessionComplete: true) {
-            router.open(.sessionComplete, in: .review)
-        } else {
-            router.select(.review)
-        }
+    /// Đi tới bước chưa xong kế tiếp (đã xong thì bỏ qua); đủ 3 bước → Session complete (SCREEN_FLOWS §7 #2, #3).
+    func continueSession() {
+        guard let finishedSession else { return }
+        router.continueSession(finishedSession)
     }
 
-    func backToToday() {
-        router.popToRoot(.today)
+    func backToDaily() {
+        router.popToRoot(.daily)
     }
 
     func done() {
@@ -297,7 +295,7 @@ final class PhraseViewModel {
                 if content.isTodaysPhrase {
                     try await sessions.updateStep(.copy, status: .done, progress: count, on: now())
                 }
-                result = content.isTodaysPhrase ? .todaysPhrase(sessionComplete: false) : .otherPhrase
+                result = content.isTodaysPhrase ? .todaysPhrase(next: nil) : .otherPhrase
             case .journalEntry(let id):
                 try await journal.markCopiedByHand(id, at: now())
                 result = .journalEntry
@@ -306,7 +304,8 @@ final class PhraseViewModel {
             let session = try await sessions.recordActivity(
                 charactersWritten: count, wordsReviewed: 0, strokeAccuracy: StrokeCheckPlaceholder.accuracy, on: now())
             if content.isTodaysPhrase {
-                result = .todaysPhrase(sessionComplete: session.isComplete)
+                finishedSession = session
+                result = .todaysPhrase(next: session.currentStep)
             }
             completion = result
         } catch {

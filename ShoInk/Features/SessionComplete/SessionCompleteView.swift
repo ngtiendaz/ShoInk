@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 7 · Session complete — nền Ai, con dấu 完 trên mặt trời Shu, 4 số liệu, nút về Today / viết nhật ký.
+/// 7 · Session complete — nền Ai, con dấu 完 trên mặt trời Shu, 4 số liệu, nút về Daily / viết nhật ký.
 struct SessionCompleteView: View {
     @State private var viewModel: SessionCompleteViewModel
 
@@ -12,7 +12,6 @@ struct SessionCompleteView: View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .shoScreenBackground(.dark)
-            .navigationBarBackButtonHidden()
             .task { await viewModel.load() }
     }
 
@@ -27,8 +26,8 @@ struct SessionCompleteView: View {
                     Task { await viewModel.load() }
                 }
                 ShoButton(
-                    "Back to Today", style: .onBrand, textStyle: .uiButtonBold, fullWidth: true,
-                    action: viewModel.backToToday)
+                    "Back to Daily", style: .onBrand, textStyle: .uiButtonBold, fullWidth: true,
+                    action: viewModel.backToDaily)
                     .padding(.horizontal, Spacing.screen)
                     .padding(.bottom, Spacing.xxl)
             }
@@ -105,8 +104,8 @@ struct SessionCompleteView: View {
                 .multilineTextAlignment(.center)
                 .padding(.bottom, Spacing.xsPlus)
             ShoButton(
-                "Back to Today", style: .onBrand, textStyle: .uiButtonBold, fullWidth: true,
-                action: viewModel.backToToday)
+                "Back to Daily", style: .onBrand, textStyle: .uiButtonBold, fullWidth: true,
+                action: viewModel.backToDaily)
             ShoButton(
                 "Write a journal entry", style: .outlineOnBrand, size: .largeCompact, leadingIcon: .edit,
                 fullWidth: true, action: viewModel.writeJournalEntry)

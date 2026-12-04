@@ -45,7 +45,7 @@ ShoInk/
 │  ├─ RootView.swift           # chưa đăng nhập → Onboarding, đã đăng nhập → MainTabView
 │  ├─ MainTabView.swift        # 5 tab + FloatingTabBar
 │  ├─ Navigation/
-│  │  ├─ AppTab.swift          # today, review, journal, notebook, me
+│  │  ├─ AppTab.swift          # daily, learn, notebook, journal, me (đổi 2026-12-04, B13 — code cũ: today, review, journal, notebook, me)
 │  │  ├─ Route.swift           # enum mọi màn có thể push
 │  │  └─ Router.swift          # @Observable, path cho từng tab
 │  └─ Config/

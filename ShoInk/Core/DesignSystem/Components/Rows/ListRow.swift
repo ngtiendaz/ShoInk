@@ -1,9 +1,9 @@
 import SwiftUI
 
 /// Figma: **List Row** — hàng độc lập dạng thẻ nhỏ: ô icon Shu tint (36, bo 12) + tiêu đề + giá trị phụ
-/// bên phải + chevron tuỳ chọn. Ví dụ Today: "Review · 12 words due". Có `action` thì bấm được.
+/// bên phải + chevron tuỳ chọn. Ví dụ Notebook: "Review · Nothing due". Có `action` thì bấm được.
 ///
-///     ListRow("Review", icon: .tabReview, value: "\(count) words due") { openReview() }
+///     ListRow("Review", icon: .review, value: "\(count) words due") { openReview() }
 struct ListRow: View {
     private let title: LocalizedStringKey
     private let icon: ShoIcon?
@@ -79,7 +79,7 @@ private enum Metrics {
 
 #Preview {
     VStack(spacing: Spacing.sm) {
-        ListRow("Review", icon: .tabReview, value: "12 words due") {}
+        ListRow("Review", icon: .review, value: "12 words due") {}
         ListRow("Journal", icon: .tabJournal, value: "9 entries", showsChevron: true) {}
         ListRow("No icon, static row", value: "Value")
     }

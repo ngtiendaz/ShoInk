@@ -1,15 +1,17 @@
 import Foundation
 import Observation
 
-/// 1 · Today — phiên học hôm nay: từ của ngày, câu của ngày, số từ cần ôn.
+/// 1 · Daily (trước gọi Today) — tổng quan hôm nay: phiên 3 bước, từ của ngày, câu của ngày, số từ cần ôn.
 @Observable @MainActor
-final class TodayViewModel {
+final class DailyViewModel {
     struct Content {
         let date: Date
         let sessionMinutes: Int
         let streak: Int
-        /// 4 bước New word · Write · Copy · Review.
+        /// 3 bước New word · Write · Copy.
         let stepStates: [ShoStepState]
+        /// Nút chính "Continue: <bước kế>" / "See today's seal" (SCREEN_FLOWS §7 #5).
+        let continueTitle: LocalizedStringResource
         let word: Word
         let wordMeaning: String
         let characterCount: Int
@@ -31,6 +33,7 @@ final class TodayViewModel {
     }
 
     private(set) var state: ViewState = .loading
+    private var session: DailySession?
 
     private let words: any WordRepository
     private let phrases: any PhraseRepository
@@ -56,8 +59,8 @@ final class TodayViewModel {
         self.now = now
     }
 
-    /// Đổi khi tab Today được chọn lại → View tải lại (trạng thái phiên thay đổi ở tab khác).
-    var isCurrentTab: Bool { router.selectedTab == .today }
+    /// Đổi khi tab Daily được chọn lại → View tải lại (trạng thái phiên thay đổi ở tab khác).
+    var isCurrentTab: Bool { router.selectedTab == .daily }
 
     func load() async {
         if case .failed = state { state = .loading }
@@ -72,12 +75,14 @@ final class TodayViewModel {
             let userSettings = try await settings.settings()
             let history = try await sessions.history()
 
+            self.session = session
             state = .loaded(
                 Content(
                     date: date,
                     sessionMinutes: userSettings.dailySessionMinutes,
                     streak: streak,
                     stepStates: Self.stepStates(for: session.steps),
+                    continueTitle: DailySession.continueTitle(for: session.currentStep),
                     word: word,
                     wordMeaning: Self.sentenceCase(word.meanings.joined),
                     characterCount: word.characters.count,
@@ -94,6 +99,12 @@ final class TodayViewModel {
         }
     }
 
+    /// Nút chính: đi tới bước chưa xong kế tiếp; đủ 3 bước → Session complete.
+    func continueSession() {
+        guard let session else { return }
+        router.continueSession(session)
+    }
+
     func learnWord() {
         guard case .loaded(let content) = state else { return }
         router.push(.word(id: content.word.id))
@@ -104,8 +115,9 @@ final class TodayViewModel {
         router.push(.phrase(id: content.phrase.id))
     }
 
+    /// Hàng "N words due": ôn tập nằm ở Notebook (không thuộc phiên) → mở Review trong stack Notebook.
     func openReview() {
-        router.select(.review)
+        router.open(.review, in: .notebook)
     }
 
     // MARK: Helpers

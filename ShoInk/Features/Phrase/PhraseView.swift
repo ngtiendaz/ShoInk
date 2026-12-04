@@ -205,12 +205,12 @@ struct PhraseView: View {
     @ViewBuilder
     private func completionButtons(_ completion: PhraseViewModel.Completion) -> some View {
         switch completion {
-        case .todaysPhrase(let sessionComplete):
+        case .todaysPhrase(let next):
             VStack(spacing: Spacing.sm) {
                 ShoButton(
-                    sessionComplete ? "See today's seal" : "Continue to review", style: .primary,
-                    trailingIcon: .next, fullWidth: true, action: viewModel.continueToReview)
-                ShoButton("Back to Today", style: .secondary, fullWidth: true, action: viewModel.backToToday)
+                    Text(DailySession.continueTitle(for: next)), style: .primary,
+                    trailingIcon: .next, fullWidth: true, action: viewModel.continueSession)
+                ShoButton("Back to Daily", style: .secondary, fullWidth: true, action: viewModel.backToDaily)
             }
         case .otherPhrase, .journalEntry:
             ShoButton("Done", style: .primary, fullWidth: true, action: viewModel.done)

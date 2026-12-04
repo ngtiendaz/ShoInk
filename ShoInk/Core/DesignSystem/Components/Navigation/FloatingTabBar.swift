@@ -80,12 +80,12 @@ private enum Metrics {
 }
 
 #Preview {
-    @Previewable @State var tab = "today"
+    @Previewable @State var tab = "daily"
     let items: [FloatingTabBarItem<String>] = [
-        .init(tab: "today", title: "Today", icon: .tabToday),
-        .init(tab: "review", title: "Review", icon: .tabReview),
-        .init(tab: "journal", title: "Journal", icon: .tabJournal),
+        .init(tab: "daily", title: "Daily", icon: .tabDaily),
+        .init(tab: "learn", title: "Learn", icon: .tabLearn),
         .init(tab: "notebook", title: "Notebook", icon: .tabNotebook),
+        .init(tab: "journal", title: "Journal", icon: .tabJournal),
         .init(tab: "me", title: "Me", icon: .tabMe),
     ]
 

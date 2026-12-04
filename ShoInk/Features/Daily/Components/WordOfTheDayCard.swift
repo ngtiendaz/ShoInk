@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Thẻ "Word of the day" trên Today (Main.dc.html): overline + chip cấp, cách đọc, chữ lớn, nghĩa,
+/// Thẻ "Word of the day" trên Daily (Main.dc.html): overline + chip cấp, cách đọc, chữ lớn, nghĩa,
 /// "4 characters · 24 strokes" và nút "Learn & write".
 struct WordOfTheDayCard: View {
     let written: String

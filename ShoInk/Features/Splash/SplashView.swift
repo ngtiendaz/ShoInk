@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Splash — chạy ngay sau launch screen của hệ thống (cùng nền trắng nên không bị chớp):
 /// nét bút Ai quét ngang rồi mặt trời Shu hiện lên (`Resources/Animations/ShoInkSplash.json`, Lottie, 2s).
-/// Chạy xong gọi `onFinish`; RootView quyết định vào Today hay Sign in.
+/// Chạy xong gọi `onFinish`; RootView quyết định vào Daily hay Sign in.
 /// Reduce Motion: hiện khung cuối (logo tĩnh) một lúc ngắn rồi gọi `onFinish`.
 struct SplashView: View {
     let onFinish: () -> Void

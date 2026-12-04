@@ -8,8 +8,8 @@ enum Route: Hashable {
     case writing(wordId: Word.ID)
     /// 4 · Copy the phrase
     case phrase(id: Phrase.ID)
-    /// 7 · Session complete
-    case sessionComplete
+    /// 6 · Review (ôn tập SRS) — mở từ Notebook; không thuộc phiên ngày (2026-12-04)
+    case review
     /// 9 · New entry (English)
     case journalNew
     /// 10 · Entry in Japanese

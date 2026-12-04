@@ -7,9 +7,8 @@ final class WritingViewModel {
     struct Content {
         let word: Word
         let characters: [Kanji]
-        /// Từ của ngày hôm nay → cập nhật bước `.write` và chuyển sang chép câu khi xong.
+        /// Từ của ngày hôm nay → cập nhật bước `.write` và đi tiếp bước chưa xong kế tiếp khi xong.
         let isTodaysWord: Bool
-        let todaysPhraseId: Phrase.ID
     }
 
     enum ViewState {
@@ -150,9 +149,7 @@ final class WritingViewModel {
             repetitionsDone = Array(repeating: 0, count: characters.count)
             currentIndex = 0
             state = .loaded(
-                Content(
-                    word: word, characters: characters, isTodaysWord: isTodaysWord,
-                    todaysPhraseId: session.phraseId))
+                Content(word: word, characters: characters, isTodaysWord: isTodaysWord))
         } catch {
             state = .failed(error as? AppError ?? .unknown)
         }
@@ -271,11 +268,12 @@ final class WritingViewModel {
                 try await sessions.updateStep(.write, status: .done, progress: nil, on: now())
             }
             // Phase 1: replaced by StrokeMatcher (C4) — độ chính xác giả (StrokeCheckPlaceholder).
-            try await sessions.recordActivity(
+            let session = try await sessions.recordActivity(
                 charactersWritten: content.characters.count, wordsReviewed: 0,
                 strokeAccuracy: StrokeCheckPlaceholder.accuracy, on: now())
             if content.isTodaysWord {
-                router.replaceTop(with: .phrase(id: content.todaysPhraseId))
+                // Sang bước chưa xong kế tiếp (thường là Copy; bỏ qua bước đã xong) — SCREEN_FLOWS §7 #2.
+                router.continueSession(session)
             } else {
                 router.pop()
             }

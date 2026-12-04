@@ -10,14 +10,30 @@
 		FA5C0A0130AB43B60078ED55 /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = FA5C0A0230AB43B60078ED55 /* Lottie */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		FA5C0B0630AB43B60078ED55 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = FA5C08F630AB43B60078ED55 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FA5C08FD30AB43B60078ED55;
+			remoteInfo = ShoInk;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		FA5C08FE30AB43B60078ED55 /* ShoInk.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ShoInk.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		FA5C0B0130AB43B60078ED55 /* ShoInkTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ShoInkTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		FA5C090030AB43B60078ED55 /* ShoInk */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = ShoInk;
+			sourceTree = "<group>";
+		};
+		FA5C0B0230AB43B60078ED55 /* ShoInkTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ShoInkTests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -31,6 +47,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FA5C0B0430AB43B60078ED55 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -38,6 +61,7 @@
 			isa = PBXGroup;
 			children = (
 				FA5C090030AB43B60078ED55 /* ShoInk */,
+				FA5C0B0230AB43B60078ED55 /* ShoInkTests */,
 				FA5C08FF30AB43B60078ED55 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -46,6 +70,7 @@
 			isa = PBXGroup;
 			children = (
 				FA5C08FE30AB43B60078ED55 /* ShoInk.app */,
+				FA5C0B0130AB43B60078ED55 /* ShoInkTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -76,6 +101,29 @@
 			productReference = FA5C08FE30AB43B60078ED55 /* ShoInk.app */;
 			productType = "com.apple.product-type.application";
 		};
+		FA5C0B0830AB43B60078ED55 /* ShoInkTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FA5C0B0B30AB43B60078ED55 /* Build configuration list for PBXNativeTarget "ShoInkTests" */;
+			buildPhases = (
+				FA5C0B0330AB43B60078ED55 /* Sources */,
+				FA5C0B0430AB43B60078ED55 /* Frameworks */,
+				FA5C0B0530AB43B60078ED55 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				FA5C0B0730AB43B60078ED55 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				FA5C0B0230AB43B60078ED55 /* ShoInkTests */,
+			);
+			name = ShoInkTests;
+			packageProductDependencies = (
+			);
+			productName = ShoInkTests;
+			productReference = FA5C0B0130AB43B60078ED55 /* ShoInkTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -88,6 +136,10 @@
 				TargetAttributes = {
 					FA5C08FD30AB43B60078ED55 = {
 						CreatedOnToolsVersion = 26.3;
+					};
+					FA5C0B0830AB43B60078ED55 = {
+						CreatedOnToolsVersion = 26.3;
+						TestTargetID = FA5C08FD30AB43B60078ED55;
 					};
 				};
 			};
@@ -109,12 +161,20 @@
 			projectRoot = "";
 			targets = (
 				FA5C08FD30AB43B60078ED55 /* ShoInk */,
+				FA5C0B0830AB43B60078ED55 /* ShoInkTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		FA5C08FC30AB43B60078ED55 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FA5C0B0530AB43B60078ED55 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -131,7 +191,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FA5C0B0330AB43B60078ED55 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		FA5C0B0730AB43B60078ED55 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FA5C08FD30AB43B60078ED55 /* ShoInk */;
+			targetProxy = FA5C0B0630AB43B60078ED55 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		FA5C090C30AB43B80078ED55 /* Debug */ = {
@@ -325,6 +400,52 @@
 			};
 			name = Release;
 		};
+		FA5C0B0930AB43B60078ED55 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = RJW4DUF829;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = Daz.ShoInkTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ShoInk.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/ShoInk";
+			};
+			name = Debug;
+		};
+		FA5C0B0A30AB43B60078ED55 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = RJW4DUF829;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = Daz.ShoInkTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ShoInk.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/ShoInk";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -342,6 +463,15 @@
 			buildConfigurations = (
 				FA5C090F30AB43B80078ED55 /* Debug */,
 				FA5C091030AB43B80078ED55 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FA5C0B0B30AB43B60078ED55 /* Build configuration list for PBXNativeTarget "ShoInkTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FA5C0B0930AB43B60078ED55 /* Debug */,
+				FA5C0B0A30AB43B60078ED55 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

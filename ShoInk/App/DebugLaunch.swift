@@ -3,7 +3,7 @@ import Foundation
 
 /// Chỉ bản DEBUG: mở thẳng một màn khi khởi động, để chụp màn hình / kiểm tra nhanh.
 /// `xcrun simctl launch <device> Daz.ShoInk -ShoInkScreen word`
-/// Giá trị: signIn, today, word, writing, phrase, notebook, review, sessionComplete,
+/// Giá trị: signIn, daily, learn, word, writing, phrase, notebook, review, sessionComplete,
 /// journal, journalNew, journalEntry, journalCopy, me, credits.
 enum DebugLaunch {
     static var screen: String? {
@@ -21,15 +21,16 @@ enum DebugLaunch {
         let session = try? await container.sessions.session(on: .now)
         let firstEntry = try? await container.journal.entries().first
         switch screen {
-        case "today": router.select(.today)
-        case "review": router.select(.review)
+        case "daily", "today": router.select(.daily)
+        case "learn": router.select(.learn)
+        case "review": router.open(.review, in: .notebook)
         case "journal": router.select(.journal)
         case "notebook": router.select(.notebook)
         case "me": router.select(.me)
-        case "word": session.map { router.open(.word(id: $0.wordId), in: .today) }
-        case "writing": session.map { router.open(.writing(wordId: $0.wordId), in: .today) }
-        case "phrase": session.map { router.open(.phrase(id: $0.phraseId), in: .today) }
-        case "sessionComplete": router.open(.sessionComplete, in: .review)
+        case "word": session.map { router.open(.word(id: $0.wordId), in: .daily) }
+        case "writing": session.map { router.open(.writing(wordId: $0.wordId), in: .daily) }
+        case "phrase": session.map { router.open(.phrase(id: $0.phraseId), in: .daily) }
+        case "sessionComplete": router.isSessionCompletePresented = true
         case "journalNew": router.open(.journalNew, in: .journal)
         case "journalEntry": firstEntry.map { router.open(.journalEntry(id: $0.id), in: .journal) }
         case "journalCopy": firstEntry.map { router.open(.journalCopy(entryId: $0.id), in: .journal) }

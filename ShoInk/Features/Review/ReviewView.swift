@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 6 · Review — gốc của tab Review. Trong phiên ôn ẩn tab bar; hết thẻ → "All caught up".
+/// 6 · Review — màn push mở từ Notebook (tab bar tự ẩn); hết thẻ → "All caught up" / "Review done" + Done.
 struct ReviewView: View {
     @State private var viewModel: ReviewViewModel
 
@@ -12,10 +12,8 @@ struct ReviewView: View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .shoScreenBackground()
-            .hidesTabBar(viewModel.isInSession)
-            // Các tab luôn nằm trong cây view (MainTabView) nên `.onAppear` chỉ chạy một lần:
-            // tải lại mỗi khi tab Review được chọn (thẻ mới thêm từ Word/Journal).
-            .task(id: viewModel.isTabSelected) { await viewModel.appear() }
+            .navigationBarBackButtonHidden()
+            .task { await viewModel.load() }
     }
 
     @ViewBuilder
@@ -26,13 +24,13 @@ struct ReviewView: View {
         case .empty:
             ReviewMessage(
                 title: "All caught up",
-                message: "No words are due for review. New words from Today and your journal will show up here.",
-                onBackToToday: viewModel.backToToday)
+                message: "No words are due for review. Words you save from Daily and your journal will show up here.",
+                onDone: viewModel.close)
         case .finished(let wordsReviewed):
             ReviewMessage(
                 title: "Review done",
                 message: "You reviewed \(wordsReviewed) words. See you tomorrow!",
-                onBackToToday: viewModel.backToToday)
+                onDone: viewModel.close)
         case .failed(let error):
             ErrorState(error) {
                 Task { await viewModel.load() }
@@ -200,7 +198,7 @@ struct ReviewView: View {
 private struct ReviewMessage: View {
     let title: LocalizedStringKey
     let message: LocalizedStringKey
-    let onBackToToday: () -> Void
+    let onDone: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xxl) {
@@ -217,7 +215,7 @@ private struct ReviewMessage: View {
                         .shoTextStyle(.uiBody)
                         .foregroundStyle(Color.sho.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    ShoButton("Back to Today", style: .primary, size: .medium, action: onBackToToday)
+                    ShoButton("Done", style: .primary, size: .medium, action: onDone)
                         .padding(.top, Spacing.xs)
                 }
                 .multilineTextAlignment(.center)
@@ -226,7 +224,7 @@ private struct ReviewMessage: View {
             .padding(.horizontal, Spacing.screen)
             Spacer(minLength: 0)
         }
-        .padding(.bottom, ShoSize.tabBarContentInset)
+        .padding(.bottom, Spacing.xxl)
     }
 }
 

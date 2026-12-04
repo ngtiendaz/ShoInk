@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Thẻ "Phrase of the day" trên Today (Main.dc.html): nền Ai (Brand Card, không mặt trời), câu viết dọc
+/// Thẻ "Phrase of the day" trên Daily (Main.dc.html): nền Ai (Brand Card, không mặt trời), câu viết dọc
 /// (縦書き) bên trái, overline Kin, nghĩa, loại câu · giải thích, nút "Copy it out", con dấu 句 (đã chép → 完).
 struct PhraseOfTheDayCard: View {
     let text: String

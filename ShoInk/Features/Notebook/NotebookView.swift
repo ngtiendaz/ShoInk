@@ -2,6 +2,7 @@ import SwiftUI
 
 /// 5 · Notebook — gốc của tab Notebook: ô tra từ, ba thẻ số liệu làm bộ chọn mục (words / characters / phrases,
 /// thẻ đang chọn nền Ai), nội dung mục đang chọn. Chạm từ → bottom sheet chi tiết → "Learn to write".
+/// Ôn tập nằm ở đây (2026-12-04): thẻ "Due for review" / hàng "Review" đầu màn → màn Review (push trong stack Notebook).
 struct NotebookView: View {
     @State private var viewModel: NotebookViewModel
 
@@ -39,6 +40,7 @@ struct NotebookView: View {
                 VStack(spacing: Spacing.mdMinus) {
                     ShoSearchField(text: $viewModel.query, placeholder: "Search in English, kana or kanji")
                     if viewModel.search == .idle {
+                        reviewEntry(content.dueWords)
                         sectionPicker(content)
                         switch viewModel.section {
                         case .words: wordsSection(content)
@@ -86,9 +88,6 @@ struct NotebookView: View {
 
     @ViewBuilder
     private func wordsSection(_ content: NotebookViewModel.Content) -> some View {
-        if !content.dueWords.isEmpty {
-            dueForReview(content.dueWords)
-        }
         listCard(title: "All words · \(content.words.count)") {
             if content.words.isEmpty {
                 emptyText("Save a word to see it here.")
@@ -102,6 +101,17 @@ struct NotebookView: View {
                     }
                 }
             }
+        }
+    }
+
+    /// Lối vào ôn tập, luôn ở đầu Notebook: có thẻ đến hạn → thẻ "Due for review" + "Review now";
+    /// không có → một hàng "Review · Nothing due" (màn Review vẫn mở được, hiện thông báo trống).
+    @ViewBuilder
+    private func reviewEntry(_ dueWords: [NotebookViewModel.DueWord]) -> some View {
+        if dueWords.isEmpty {
+            ListRow("Review", icon: .review, value: "Nothing due", showsChevron: true, action: viewModel.reviewNow)
+        } else {
+            dueForReview(dueWords)
         }
     }
 

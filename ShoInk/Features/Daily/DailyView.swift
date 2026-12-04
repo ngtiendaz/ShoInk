@@ -1,10 +1,11 @@
 import SwiftUI
 
-/// 1 · Today (Main.dc.html) — header Ai "今日 Today" + tiến độ phiên, thẻ từ, thẻ câu, dòng Review.
-struct TodayView: View {
-    @State private var viewModel: TodayViewModel
+/// 1 · Daily (Main.dc.html, trước gọi Today) — header Ai "毎日 Daily" + tiến độ phiên 3 bước, nút Continue, thẻ từ,
+/// thẻ câu, dòng "N words due" (mở Review ở Notebook), lịch con dấu.
+struct DailyView: View {
+    @State private var viewModel: DailyViewModel
 
-    init(viewModel: TodayViewModel) {
+    init(viewModel: DailyViewModel) {
         _viewModel = State(initialValue: viewModel)
     }
 
@@ -20,15 +21,19 @@ struct TodayView: View {
             }
         }
         .shoScreenBackground()
-        // Tải lại mỗi khi màn xuất hiện lại (pop về) hoặc tab Today được chọn lại.
+        // Tải lại mỗi khi màn xuất hiện lại (pop về) hoặc tab Daily được chọn lại.
         .task(id: viewModel.isCurrentTab) { await viewModel.load() }
     }
 
-    private func loaded(_ content: TodayViewModel.Content) -> some View {
+    private func loaded(_ content: DailyViewModel.Content) -> some View {
         ScrollView {
             VStack(spacing: 0) {
                 header(content)
                 VStack(spacing: Spacing.sm) {
+                    ShoButton(
+                        Text(content.continueTitle), style: .primary, trailingIcon: .next, fullWidth: true,
+                        action: viewModel.continueSession)
+                        .padding(.bottom, Spacing.xs)
                     WordOfTheDayCard(
                         written: content.word.written,
                         reading: content.word.reading,
@@ -45,7 +50,7 @@ struct TodayView: View {
                         isCopied: content.isPhraseCopied,
                         onCopy: viewModel.copyPhrase)
                     ListRow(
-                        "Review", icon: .tabReview, value: "\(content.dueCount) words due", showsChevron: true,
+                        "Review", icon: .review, value: "\(content.dueCount) words due", showsChevron: true,
                         action: viewModel.openReview)
                     SealCalendarCard(calendar: content.sealCalendar, streak: content.streak)
                         .padding(.top, Spacing.xs)
@@ -60,10 +65,10 @@ struct TodayView: View {
         .readsScreenSafeArea()
     }
 
-    private func header(_ content: TodayViewModel.Content) -> some View {
+    private func header(_ content: DailyViewModel.Content) -> some View {
         BrandHeader(
-            japanese: "今日",
-            title: "Today",
+            japanese: "毎日",
+            title: "Daily",
             eyebrow: content.date.formatted(.dateTime.weekday(.wide).month(.wide).day()),
             style: .brand
         ) {
@@ -72,7 +77,7 @@ struct TodayView: View {
                 Text("Daily session · \(content.sessionMinutes) min")
                 .shoTextStyle(.uiCaption)
                 .foregroundStyle(Color.sho.textOnBrandSecondary)
-                SessionProgress(titles: ["New word", "Write", "Copy", "Review"], states: content.stepStates)
+                SessionProgress(titles: ["New word", "Write", "Copy"], states: content.stepStates)
             }
         }
     }
@@ -81,6 +86,6 @@ struct TodayView: View {
 #Preview {
     let container = AppContainer.preview
     NavigationStack {
-        ScreenFactory.today(container: container)
+        ScreenFactory.daily(container: container)
     }
 }

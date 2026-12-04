@@ -3,6 +3,7 @@ import Foundation
 import Observation
 
 /// 6 · Review — phiên ôn SRS: viết lại từ theo trí nhớ → xem đáp án → tự đánh giá Again/Hard/Good/Easy.
+/// Màn push (`Route.review`) mở từ Notebook / hàng "N words due" ở Daily; độc lập với phiên ngày (2026-12-04).
 @Observable
 @MainActor
 final class ReviewViewModel {
@@ -21,7 +22,7 @@ final class ReviewViewModel {
         /// Không có thẻ đến hạn.
         case empty
         case reviewing
-        /// Đã ôn hết thẻ của phiên (phiên ngày chưa đủ 4 bước).
+        /// Đã ôn hết thẻ đến hạn.
         case finished(wordsReviewed: Int)
         case failed(AppError)
     }
@@ -41,7 +42,6 @@ final class ReviewViewModel {
     private let router: Router
     private let now: () -> Date
     private var accuracies: [Double] = []
-    private var hasLoaded = false
 
     init(
         reviews: any ReviewRepository,
@@ -58,8 +58,6 @@ final class ReviewViewModel {
     }
 
     // MARK: - Derived state
-
-    var isTabSelected: Bool { router.selectedTab == .review }
 
     var isInSession: Bool {
         if case .reviewing = phase { return true }
@@ -87,15 +85,7 @@ final class ReviewViewModel {
 
     // MARK: - Actions
 
-    /// Gọi khi màn xuất hiện / tab Review được chọn lại. Không reset phiên đang dở.
-    func appear() async {
-        if isInSession { return }
-        if hasLoaded && !isTabSelected { return }
-        await load()
-    }
-
     func load() async {
-        hasLoaded = true
         if items.isEmpty { phase = .loading }
         do {
             let cards = try await reviews.dueCards(on: now())
@@ -154,13 +144,9 @@ final class ReviewViewModel {
         }
     }
 
-    /// Đóng phiên (giữ tiến độ: thẻ đã chấm đã được lưu, phiên dở tiếp tục khi quay lại).
+    /// Đóng (Close giữa chừng / Done khi xong): thẻ đã chấm đã được lưu; mở lại thì ôn tiếp thẻ còn đến hạn.
     func close() {
-        router.select(.today)
-    }
-
-    func backToToday() {
-        router.select(.today)
+        router.pop()
     }
 
     // MARK: - Private
@@ -177,15 +163,11 @@ final class ReviewViewModel {
         let wordsReviewed = items.count
         let charactersWritten = items.reduce(0) { $0 + $1.characters.count }
         let averageAccuracy = accuracies.isEmpty ? nil : accuracies.reduce(0, +) / Double(accuracies.count)
+        // Ôn tập không thuộc phiên ngày: chỉ cộng số liệu hôm nay (số từ đã ôn, số chữ đã viết).
         try await sessions.recordActivity(
             charactersWritten: charactersWritten, wordsReviewed: wordsReviewed, strokeAccuracy: averageAccuracy,
             on: today)
-        try await sessions.updateStep(.review, status: .done, progress: nil, on: today)
-        let session = try await sessions.session(on: today)
         items = []
         phase = .finished(wordsReviewed: wordsReviewed)
-        if session.isComplete {
-            router.push(.sessionComplete)
-        }
     }
 }

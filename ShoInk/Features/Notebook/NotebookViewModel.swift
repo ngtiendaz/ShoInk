@@ -3,7 +3,8 @@ import Observation
 
 /// 5 · Notebook — tra từ (gõ tiếng Anh → từ tiếng Nhật) và ba mục chọn bằng thẻ số liệu:
 /// từ đã lưu (đến hạn ôn + mọi từ, chip learning/known), ký tự đã gặp, câu đã chép.
-/// Chạm từ / ký tự → bottom sheet chi tiết; chạm câu → màn chép câu. Lịch con dấu đã chuyển sang Today (2026-12-04).
+/// Chạm từ / ký tự → bottom sheet chi tiết; chạm câu → màn chép câu. Lịch con dấu đã chuyển sang Daily (2026-12-04).
+/// Ôn tập (Review) mở từ đây — `reviewNow`.
 @Observable
 @MainActor
 final class NotebookViewModel {
@@ -165,8 +166,9 @@ final class NotebookViewModel {
         self.section = section
     }
 
+    /// Mở màn ôn tập trong stack Notebook (Review không còn là tab).
     func reviewNow() {
-        router.select(.review)
+        router.push(.review)
     }
 
     func open(_ item: NotebookWordItem) {
