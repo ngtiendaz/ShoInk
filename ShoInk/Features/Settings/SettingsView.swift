@@ -42,6 +42,7 @@ struct SettingsView: View {
                 SunMotif(.onLight, diameter: Metrics.sunDiameter)
                     .offset(x: Metrics.sunOverhang, y: Metrics.sunTop)
             }
+            .coordinateSpace(.named(Metrics.contentSpace))
         }
         .shoScreenBackground()
         .task { await viewModel.load() }
@@ -50,25 +51,44 @@ struct SettingsView: View {
     // MARK: - Profile
 
     private func profileCard(_ profile: UserProfile?) -> some View {
-        ShoBrandCard(padding: .brandCardCompact, sun: .topCornerSmall) {
-            HStack(spacing: Spacing.mdMinus) {
-                KamonEmblem("書", size: .small)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: Spacing.xxxs) {
-                    if let name = profile?.displayName, !name.isEmpty {
-                        Text(verbatim: name)
-                            .shoTextStyle(.uiHeadlineBold)
-                            .foregroundStyle(Color.sho.textOnBrand)
-                    }
-                    Text(viewModel.syncStatusText)
-                        .shoTextStyle(.uiCaption)
-                        .foregroundStyle(Color.sho.textOnBrandSecondary)
+        HStack(spacing: Spacing.mdMinus) {
+            KamonEmblem("書", size: .small)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Spacing.xxxs) {
+                if let name = profile?.displayName, !name.isEmpty {
+                    Text(verbatim: name)
+                        .shoTextStyle(.uiHeadlineBold)
+                        .foregroundStyle(Color.sho.textOnBrand)
                 }
-                .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
+                Text(viewModel.syncStatusText)
+                    .shoTextStyle(.uiCaption)
+                    .foregroundStyle(Color.sho.textOnBrandSecondary)
             }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
         }
+        .foregroundStyle(Color.sho.textOnBrand)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.brandCardCompact)
+        .background {
+            profileSun
+                .clipShape(RoundedRectangle(cornerRadius: Radius.lgPlus, style: .continuous))
+        }
+        .shoBrandSurface(sun: nil)
         .accessibilityElement(children: .combine)
+    }
+
+    /// Mặt trời Shu trong thẻ profile: cùng tâm, cùng cỡ với mặt trời Sun tint của nền màn hình,
+    /// nên phần nằm trong thẻ nối liền với vòng tròn bên ngoài.
+    private var profileSun: some View {
+        GeometryReader { proxy in
+            let card = proxy.frame(in: .named(Metrics.contentSpace))
+            let radius = Metrics.sunDiameter / 2
+            SunMotif(.onBrand, diameter: Metrics.sunDiameter)
+                .position(
+                    x: card.width + Spacing.screen + Metrics.sunOverhang - radius,
+                    y: Metrics.sunTop + radius - card.minY)
+        }
     }
 
     // MARK: - Learning
@@ -222,4 +242,6 @@ private enum Metrics {
     static let sunDiameter: CGFloat = 150
     static let sunOverhang: CGFloat = 50
     static let sunTop: CGFloat = -18
+    /// Toạ độ của nội dung cuộn — để đặt mặt trời trong thẻ profile khớp với mặt trời nền.
+    static let contentSpace = "SettingsContent"
 }
