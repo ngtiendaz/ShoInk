@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 1 · Daily (Main.dc.html, trước gọi Today) — header Ai "毎日 Daily" + dòng phiên/streak (🔥 N) + tiến độ phiên 3 bước,
-/// nút Continue, thẻ từ + thẻ câu (gọn, chạm cả thẻ), mục "Recent" (bộ Learn học gần đây; ẩn khi chưa có).
+/// nút Continue (ẩn khi đủ 3 bước), thẻ từ + thẻ câu (thẻ mù: chạm lật, chạm lần nữa để mở), mục "Recent" (bộ Learn học gần đây; ẩn khi chưa có).
 /// (2026-12-06: bỏ hàng Review — ôn ở Notebook; bỏ lịch con dấu.)
 struct DailyView: View {
     @State private var viewModel: DailyViewModel
@@ -31,10 +31,12 @@ struct DailyView: View {
             VStack(spacing: 0) {
                 header(content)
                 VStack(spacing: Spacing.sm) {
-                    ShoButton(
-                        Text(content.continueTitle), style: .primary, trailingIcon: .next, fullWidth: true,
-                        action: viewModel.continueSession)
-                        .padding(.bottom, Spacing.xs)
+                    if let continueTitle = content.continueTitle {
+                        ShoButton(
+                            Text(continueTitle), style: .primary, trailingIcon: .next, fullWidth: true,
+                            action: viewModel.continueSession)
+                            .padding(.bottom, Spacing.xs)
+                    }
                     WordOfTheDayCard(
                         written: content.word.written,
                         reading: content.word.reading,
@@ -42,6 +44,8 @@ struct DailyView: View {
                         meaning: content.wordMeaning,
                         characterCount: content.characterCount,
                         strokeTotal: content.strokeTotal,
+                        isRevealed: viewModel.isWordRevealed,
+                        onReveal: { withAnimation(Self.flip) { viewModel.revealWord() } },
                         onLearn: viewModel.learnWord)
                     PhraseOfTheDayCard(
                         text: content.phrase.text,
@@ -49,6 +53,8 @@ struct DailyView: View {
                         kind: content.phraseKind,
                         explanation: content.phraseExplanation,
                         isCopied: content.isPhraseCopied,
+                        isRevealed: viewModel.isPhraseRevealed,
+                        onReveal: { withAnimation(Self.flip) { viewModel.revealPhrase() } },
                         onCopy: viewModel.copyPhrase)
                     if !content.recent.isEmpty {
                         recent(content.recent)
@@ -64,6 +70,9 @@ struct DailyView: View {
         .shoRefreshable(tone: .onBrand) { await viewModel.load() }
         .readsScreenSafeArea()
     }
+
+    /// Lật thẻ mù.
+    private static let flip = Animation.spring(response: 0.6, dampingFraction: 0.8)
 
     private func recent(_ decks: [DailyViewModel.RecentDeck]) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {

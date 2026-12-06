@@ -69,7 +69,7 @@ final class Router {
     /// mở trong stack Daily (Back về Daily); đủ 3 bước → về Daily rồi mở Session complete toàn màn hình.
     /// Ôn tập không thuộc phiên — mở riêng từ Notebook (`Route.review`).
     /// - Parameter celebratesStreak: `true` khi phiên **vừa** đủ 3 bước (màn bước cuối gọi) → hiện màn ăn mừng
-    ///   streak trước Session complete; mở lại từ Daily ("See today's seal") thì không.
+    ///   streak trước Session complete; mở lại Session complete theo đường khác thì không.
     func continueSession(_ session: DailySession, celebratesStreak: Bool = false) {
         switch session.currentStep {
         case .newWord:

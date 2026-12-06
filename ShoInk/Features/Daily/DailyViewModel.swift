@@ -13,8 +13,8 @@ final class DailyViewModel {
         let isStreakActiveToday: Bool
         /// 3 bước New word · Write · Copy.
         let stepStates: [ShoStepState]
-        /// Nút chính "Continue: <bước kế>" / "See today's seal" (SCREEN_FLOWS §7 #5).
-        let continueTitle: LocalizedStringResource
+        /// Nút chính "Continue: <bước kế>"; `nil` khi đã đủ 3 bước → ẩn nút (bỏ "See today's seal", 2026-12-06).
+        let continueTitle: LocalizedStringResource?
         let word: Word
         let wordMeaning: String
         let characterCount: Int
@@ -45,6 +45,9 @@ final class DailyViewModel {
     }
 
     private(set) var state: ViewState = .loading
+    /// Thẻ mù (2026-12-06): từ / câu của ngày úp cho tới khi chạm lật. Tự mở khi bước tương ứng đã bắt đầu.
+    private(set) var isWordRevealed = false
+    private(set) var isPhraseRevealed = false
     private var session: DailySession?
 
     private let words: any WordRepository
@@ -85,6 +88,8 @@ final class DailyViewModel {
             let recent = try await recentDecks()
 
             self.session = session
+            if session.step(.newWord)?.status != .notStarted { isWordRevealed = true }
+            if session.step(.copy)?.status != .notStarted { isPhraseRevealed = true }
             state = .loaded(
                 Content(
                     date: date,
@@ -92,7 +97,7 @@ final class DailyViewModel {
                     streak: streak,
                     isStreakActiveToday: session.isComplete,
                     stepStates: Self.stepStates(for: session.steps),
-                    continueTitle: DailySession.continueTitle(for: session.currentStep),
+                    continueTitle: session.currentStep.map { DailySession.continueTitle(for: $0) },
                     word: word,
                     wordMeaning: Self.sentenceCase(word.meanings.joined),
                     characterCount: word.characters.count,
@@ -112,6 +117,14 @@ final class DailyViewModel {
     func continueSession() {
         guard let session else { return }
         router.continueSession(session)
+    }
+
+    func revealWord() {
+        isWordRevealed = true
+    }
+
+    func revealPhrase() {
+        isPhraseRevealed = true
     }
 
     func learnWord() {

@@ -31,14 +31,14 @@ struct SessionFlowViewModelTests {
             Issue.record("Daily did not load")
             return
         }
-        #expect(content.continueTitle.key == "Continue: Copy")
+        #expect(content.continueTitle?.key == "Continue: Copy")
         viewModel.continueSession()
         let phraseId = try await session().phraseId
         #expect(router.selectedTab == .daily)
         #expect(router.path(for: .daily).wrappedValue == [.phrase(id: phraseId)])
     }
 
-    @Test func dailyContinueShowsSealWhenSessionComplete() async throws {
+    @Test func dailyHidesContinueWhenSessionComplete() async throws {
         try await container.sessions.updateStep(.copy, status: .done, progress: nil, on: .now)
         let viewModel = dailyViewModel()
         await viewModel.load()
@@ -46,9 +46,23 @@ struct SessionFlowViewModelTests {
             Issue.record("Daily did not load")
             return
         }
-        #expect(content.continueTitle.key == "See today's seal")
+        #expect(content.continueTitle == nil)
         viewModel.continueSession()
         #expect(router.isSessionCompletePresented)
+    }
+
+    @Test func dailyCardsStayHiddenUntilTheirStepStarts() async throws {
+        // Đưa bước Copy về "chưa làm": thẻ câu úp; New word đã xong → thẻ từ mở sẵn.
+        try await container.sessions.updateStep(.copy, status: .notStarted, progress: nil, on: .now)
+        let viewModel = dailyViewModel()
+        await viewModel.load()
+        #expect(viewModel.isWordRevealed)
+        #expect(!viewModel.isPhraseRevealed)
+        viewModel.revealPhrase()
+        #expect(viewModel.isPhraseRevealed)
+        // Tải lại (quay về tab) không úp lại thẻ đã lật.
+        await viewModel.load()
+        #expect(viewModel.isPhraseRevealed)
     }
 
     // MARK: Copy the phrase

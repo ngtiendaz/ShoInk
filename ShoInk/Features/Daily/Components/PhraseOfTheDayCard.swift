@@ -1,8 +1,10 @@
 import SwiftUI
 
-/// Thẻ "Phrase of the day" trên Daily — bản gọn (2026-12-06): nền Ai (Brand Card, không mặt trời), câu viết dọc
-/// (縦書き) bên trái, overline Kin, nghĩa, loại câu · giải thích, con dấu 句 (đã chép → 完).
-/// Chạm cả thẻ để chép câu (bỏ nút "Copy it out").
+/// Thẻ "Phrase of the day" trên Daily — thẻ mù (2026-12-06): mặt sau nền Ai, con dấu 句 + "Tap to reveal"; chạm →
+/// lật ra mặt trước: câu viết dọc (縦書き) bên trái, hàng overline Kin + con dấu 句/完, nghĩa, loại câu · giải thích,
+/// chevron. Lật rồi chạm → chép câu.
+/// Câu dài: cột dọc chia đều, tối đa 3 cột; nghĩa / giải thích giới hạn dòng; con dấu nằm trong hàng tiêu đề nên
+/// không đè lên chữ.
 struct PhraseOfTheDayCard: View {
     let text: String
     let meaning: String
@@ -10,45 +12,56 @@ struct PhraseOfTheDayCard: View {
     let kind: LocalizedStringResource
     let explanation: String
     let isCopied: Bool
+    let isRevealed: Bool
+    let onReveal: () -> Void
     let onCopy: () -> Void
 
     var body: some View {
-        Button(action: onCopy) { card }
-            .buttonStyle(ShoPressableButtonStyle())
-            .accessibilityElement(children: .combine)
-            .accessibilityHint(Text("Copy this phrase by hand"))
+        BlindCard(
+            isRevealed: isRevealed, onReveal: onReveal, onOpen: onCopy,
+            revealLabel: "Reveal the phrase of the day", openHint: "Copy this phrase by hand"
+        ) {
+            front
+        } back: {
+            BlindCardBack(seal: "句", title: "Phrase of the day", tone: .brand)
+        }
     }
 
-    private var card: some View {
+    private var front: some View {
         ShoBrandCard(padding: .brandCard, cornerRadius: Radius.lg, sun: nil) {
             HStack(alignment: .top, spacing: Spacing.md) {
                 VerticalPhrase(text: text)
 
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text("Phrase of the day")
-                        .shoTextStyle(.uiOverline)
-                        .foregroundStyle(Color.sho.textGold)
-                        .padding(.trailing, Metrics.sealClearance)
+                    HStack(alignment: .top, spacing: Spacing.xs) {
+                        Text("Phrase of the day")
+                            .shoTextStyle(.uiOverline)
+                            .foregroundStyle(Color.sho.textGold)
+                            .lineLimit(1)
+                            .minimumScaleFactor(Metrics.minimumScale)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        HankoSeal(
+                            isCopied ? "完" : "句", variant: .onBrand, size: .extraSmall,
+                            accessibilityLabel: isCopied ? "Phrase copied" : nil)
+                    }
                     // Main.dc.html: 16 Medium, line 1.4.
                     Text(verbatim: meaning)
                         .shoTextStyle(.uiBodyMedium)
                         .foregroundStyle(Color.sho.textOnBrand)
                         .multilineTextAlignment(.leading)
+                        .lineLimit(Metrics.meaningLines)
                         .fixedSize(horizontal: false, vertical: true)
                     kindLine
                         .shoTextStyle(.uiCallout)
                         .foregroundStyle(Color.sho.textOnBrandSecondary)
                         .multilineTextAlignment(.leading)
+                        .lineLimit(Metrics.explanationLines)
                         .fixedSize(horizontal: false, vertical: true)
+                        // Chừa chỗ cho chevron góc dưới phải.
+                        .padding(.trailing, Spacing.lg)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-        }
-        .overlay(alignment: .topTrailing) {
-            HankoSeal(
-                isCopied ? "完" : "句", variant: .onBrand, size: .small,
-                accessibilityLabel: isCopied ? "Phrase copied" : nil)
-                .padding(Spacing.md)
         }
         .overlay(alignment: .bottomTrailing) {
             ShoIconView(.forward, size: ShoSize.iconSmall)
@@ -67,8 +80,9 @@ struct PhraseOfTheDayCard: View {
     }
 
     private enum Metrics {
-        /// Chừa chỗ cho con dấu 34pt ở góc phải trên.
-        static let sealClearance: CGFloat = 34
+        static let minimumScale: CGFloat = 0.8
+        static let meaningLines = 4
+        static let explanationLines = 3
     }
 }
 
@@ -76,11 +90,11 @@ struct PhraseOfTheDayCard: View {
 private struct VerticalPhrase: View {
     let text: String
 
-    /// Chia đều các cột (vd. 6 chữ → 2 cột × 3) để thẻ thấp và cân.
+    /// Chia đều các cột, tối đa `maxColumns` (vd. 6 chữ → 2 cột × 3; 12 chữ → 3 cột × 4; dài hơn → cột cao hơn).
     private var columns: [String] {
         let characters = Array(text)
         guard !characters.isEmpty else { return [] }
-        let columnCount = (characters.count + Metrics.maxPerColumn - 1) / Metrics.maxPerColumn
+        let columnCount = min(Metrics.maxColumns, (characters.count + Metrics.maxPerColumn - 1) / Metrics.maxPerColumn)
         let perColumn = (characters.count + columnCount - 1) / columnCount
         return stride(from: 0, to: characters.count, by: perColumn).map {
             String(characters[$0..<min($0 + perColumn, characters.count)])
@@ -100,19 +114,25 @@ private struct VerticalPhrase: View {
     }
 
     private enum Metrics {
-        /// Tối đa 4 chữ một cột (~24pt/chữ) để thẻ gọn.
+        /// Ưu tiên tối đa 4 chữ một cột (~24pt/chữ) để thẻ gọn…
         static let maxPerColumn = 4
+        /// …nhưng không quá 3 cột để chừa chỗ cho phần nghĩa.
+        static let maxColumns = 3
     }
 }
 
 #Preview {
+    @Previewable @State var revealed = false
     VStack(spacing: Spacing.sm) {
         PhraseOfTheDayCard(
             text: "七転び八起き", meaning: "Fall seven times, stand up eight.", kind: Phrase.Kind.kotowaza.title,
-            explanation: "Never give up.", isCopied: false, onCopy: {})
+            explanation: "Never give up.", isCopied: false, isRevealed: revealed,
+            onReveal: { withAnimation(.easeInOut(duration: 0.5)) { revealed = true } }, onCopy: {})
         PhraseOfTheDayCard(
-            text: "猿も木から落ちる", meaning: "Even monkeys fall from trees.", kind: Phrase.Kind.kotowaza.title,
-            explanation: "Anyone can make mistakes.", isCopied: true, onCopy: {})
+            text: "石の上にも三年辛抱すれば報われる", meaning: "Even a cold stone warms if you sit on it for three years — perseverance always pays off in the end.",
+            kind: Phrase.Kind.kotowaza.title,
+            explanation: "Patience and persistence will eventually bring success, however hard things are now.",
+            isCopied: true, isRevealed: true, onReveal: {}, onCopy: {})
     }
     .padding(Spacing.screen)
     .shoScreenBackground()
