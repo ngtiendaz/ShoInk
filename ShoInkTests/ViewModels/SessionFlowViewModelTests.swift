@@ -21,7 +21,7 @@ struct SessionFlowViewModelTests {
     private func dailyViewModel() -> DailyViewModel {
         DailyViewModel(
             words: container.words, phrases: container.phrases,
-            sessions: container.sessions, settings: container.settings, router: router)
+            sessions: container.sessions, learn: container.learn, settings: container.settings, router: router)
     }
 
     @Test func dailyContinueOpensNextUnfinishedStep() async throws {

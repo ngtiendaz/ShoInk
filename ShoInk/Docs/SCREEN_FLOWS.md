@@ -13,7 +13,7 @@
 
 | Tab | Vai trò | Phase 1 (mock) làm gì |
 |---|---|---|
-| **Daily** 毎日 (đổi tên từ Today) | Tổng quan hôm nay: phần đang dở, nhiệm vụ hôm nay, từ mới, câu mới, chuỗi ngày học. Nút **Continue** đưa về đúng phần đang làm. | Header 毎日 + thanh **3 bước** (New word → Write → Copy), nút "Continue: <bước kế>" / "See today's seal", thẻ Từ, thẻ Câu. Streak gọn trong header, cùng dòng "Daily session · N min" ("· 🔥 N-day streak", ẩn khi 0). (2026-12-06: bỏ hàng "N words due" và thẻ lịch con dấu.) |
+| **Daily** 毎日 (đổi tên từ Today) | Tổng quan hôm nay: phần đang dở, nhiệm vụ hôm nay, từ mới, câu mới, chuỗi ngày học. Nút **Continue** đưa về đúng phần đang làm. | Header 毎日 + thanh **3 bước** (New word → Write → Copy), nút "Continue: <bước kế>" / "See today's seal", thẻ Từ + thẻ Câu (bản gọn, chạm cả thẻ — bỏ nút "Learn & write" / "Copy it out"), mục **Recent** (bộ từ Learn học gần đây / đang dở, tối đa 3, mới nhất trước; chạm → Deck trong tab Learn; ẩn khi chưa học bộ nào). Streak trong header, cùng dòng "Daily session · N min": chỉ 🔥 + số ngày — lửa sáng khi hôm nay đủ 3 bước, xám khi chưa. (2026-12-06: bỏ hàng "N words due" và thẻ lịch con dấu.) |
 | **Learn** 学ぶ (mới, icon `square.stack`) | Học theo **bộ từ** (deck): **Flashcards** + **Quiz** trắc nghiệm 4 đáp án (chốt 2026-12-06, B15). Không thuộc phiên, chưa nối SRS. | Tổng quan known/learning/new + danh sách bộ → Deck detail → Flashcards / Quiz. Spec: `LEARN_PLAN.md`. |
 | **Notebook** | Kho tra cứu & lưu trữ (từ, ký tự, câu; tìm kiếm; chi tiết; "Learn to write"). **Ôn tập (Review) nằm ở đây.** | Thứ tự (2026-12-06): ô tìm kiếm → 3 thẻ chọn mục (words / characters / phrases) → thẻ **`ReviewDueCard`** (chỉ hiện số: "N words due" nền Ai, hoặc "Nothing due" nền Paper; không liệt kê từ) — chạm cả thẻ push màn Review **trong stack Notebook**. |
 | **Journal** | Viết nhật ký. | Giữ nguyên. |
@@ -25,6 +25,7 @@ Mở app → tab Daily.
 
 - `DailySession.StepKind = newWord, write, copy`. Phiên **hoàn thành** (con dấu, streak) khi đủ 3 bước.
 - Viết xong / chép câu xong → đi tới bước chưa xong kế tiếp; đủ 3 bước → **Session complete** (fullScreenCover). Không còn "Continue to review".
+- **Màn ăn mừng streak** (2026-12-06): khi bước cuối **vừa** làm phiên đủ 3 bước (giữ chuỗi hôm nay), fullScreenCover hiện màn streak trước (lửa bật lên trên mặt trời, số ngày đếm N−1 → N, hàng 7 ngày với ô hôm nay sáng sau cùng, "Streak kept!", nút Continue) rồi mới sang Session complete. Mở lại bằng "See today's seal" ở Daily thì không hiện (`Router.continueSession(_:celebratesStreak:)`).
 - Review là **ôn tự do**, chỉ mở từ Notebook (Daily không còn lối vào Review từ 2026-12-06). Ôn xong chỉ cộng số liệu ngày (`recordActivity`: số từ ôn, số chữ viết) — **không đổi bước phiên, không mở Session complete**; "Done"/Close = pop về Notebook.
 
 ```mermaid

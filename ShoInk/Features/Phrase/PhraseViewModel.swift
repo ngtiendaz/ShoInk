@@ -60,6 +60,8 @@ final class PhraseViewModel {
     private var tracksSessionProgress = false
     /// Phiên hôm nay sau khi chép xong câu — để nút "đi tiếp" biết bước kế.
     private var finishedSession: DailySession?
+    /// Lần chép này làm phiên hôm nay vừa đủ 3 bước → ăn mừng streak trước Session complete.
+    private var completedSessionNow = false
     private var advanceTask: Task<Void, Never>?
     private var isFinishing = false
 
@@ -239,7 +241,7 @@ final class PhraseViewModel {
     /// Đi tới bước chưa xong kế tiếp (đã xong thì bỏ qua); đủ 3 bước → Session complete (SCREEN_FLOWS §7 #2, #3).
     func continueSession() {
         guard let finishedSession else { return }
-        router.continueSession(finishedSession)
+        router.continueSession(finishedSession, celebratesStreak: completedSessionNow)
     }
 
     func backToDaily() {
@@ -293,7 +295,9 @@ final class PhraseViewModel {
             switch source {
             case .phrase:
                 if content.isTodaysPhrase {
-                    try await sessions.updateStep(.copy, status: .done, progress: count, on: now())
+                    let wasComplete = try await sessions.session(on: now()).isComplete
+                    let updated = try await sessions.updateStep(.copy, status: .done, progress: count, on: now())
+                    completedSessionNow = !wasComplete && updated.isComplete
                 }
                 result = content.isTodaysPhrase ? .todaysPhrase(next: nil) : .otherPhrase
             case .journalEntry(let id):

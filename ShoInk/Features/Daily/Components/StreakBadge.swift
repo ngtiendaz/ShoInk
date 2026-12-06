@@ -1,28 +1,34 @@
 import SwiftUI
 
-/// Daily › streak gọn trong header Ai (thay thẻ lịch con dấu, 2026-12-06): "· 🔥 5-day streak" cùng dòng
-/// "Daily session · 15 min". Ngọn lửa Shu light, chữ Washi để nổi hơn chữ Mist bên cạnh.
+/// Daily › streak gọn trong header Ai, cùng dòng "Daily session · 15 min": chỉ ngọn lửa + số ngày (2026-12-06).
+/// - Hôm nay đã đủ 3 bước (giữ chuỗi): lửa Shu light, số Washi.
+/// - Chưa xong hoặc chưa học gì: lửa và số xám (Mist).
 /// Kiểu chữ lấy từ dòng chứa nó (`.shoTextStyle(.uiCaption)`).
 struct StreakBadge: View {
     let days: Int
+    /// Hôm nay đã có con dấu (phiên đủ 3 bước).
+    let isActiveToday: Bool
 
     var body: some View {
-        HStack(spacing: Spacing.xxs) {
-            Text(verbatim: "·")
-                .foregroundStyle(Color.sho.textOnBrandSecondary)
+        HStack(spacing: Spacing.xxxs) {
             Image(systemName: "flame.fill")
-                .foregroundStyle(Color.sho.motifSunOnBrand)
-            Text("\(days)-day streak")
-                .foregroundStyle(Color.sho.textOnBrand)
+                .foregroundStyle(isActiveToday ? Color.sho.motifSunOnBrand : Color.sho.textOnBrandSecondary)
+            Text(days, format: .number)
+                .monospacedDigit()
+                .foregroundStyle(isActiveToday ? Color.sho.textOnBrand : Color.sho.textOnBrandSecondary)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("\(days)-day streak"))
+        .accessibilityValue(isActiveToday ? Text("Today's seal earned") : Text("Not yet today"))
     }
 }
 
 #Preview {
-    StreakBadge(days: 5)
-        .shoTextStyle(.uiCaption)
-        .padding()
-        .background(Color.sho.bgBrand)
+    VStack(spacing: Spacing.md) {
+        StreakBadge(days: 5, isActiveToday: true)
+        StreakBadge(days: 4, isActiveToday: false)
+    }
+    .shoTextStyle(.uiCaption)
+    .padding()
+    .background(Color.sho.bgBrand)
 }

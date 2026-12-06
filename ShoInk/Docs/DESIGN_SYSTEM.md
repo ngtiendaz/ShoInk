@@ -52,6 +52,7 @@ Tên token SwiftUI gợi ý: `Color.sho.<camelCase>` (đã đặt sẵn trong co
 | JP/Sentence | Shippori Mincho Medium | 18/30 | 0 |
 | Kanji/Hero | Klee One SemiBold | 62/68 | 0 |
 | Kanji/Card | Klee One SemiBold | 50/58 | 0 |
+| Kanji/Card Compact | Klee One SemiBold | 40/46 | 0 |
 | Kanji/Tile | Klee One Regular | 28/34 | 0 |
 | Kanji/List | Klee One Regular | 22/28 | 0 |
 | Kana/Reading | Klee One Regular | 14/20 | +30% |
@@ -147,7 +148,10 @@ Line icon 24, nét 1.8, đầu bo tròn (Figma: trang Assets, 19 icon). Trong co
   - **Bottom sheet chi tiết từ** (Notebook) dùng Bottom Sheet ở trên. Thẻ đầu: trái = chip loại từ · cấp (+ chip learning/known), romaji UI/Caption, nghĩa UI/Body Large, nút tròn Surface 44 (Listen, Save); phải = chữ Nhật có furigana (Kanji/Card 50, từ > 3 chữ dùng Kanji/Answer 30). Dưới: Characters (Character Tile, lưới 4 cột), Example (thẻ phẳng), đáy: Button Primary L "Learn to write".
   - **Me** có tiêu đề `BrandHeader("私", "Me", .plain)` + mặt trời Sun tint như Journal.
   - ~~**Seal Calendar Card**~~ — bỏ khỏi Daily 2026-12-06 (logic `Logic/SealCalendar` + component Calendar Day giữ lại để dùng sau).
-  - **Streak Badge** (Daily, 2026-12-06): trong header Ai, cùng dòng "Daily session · N min": "· " Mist + `flame.fill` Shu light + "N-day streak" Washi, UI/Caption; ẩn khi streak = 0.
+  - **Streak Badge** (Daily, 2026-12-06): trong header Ai, cùng dòng "Daily session · N min": chỉ `flame.fill` + số ngày, UI/Caption. Hôm nay đủ 3 bước → lửa Shu light + số Washi; chưa → cả hai Mist (xám).
+  - **Word of the Day Card / Phrase of the Day Card** bản gọn (2026-12-06): chạm cả thẻ, chevron góc dưới phải, không nút. Word: padding 18, chữ Kanji/Card Compact 40/46. Phrase: padding Brand Card 18/20, câu dọc chia đều cột tối đa 4 chữ.
+  - **Recent Deck Row** (Daily › Recent): thẻ phẳng padding 14 — tên Nhật JP/Title + tên Anh + chip cấp, thanh tiến độ + "N / M known", chevron.
+  - **Streak Celebration** (màn trước Session complete): nền Ai, mặt trời Shu 200 thở nhẹ, lửa Washi 88 phóng lên (spring), số Kanji/Hero đếm lên, 7 ô ngày 34 (con dấu = Shu light + lửa), "Streak kept!" UI/Title. Reduce Motion: hiện thẳng trạng thái cuối.
 - **Brand Header** (cập nhật 2026-12-04: mặt trời `.brand` đổi thành 150, lòi phải 50, đỉnh cao hơn safe area 18 — cùng vị trí với mặt trời Sun tint của Notebook / Journal / Me; 2026-12-06: streak quay lại header dạng Streak Badge, bỏ thẻ lịch con dấu) (cập nhật 2026-12-03): nền Ai + shippo Washi 7% tự kéo lên dưới status bar (cả trong ScrollView), eyebrow UI/Eyebrow Kin, JP/Display, EN UI/Subtitle Mist, mặt trời 132 neo cạnh hàng tiêu đề (không đè hàng "streak"). Kiểu `.plain` dùng JP/Screen Title 40.
 - **Ghép sẵn**: Top Bar, Brand Header, Word Card, Phrase Card (chữ dọc), Journal Card, Info Note, Stat Card, List Row, Word Row, Settings Row, Selectable Word, Character Tile, Stroke Order Tile, Writing Pad (田字格: kẻ ô, nét mờ, mực, gợi ý nét kế), Manuscript Cell (原稿用紙), Tool Pill, Text Area, Kamon Emblem.
 

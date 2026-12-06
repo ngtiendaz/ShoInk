@@ -67,6 +67,10 @@ extension ShoTextStyle {
     static let kanjiCard = ShoTextStyle(
         fontName: FontName.kleeSemiBold, size: 50, lineHeight: 58, trackingPercent: 0, uppercased: false,
         relativeTo: nil)
+    /// Chữ của thẻ gọn (Daily › Word of the day, 2026-12-06).
+    static let kanjiCardCompact = ShoTextStyle(
+        fontName: FontName.kleeSemiBold, size: 40, lineHeight: 46, trackingPercent: 0, uppercased: false,
+        relativeTo: nil)
     static let kanjiTile = ShoTextStyle(
         fontName: FontName.kleeRegular, size: 28, lineHeight: 34, trackingPercent: 0, uppercased: false,
         relativeTo: nil)
@@ -216,7 +220,7 @@ extension ShoTextStyle {
 
     static let all: [(name: String, style: ShoTextStyle)] = [
         ("JP/Display", .jpDisplay), ("JP/Title", .jpTitle), ("JP/Phrase", .jpPhrase), ("JP/Sentence", .jpSentence),
-        ("Kanji/Hero", .kanjiHero), ("Kanji/Card", .kanjiCard), ("Kanji/Tile", .kanjiTile), ("Kanji/List", .kanjiList),
+        ("Kanji/Hero", .kanjiHero), ("Kanji/Card", .kanjiCard), ("Kanji/Card Compact", .kanjiCardCompact), ("Kanji/Tile", .kanjiTile), ("Kanji/List", .kanjiList),
         ("Kana/Reading", .kanaReading), ("UI/Title", .uiTitle), ("UI/Headline", .uiHeadline),
         ("UI/Body Large", .uiBodyLarge), ("UI/Body", .uiBody), ("UI/Body Strong", .uiBodyStrong),
         ("UI/Button", .uiButton), ("UI/Callout", .uiCallout), ("UI/Caption", .uiCaption),

@@ -3,7 +3,7 @@ import Foundation
 
 /// Chỉ bản DEBUG: mở thẳng một màn khi khởi động, để chụp màn hình / kiểm tra nhanh.
 /// `xcrun simctl launch <device> Daz.ShoInk -ShoInkScreen word`
-/// Giá trị: onboarding, signIn, daily, learn, deck, flashcards, quiz, word, writing, phrase, notebook, review, sessionComplete,
+/// Giá trị: onboarding, signIn, daily, learn, deck, flashcards, quiz, word, writing, phrase, notebook, review, sessionComplete, streak,
 /// journal, journalNew, journalEntry, journalCopy, me, credits.
 enum DebugLaunch {
     static var screen: String? {
@@ -41,6 +41,14 @@ enum DebugLaunch {
         case "writing": session.map { router.open(.writing(wordId: $0.wordId), in: .daily) }
         case "phrase": session.map { router.open(.phrase(id: $0.phraseId), in: .daily) }
         case "sessionComplete": router.isSessionCompletePresented = true
+        case "streak":
+            // Đánh dấu đủ 3 bước hôm nay rồi mở như vừa xong bước cuối.
+            for kind in DailySession.StepKind.allCases {
+                _ = try? await container.sessions.updateStep(kind, status: .done, progress: nil, on: .now)
+            }
+            if let done = try? await container.sessions.session(on: .now) {
+                router.continueSession(done, celebratesStreak: true)
+            }
         case "journalNew": router.open(.journalNew, in: .journal)
         case "journalEntry": firstEntry.map { router.open(.journalEntry(id: $0.id), in: .journal) }
         case "journalCopy": firstEntry.map { router.open(.journalCopy(entryId: $0.id), in: .journal) }

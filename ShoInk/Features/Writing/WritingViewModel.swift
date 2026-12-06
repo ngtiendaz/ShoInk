@@ -264,7 +264,9 @@ final class WritingViewModel {
         defer { isFinishing = false }
         finishError = nil
         do {
+            var wasComplete = false
             if content.isTodaysWord {
+                wasComplete = try await sessions.session(on: now()).isComplete
                 try await sessions.updateStep(.write, status: .done, progress: nil, on: now())
             }
             // Phase 1: replaced by StrokeMatcher (C4) — độ chính xác giả (StrokeCheckPlaceholder).
@@ -273,7 +275,8 @@ final class WritingViewModel {
                 strokeAccuracy: StrokeCheckPlaceholder.accuracy, on: now())
             if content.isTodaysWord {
                 // Sang bước chưa xong kế tiếp (thường là Copy; bỏ qua bước đã xong) — SCREEN_FLOWS §7 #2.
-                router.continueSession(session)
+                // Vừa đủ 3 bước (trước đó chưa) → ăn mừng streak trước Session complete.
+                router.continueSession(session, celebratesStreak: !wasComplete && session.isComplete)
             } else {
                 router.pop()
             }

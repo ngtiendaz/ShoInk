@@ -22,6 +22,12 @@ final class MockLearnRepository: LearnRepository {
             uniquingKeysWith: { first, _ in first })
     }
 
+    func lastStudied(for wordIds: [Word.ID]) async throws -> [Word.ID: Date] {
+        Dictionary(
+            wordIds.compactMap { id in database.studyProgress[id].map { (id, $0.updatedAt) } },
+            uniquingKeysWith: { first, _ in first })
+    }
+
     func record(_ outcome: StudyOutcome, for wordId: Word.ID, at date: Date) async throws -> StudyStatus {
         guard database.words[wordId] != nil else { throw AppError.notFound }
         let current = database.studyProgress[wordId]?.status ?? .new

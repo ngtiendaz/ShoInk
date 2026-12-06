@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// Thẻ "Phrase of the day" trên Daily (Main.dc.html): nền Ai (Brand Card, không mặt trời), câu viết dọc
-/// (縦書き) bên trái, overline Kin, nghĩa, loại câu · giải thích, nút "Copy it out", con dấu 句 (đã chép → 完).
+/// Thẻ "Phrase of the day" trên Daily — bản gọn (2026-12-06): nền Ai (Brand Card, không mặt trời), câu viết dọc
+/// (縦書き) bên trái, overline Kin, nghĩa, loại câu · giải thích, con dấu 句 (đã chép → 完).
+/// Chạm cả thẻ để chép câu (bỏ nút "Copy it out").
 struct PhraseOfTheDayCard: View {
     let text: String
     let meaning: String
@@ -12,11 +13,18 @@ struct PhraseOfTheDayCard: View {
     let onCopy: () -> Void
 
     var body: some View {
-        ShoBrandCard(padding: .brandCardLarge, cornerRadius: Radius.lg, sun: nil) {
-            HStack(alignment: .top, spacing: Spacing.lg) {
+        Button(action: onCopy) { card }
+            .buttonStyle(ShoPressableButtonStyle())
+            .accessibilityElement(children: .combine)
+            .accessibilityHint(Text("Copy this phrase by hand"))
+    }
+
+    private var card: some View {
+        ShoBrandCard(padding: .brandCard, cornerRadius: Radius.lg, sun: nil) {
+            HStack(alignment: .top, spacing: Spacing.md) {
                 VerticalPhrase(text: text)
 
-                VStack(alignment: .leading, spacing: Spacing.xsPlus) {
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Text("Phrase of the day")
                         .shoTextStyle(.uiOverline)
                         .foregroundStyle(Color.sho.textGold)
@@ -25,15 +33,13 @@ struct PhraseOfTheDayCard: View {
                     Text(verbatim: meaning)
                         .shoTextStyle(.uiBodyMedium)
                         .foregroundStyle(Color.sho.textOnBrand)
+                        .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                     kindLine
                         .shoTextStyle(.uiCallout)
                         .foregroundStyle(Color.sho.textOnBrandSecondary)
+                        .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: Spacing.xs)
-                    ShoButton(
-                        "Copy it out", style: .outlineOnBrand, size: .small, textStyle: .uiCallout,
-                        trailingIcon: .next, action: onCopy)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -42,6 +48,11 @@ struct PhraseOfTheDayCard: View {
             HankoSeal(
                 isCopied ? "完" : "句", variant: .onBrand, size: .small,
                 accessibilityLabel: isCopied ? "Phrase copied" : nil)
+                .padding(Spacing.md)
+        }
+        .overlay(alignment: .bottomTrailing) {
+            ShoIconView(.forward, size: ShoSize.iconSmall)
+                .foregroundStyle(Color.sho.textOnBrandSecondary)
                 .padding(Spacing.md)
         }
     }
@@ -65,10 +76,14 @@ struct PhraseOfTheDayCard: View {
 private struct VerticalPhrase: View {
     let text: String
 
+    /// Chia đều các cột (vd. 6 chữ → 2 cột × 3) để thẻ thấp và cân.
     private var columns: [String] {
         let characters = Array(text)
-        return stride(from: 0, to: characters.count, by: Metrics.maxPerColumn).map {
-            String(characters[$0..<min($0 + Metrics.maxPerColumn, characters.count)])
+        guard !characters.isEmpty else { return [] }
+        let columnCount = (characters.count + Metrics.maxPerColumn - 1) / Metrics.maxPerColumn
+        let perColumn = (characters.count + columnCount - 1) / columnCount
+        return stride(from: 0, to: characters.count, by: perColumn).map {
+            String(characters[$0..<min($0 + perColumn, characters.count)])
         }
     }
 
@@ -85,8 +100,8 @@ private struct VerticalPhrase: View {
     }
 
     private enum Metrics {
-        /// Quá 7 chữ thì sang cột mới để thẻ không quá cao (~28pt/chữ).
-        static let maxPerColumn = 7
+        /// Tối đa 4 chữ một cột (~24pt/chữ) để thẻ gọn.
+        static let maxPerColumn = 4
     }
 }
 

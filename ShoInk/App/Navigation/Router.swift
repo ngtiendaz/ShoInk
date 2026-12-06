@@ -7,6 +7,8 @@ final class Router {
     var selectedTab: AppTab = .daily
     /// 7 · Session complete trình bày toàn màn hình (fullScreenCover) từ bất kỳ đâu (SCREEN_FLOWS §7 #4).
     var isSessionCompletePresented = false
+    /// Màn ăn mừng streak hiện trước Session complete — chỉ khi vừa xong bước cuối hôm nay (giữ được chuỗi).
+    private(set) var celebratesStreak = false
     private var paths: [AppTab: [Route]] = [:]
 
     func path(for tab: AppTab) -> Binding<[Route]> {
@@ -58,6 +60,7 @@ final class Router {
         paths = [:]
         selectedTab = .daily
         isSessionCompletePresented = false
+        celebratesStreak = false
     }
 
     // MARK: Phiên học hằng ngày
@@ -65,7 +68,9 @@ final class Router {
     /// Đi tới **bước chưa xong kế tiếp** của phiên hôm nay (SCREEN_FLOWS §7 #2–#5), từ bất kỳ màn nào: các bước
     /// mở trong stack Daily (Back về Daily); đủ 3 bước → về Daily rồi mở Session complete toàn màn hình.
     /// Ôn tập không thuộc phiên — mở riêng từ Notebook (`Route.review`).
-    func continueSession(_ session: DailySession) {
+    /// - Parameter celebratesStreak: `true` khi phiên **vừa** đủ 3 bước (màn bước cuối gọi) → hiện màn ăn mừng
+    ///   streak trước Session complete; mở lại từ Daily ("See today's seal") thì không.
+    func continueSession(_ session: DailySession, celebratesStreak: Bool = false) {
         switch session.currentStep {
         case .newWord:
             open(.word(id: session.wordId), in: .daily)
@@ -77,13 +82,20 @@ final class Router {
         case nil:
             paths[.daily] = []
             selectedTab = .daily
+            self.celebratesStreak = celebratesStreak
             isSessionCompletePresented = true
         }
+    }
+
+    /// Xong màn ăn mừng streak → sang Session complete (cùng fullScreenCover).
+    func finishStreakCelebration() {
+        celebratesStreak = false
     }
 
     /// Đóng Session complete: về Daily (màn gốc).
     func dismissSessionComplete() {
         isSessionCompletePresented = false
+        celebratesStreak = false
         paths[.daily] = []
         selectedTab = .daily
     }
@@ -91,6 +103,7 @@ final class Router {
     /// Đóng Session complete rồi mở một màn ở tab khác (vd. Journal › New entry).
     func dismissSessionComplete(thenOpen route: Route, in tab: AppTab) {
         isSessionCompletePresented = false
+        celebratesStreak = false
         paths[.daily] = []
         open(route, in: tab)
     }

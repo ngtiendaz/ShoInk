@@ -57,6 +57,30 @@ struct RouterSessionTests {
         #expect(router.isAtRoot(.daily))
     }
 
+    @Test func justCompletedSessionCelebratesStreakFirst() {
+        let router = Router()
+        router.continueSession(Self.session(done: Set(DailySession.StepKind.allCases)), celebratesStreak: true)
+        #expect(router.isSessionCompletePresented)
+        #expect(router.celebratesStreak)
+        router.finishStreakCelebration()
+        #expect(!router.celebratesStreak)
+        #expect(router.isSessionCompletePresented)
+    }
+
+    @Test func reopeningSealFromDailyDoesNotCelebrate() {
+        let router = Router()
+        router.continueSession(Self.session(done: Set(DailySession.StepKind.allCases)))
+        #expect(router.isSessionCompletePresented)
+        #expect(!router.celebratesStreak)
+    }
+
+    @Test func dismissSessionCompleteClearsCelebration() {
+        let router = Router()
+        router.continueSession(Self.session(done: Set(DailySession.StepKind.allCases)), celebratesStreak: true)
+        router.dismissSessionComplete()
+        #expect(!router.celebratesStreak)
+    }
+
     @Test func dismissSessionCompleteReturnsToDailyRoot() {
         let router = Router()
         router.open(.word(id: "w"), in: .daily)

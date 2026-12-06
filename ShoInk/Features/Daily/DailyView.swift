@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// 1 · Daily (Main.dc.html, trước gọi Today) — header Ai "毎日 Daily" + dòng phiên/streak + tiến độ phiên 3 bước,
-/// nút Continue, thẻ từ, thẻ câu. (2026-12-06: bỏ hàng Review — ôn ở Notebook; lịch con dấu thay bằng streak gọn
-/// trong header.)
+/// 1 · Daily (Main.dc.html, trước gọi Today) — header Ai "毎日 Daily" + dòng phiên/streak (🔥 N) + tiến độ phiên 3 bước,
+/// nút Continue, thẻ từ + thẻ câu (gọn, chạm cả thẻ), mục "Recent" (bộ Learn học gần đây; ẩn khi chưa có).
+/// (2026-12-06: bỏ hàng Review — ôn ở Notebook; bỏ lịch con dấu.)
 struct DailyView: View {
     @State private var viewModel: DailyViewModel
 
@@ -50,6 +50,10 @@ struct DailyView: View {
                         explanation: content.phraseExplanation,
                         isCopied: content.isPhraseCopied,
                         onCopy: viewModel.copyPhrase)
+                    if !content.recent.isEmpty {
+                        recent(content.recent)
+                            .padding(.top, Spacing.md)
+                    }
                 }
                 .padding(.horizontal, Spacing.screen)
                 .padding(.top, Spacing.lg)
@@ -59,6 +63,20 @@ struct DailyView: View {
         .scrollIndicators(.hidden)
         .shoRefreshable(tone: .onBrand) { await viewModel.load() }
         .readsScreenSafeArea()
+    }
+
+    private func recent(_ decks: [DailyViewModel.RecentDeck]) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            SectionHeader("Recent")
+            ForEach(decks) { deck in
+                RecentDeckRow(
+                    japanese: deck.japanese, title: deck.title, level: deck.level,
+                    knownCount: deck.item.knownCount, wordCount: deck.item.wordCount, progress: deck.item.progress
+                ) {
+                    viewModel.openDeck(deck)
+                }
+            }
+        }
     }
 
     private func header(_ content: DailyViewModel.Content) -> some View {
@@ -72,9 +90,7 @@ struct DailyView: View {
                 HStack(spacing: Spacing.xs) {
                     Text("Daily session · \(content.sessionMinutes) min")
                         .foregroundStyle(Color.sho.textOnBrandSecondary)
-                    if content.streak > 0 {
-                        StreakBadge(days: content.streak)
-                    }
+                    StreakBadge(days: content.streak, isActiveToday: content.isStreakActiveToday)
                 }
                 .shoTextStyle(.uiCaption)
                 SessionProgress(titles: ["New word", "Write", "Copy"], states: content.stepStates)
