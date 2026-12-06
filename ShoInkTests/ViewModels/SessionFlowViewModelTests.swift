@@ -20,7 +20,7 @@ struct SessionFlowViewModelTests {
 
     private func dailyViewModel() -> DailyViewModel {
         DailyViewModel(
-            words: container.words, phrases: container.phrases, reviews: container.reviews,
+            words: container.words, phrases: container.phrases,
             sessions: container.sessions, settings: container.settings, router: router)
     }
 

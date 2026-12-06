@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// 1 · Daily (Main.dc.html, trước gọi Today) — header Ai "毎日 Daily" + tiến độ phiên 3 bước, nút Continue, thẻ từ,
-/// thẻ câu, dòng "N words due" (mở Review ở Notebook), lịch con dấu.
+/// 1 · Daily (Main.dc.html, trước gọi Today) — header Ai "毎日 Daily" + dòng phiên/streak + tiến độ phiên 3 bước,
+/// nút Continue, thẻ từ, thẻ câu. (2026-12-06: bỏ hàng Review — ôn ở Notebook; lịch con dấu thay bằng streak gọn
+/// trong header.)
 struct DailyView: View {
     @State private var viewModel: DailyViewModel
 
@@ -49,11 +50,6 @@ struct DailyView: View {
                         explanation: content.phraseExplanation,
                         isCopied: content.isPhraseCopied,
                         onCopy: viewModel.copyPhrase)
-                    ListRow(
-                        "Review", icon: .review, value: "\(content.dueCount) words due", showsChevron: true,
-                        action: viewModel.openReview)
-                    SealCalendarCard(calendar: content.sealCalendar, streak: content.streak)
-                        .padding(.top, Spacing.xs)
                 }
                 .padding(.horizontal, Spacing.screen)
                 .padding(.top, Spacing.lg)
@@ -73,10 +69,14 @@ struct DailyView: View {
             style: .brand
         ) {
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                // Streak hiện ở thẻ lịch con dấu cuối màn (mặt trời header nằm chỗ góc phải dòng này).
-                Text("Daily session · \(content.sessionMinutes) min")
+                HStack(spacing: Spacing.xs) {
+                    Text("Daily session · \(content.sessionMinutes) min")
+                        .foregroundStyle(Color.sho.textOnBrandSecondary)
+                    if content.streak > 0 {
+                        StreakBadge(days: content.streak)
+                    }
+                }
                 .shoTextStyle(.uiCaption)
-                .foregroundStyle(Color.sho.textOnBrandSecondary)
                 SessionProgress(titles: ["New word", "Write", "Copy"], states: content.stepStates)
             }
         }

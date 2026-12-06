@@ -13,7 +13,7 @@
 
 | Tab | Vai trò | Phase 1 (mock) làm gì |
 |---|---|---|
-| **Daily** 毎日 (đổi tên từ Today) | Tổng quan hôm nay: phần đang dở, nhiệm vụ hôm nay, từ mới, câu mới, chuỗi ngày học. Nút **Continue** đưa về đúng phần đang làm. | Header 毎日 + thanh **3 bước** (New word → Write → Copy), nút "Continue: <bước kế>" / "See today's seal", thẻ Từ, thẻ Câu, hàng "N words due" (→ Review trong Notebook), lịch con dấu + streak. |
+| **Daily** 毎日 (đổi tên từ Today) | Tổng quan hôm nay: phần đang dở, nhiệm vụ hôm nay, từ mới, câu mới, chuỗi ngày học. Nút **Continue** đưa về đúng phần đang làm. | Header 毎日 + thanh **3 bước** (New word → Write → Copy), nút "Continue: <bước kế>" / "See today's seal", thẻ Từ, thẻ Câu. Streak gọn trong header, cùng dòng "Daily session · N min" ("· 🔥 N-day streak", ẩn khi 0). (2026-12-06: bỏ hàng "N words due" và thẻ lịch con dấu.) |
 | **Learn** 学ぶ (mới, icon `square.stack`) | Học theo **bộ từ** (deck): **Flashcards** + **Quiz** trắc nghiệm 4 đáp án (chốt 2026-12-06, B15). Không thuộc phiên, chưa nối SRS. | Tổng quan known/learning/new + danh sách bộ → Deck detail → Flashcards / Quiz. Spec: `LEARN_PLAN.md`. |
 | **Notebook** | Kho tra cứu & lưu trữ (từ, ký tự, câu; tìm kiếm; chi tiết; "Learn to write"). **Ôn tập (Review) nằm ở đây.** | Thứ tự (2026-12-06): ô tìm kiếm → 3 thẻ chọn mục (words / characters / phrases) → thẻ **`ReviewDueCard`** (chỉ hiện số: "N words due" nền Ai, hoặc "Nothing due" nền Paper; không liệt kê từ) — chạm cả thẻ push màn Review **trong stack Notebook**. |
 | **Journal** | Viết nhật ký. | Giữ nguyên. |
@@ -25,7 +25,7 @@ Mở app → tab Daily.
 
 - `DailySession.StepKind = newWord, write, copy`. Phiên **hoàn thành** (con dấu, streak) khi đủ 3 bước.
 - Viết xong / chép câu xong → đi tới bước chưa xong kế tiếp; đủ 3 bước → **Session complete** (fullScreenCover). Không còn "Continue to review".
-- Review là **ôn tự do**, chỉ mở từ Notebook (hoặc hàng "N words due" ở Daily, mở Notebook › Review). Ôn xong chỉ cộng số liệu ngày (`recordActivity`: số từ ôn, số chữ viết) — **không đổi bước phiên, không mở Session complete**; "Done"/Close = pop về Notebook.
+- Review là **ôn tự do**, chỉ mở từ Notebook (Daily không còn lối vào Review từ 2026-12-06). Ôn xong chỉ cộng số liệu ngày (`recordActivity`: số từ ôn, số chữ viết) — **không đổi bước phiên, không mở Session complete**; "Done"/Close = pop về Notebook.
 
 ```mermaid
 flowchart TD
@@ -45,7 +45,6 @@ flowchart TD
     SC -- "Back to Daily" --> Daily
     SC -- "Write a journal entry" --> Journal
 
-    Daily -- "hàng 'N words due'" --> RN
     Notebook -- "thẻ ReviewDueCard" --> RN["Review (push trong stack Notebook)"]
     RN -- "Done / Close (pop)" --> Notebook
     Notebook -- "chạm từ / ký tự" --> Sheet["Sheet chi tiết"] -- "Learn to write" --> W2["Writing (stack Notebook)"]

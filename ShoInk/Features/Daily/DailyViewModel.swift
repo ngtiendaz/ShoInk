@@ -1,7 +1,8 @@
 import Foundation
 import Observation
 
-/// 1 · Daily (trước gọi Today) — tổng quan hôm nay: phiên 3 bước, từ của ngày, câu của ngày, số từ cần ôn.
+/// 1 · Daily (trước gọi Today) — tổng quan hôm nay: phiên 3 bước + streak (trong header), từ của ngày, câu của ngày.
+/// Ôn tập (Review) chỉ mở từ Notebook (bỏ khỏi Daily, 2026-12-06).
 @Observable @MainActor
 final class DailyViewModel {
     struct Content {
@@ -21,9 +22,6 @@ final class DailyViewModel {
         let phraseKind: LocalizedStringResource
         let phraseExplanation: String
         let isPhraseCopied: Bool
-        let dueCount: Int
-        /// Lịch con dấu tháng này (cuối màn).
-        let sealCalendar: SealCalendar
     }
 
     enum ViewState {
@@ -37,25 +35,21 @@ final class DailyViewModel {
 
     private let words: any WordRepository
     private let phrases: any PhraseRepository
-    private let reviews: any ReviewRepository
     private let sessions: any SessionRepository
     private let settings: any SettingsRepository
     private let router: Router
-    private let calendar: Calendar
     private let now: () -> Date
 
     init(
-        words: any WordRepository, phrases: any PhraseRepository, reviews: any ReviewRepository,
+        words: any WordRepository, phrases: any PhraseRepository,
         sessions: any SessionRepository, settings: any SettingsRepository, router: Router,
-        calendar: Calendar = .current, now: @escaping () -> Date = { .now }
+        now: @escaping () -> Date = { .now }
     ) {
         self.words = words
         self.phrases = phrases
-        self.reviews = reviews
         self.sessions = sessions
         self.settings = settings
         self.router = router
-        self.calendar = calendar
         self.now = now
     }
 
@@ -71,9 +65,7 @@ final class DailyViewModel {
             let characters = try await words.characters(word.characters)
             let phrase = try await phrases.phrase(id: session.phraseId)
             let streak = try await sessions.streak(asOf: date)
-            let due = try await reviews.dueCards(on: date)
             let userSettings = try await settings.settings()
-            let history = try await sessions.history()
 
             self.session = session
             state = .loaded(
@@ -91,9 +83,7 @@ final class DailyViewModel {
                     phraseMeaning: phrase.meanings.joined,
                     phraseKind: phrase.kind.title,
                     phraseExplanation: phrase.explanation.current ?? "",
-                    isPhraseCopied: session.step(.copy)?.status == .done,
-                    dueCount: due.count,
-                    sealCalendar: SealCalendar(containing: date, history: history, calendar: calendar)))
+                    isPhraseCopied: session.step(.copy)?.status == .done))
         } catch {
             state = .failed(error as? AppError ?? .unknown)
         }
@@ -113,11 +103,6 @@ final class DailyViewModel {
     func copyPhrase() {
         guard case .loaded(let content) = state else { return }
         router.push(.phrase(id: content.phrase.id))
-    }
-
-    /// Hàng "N words due": ôn tập nằm ở Notebook (không thuộc phiên) → mở Review trong stack Notebook.
-    func openReview() {
-        router.open(.review, in: .notebook)
     }
 
     // MARK: Helpers

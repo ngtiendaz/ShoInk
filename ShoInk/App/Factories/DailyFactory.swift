@@ -7,7 +7,6 @@ extension ScreenFactory {
             viewModel: DailyViewModel(
                 words: container.words,
                 phrases: container.phrases,
-                reviews: container.reviews,
                 sessions: container.sessions,
                 settings: container.settings,
                 router: container.router,
