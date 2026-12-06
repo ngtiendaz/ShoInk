@@ -1,6 +1,6 @@
 # ShoInk — Kế hoạch tab Learn 学ぶ (Flashcards + Quiz)
 
-Ngày: 2026-12-06 · Đợt **B15** · Nhánh `feature/B15_learn-flashcard-quiz` · Trạng thái: **đã code (2026-12-06), chờ duyệt** — build sạch, test Learn qua, đã chạy Simulator.
+Ngày: 2026-12-06 · Đợt **B15** · Nhánh `feature/phase_1_frontend` (đã merge từ `feature/B15_learn-flashcard-quiz`) · Trạng thái: **đã code (2026-12-06), chờ duyệt** — build sạch, test Learn qua, đã chạy Simulator.
 Chủ dự án chốt (2026-12-06): **chỉ làm 2 kiểu học — Flashcards và Quiz trắc nghiệm 4 đáp án**. Các kiểu khác (viết tay, ghép cặp, nghe, cloze, thứ tự nét…) để sau, xem §9.
 
 ## 1. Vai trò tab Learn (so với Daily và Review)
