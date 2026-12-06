@@ -14,7 +14,7 @@
 | Tab | Vai trò | Phase 1 (mock) làm gì |
 |---|---|---|
 | **Daily** 毎日 (đổi tên từ Today) | Tổng quan hôm nay: phần đang dở, nhiệm vụ hôm nay, từ mới, câu mới, chuỗi ngày học. Nút **Continue** đưa về đúng phần đang làm. | Header 毎日 + thanh **3 bước** (New word → Write → Copy), nút "Continue: <bước kế>" / "See today's seal", thẻ Từ, thẻ Câu, hàng "N words due" (→ Review trong Notebook), lịch con dấu + streak. |
-| **Learn** 学ぶ (mới, icon `square.stack`) | Nơi bắt đầu buổi học và chọn kiểu luyện (**kiểu học chốt sau**). | **Tab trống**: BrandHeader 学ぶ "Learn" + mặt trời + thẻ "Coming soon". Không ViewModel. |
+| **Learn** 学ぶ (mới, icon `square.stack`) | Học theo **bộ từ** (deck): **Flashcards** + **Quiz** trắc nghiệm 4 đáp án (chốt 2026-12-06, B15). Không thuộc phiên, chưa nối SRS. | Tổng quan known/learning/new + danh sách bộ → Deck detail → Flashcards / Quiz. Spec: `LEARN_PLAN.md`. |
 | **Notebook** | Kho tra cứu & lưu trữ (từ, ký tự, câu; tìm kiếm; chi tiết; "Learn to write"). **Ôn tập (Review) nằm ở đây.** | Đầu màn (trên 3 thẻ chọn mục): có thẻ đến hạn → card **"Due for review · N"** + nút **"Review now"**; không có → hàng **"Review · Nothing due"**. Cả hai push màn Review **trong stack Notebook**. |
 | **Journal** | Viết nhật ký. | Giữ nguyên. |
 | **Me** | JLPT, cài đặt, tài khoản. | Giữ nguyên. |
@@ -30,7 +30,7 @@ Mở app → tab Daily.
 ```mermaid
 flowchart TD
     Tabs["MainTabView (5 tab, stack riêng)"] --> Daily["Tab Daily"]
-    Tabs --> Learn["Tab Learn (trống)"]
+    Tabs --> Learn["Tab Learn (bộ từ → Flashcards / Quiz)"]
     Tabs --> Notebook["Tab Notebook"]
     Tabs --> Journal["Tab Journal"]
     Tabs --> Me["Tab Me"]

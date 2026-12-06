@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "anchorDate": "2026-12-01",
   "content": {
     "characters": [
@@ -1937,6 +1937,79 @@
           "る"
         ]
       }
+    ],
+    "decks": [
+      {
+        "id": "d-nature",
+        "japanese": "自然",
+        "titles": {
+          "en": "Nature"
+        },
+        "descriptions": {
+          "en": "Trees, mountains, rivers and water."
+        },
+        "wordIds": [
+          "w-ki",
+          "w-yama",
+          "w-kawa",
+          "w-mizu"
+        ]
+      },
+      {
+        "id": "d-everyday",
+        "japanese": "毎日",
+        "titles": {
+          "en": "Everyday"
+        },
+        "descriptions": {
+          "en": "People, places and words you use every day."
+        },
+        "wordIds": [
+          "w-hito",
+          "w-otona",
+          "w-ookii",
+          "w-kesa",
+          "w-eki",
+          "w-aruku",
+          "w-shizuka",
+          "w-ue"
+        ]
+      },
+      {
+        "id": "d-seasons",
+        "japanese": "季節",
+        "titles": {
+          "en": "Seasons & life"
+        },
+        "descriptions": {
+          "en": "Seasons, promises and the air around you."
+        },
+        "wordIds": [
+          "w-jinkou",
+          "w-kisetsu",
+          "w-yakusoku",
+          "w-kuuki",
+          "w-tsumetai"
+        ]
+      },
+      {
+        "id": "d-scenery",
+        "japanese": "風景",
+        "titles": {
+          "en": "Scenery"
+        },
+        "descriptions": {
+          "en": "Poetic words for light, shade and landscapes."
+        },
+        "wordIds": [
+          "w-komorebi",
+          "w-kokage",
+          "w-kawazoi",
+          "w-sanroku",
+          "w-kazan",
+          "w-ha"
+        ]
+      }
     ]
   },
   "user": {
@@ -2787,6 +2860,38 @@
         "addedToReview": false,
         "copiedByHand": true,
         "copiedAt": "2026-11-29T22:05:00Z"
+      }
+    ],
+    "studyProgress": [
+      {
+        "wordId": "w-ki",
+        "status": "known",
+        "updatedAt": "2026-11-29T09:10:00Z"
+      },
+      {
+        "wordId": "w-yama",
+        "status": "known",
+        "updatedAt": "2026-11-29T09:11:00Z"
+      },
+      {
+        "wordId": "w-kawa",
+        "status": "learning",
+        "updatedAt": "2026-11-29T09:12:00Z"
+      },
+      {
+        "wordId": "w-hito",
+        "status": "known",
+        "updatedAt": "2026-11-30T08:00:00Z"
+      },
+      {
+        "wordId": "w-eki",
+        "status": "learning",
+        "updatedAt": "2026-11-30T08:01:00Z"
+      },
+      {
+        "wordId": "w-kisetsu",
+        "status": "learning",
+        "updatedAt": "2026-11-30T08:02:00Z"
       }
     ]
   },

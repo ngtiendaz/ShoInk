@@ -20,6 +20,8 @@ enum ShoIcon: String, CaseIterable, Sendable {
     case info          // info.circle
     case search        // magnifyingglass
     case review        // arrow.counterclockwise (ôn tập — không còn là tab, 2026-12-04)
+    case flashcards    // rectangle.on.rectangle.angled (Learn › Flashcards, 2026-12-06)
+    case quiz          // checklist (Learn › Quiz, 2026-12-06)
 
     // Tab bar
     case tabDaily
@@ -46,6 +48,8 @@ enum ShoIcon: String, CaseIterable, Sendable {
         case .info: "info.circle"
         case .search: "magnifyingglass"
         case .review: "arrow.counterclockwise"
+        case .flashcards: "rectangle.on.rectangle.angled"
+        case .quiz: "checklist"
         case .tabDaily: "smallcircle.filled.circle"
         case .tabLearn: "square.stack"
         case .tabJournal: "pencil"

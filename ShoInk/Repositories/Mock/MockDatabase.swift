@@ -14,6 +14,7 @@ final class MockDatabase {
     private(set) var characters: [String: Kanji] = [:]
     private(set) var words: [Word.ID: Word] = [:]
     private(set) var phrases: [Phrase] = []
+    private(set) var decks: [Deck] = []
 
     // Dữ liệu người dùng (thay đổi được)
     var profile: UserProfile
@@ -22,6 +23,8 @@ final class MockDatabase {
     var history: [SessionSummary]
     var reviewCards: [ReviewCard]
     var journalEntries: [JournalEntry]
+    /// Trạng thái học ở tab Learn; từ không có bản ghi là `.new`.
+    var studyProgress: [Word.ID: StudyRecord]
 
     // Hành vi giả lập
     let translateDelay: Duration
@@ -47,6 +50,8 @@ final class MockDatabase {
         characters = Dictionary(uniqueKeysWithValues: dto.content.characters.map { ($0.character, mapper.kanji($0)) })
         words = Dictionary(uniqueKeysWithValues: dto.content.words.map { ($0.id, mapper.word($0)) })
         phrases = dto.content.phrases.map(mapper.phrase)
+        let wordIds = Set(words.keys)
+        decks = dto.content.decks.map { mapper.deck($0, knownWordIds: wordIds) }
 
         profile = mapper.profile(dto.user.profile)
         settings = mapper.settings(dto.user.settings)
@@ -54,10 +59,17 @@ final class MockDatabase {
         history = dto.user.sessionHistory.map(mapper.record).sorted { $0.date > $1.date }
         reviewCards = dto.user.reviewCards.map(mapper.card)
         journalEntries = dto.user.journalEntries.map(mapper.journal).sorted { $0.date > $1.date }
+        studyProgress = Dictionary(
+            dto.user.studyProgress.compactMap(mapper.studyRecord), uniquingKeysWith: { _, latest in latest })
 
         translateDelay = .milliseconds(dto.mockBehavior.translateDelayMs)
         signInDelay = .milliseconds(dto.mockBehavior.signInDelayMs)
         translationTemplate = mapper.translation(dto.mockBehavior.translateResult, date: today)
+    }
+
+    struct StudyRecord {
+        var status: StudyStatus
+        var updatedAt: Date
     }
 
     func isSameDay(_ lhs: Date, _ rhs: Date) -> Bool {
@@ -133,6 +145,18 @@ private struct MockMapper {
             kind: Phrase.Kind(rawValue: dto.kind) ?? .kotowaza, meanings: Localized(dto.meanings),
             explanation: Localized(dto.explanations), characters: dto.characters
         )
+    }
+
+    /// Bỏ id từ không có trong `words[]` (DATA_SCHEMA: mỗi id phải tồn tại).
+    func deck(_ dto: MockDataDTO.Deck, knownWordIds: Set<String>) -> Deck {
+        Deck(
+            id: dto.id, japanese: dto.japanese, title: Localized(dto.titles), summary: Localized(dto.descriptions),
+            wordIds: dto.wordIds.filter(knownWordIds.contains))
+    }
+
+    func studyRecord(_ dto: MockDataDTO.StudyProgress) -> (String, MockDatabase.StudyRecord)? {
+        guard let status = StudyStatus(rawValue: dto.status) else { return nil }
+        return (dto.wordId, MockDatabase.StudyRecord(status: status, updatedAt: shift.instant(dto.updatedAt)))
     }
 
     func profile(_ dto: MockDataDTO.Profile) -> UserProfile {

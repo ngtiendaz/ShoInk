@@ -16,6 +16,10 @@ final class MockWordRepository: WordRepository {
         ids.compactMap { database.words[$0] }
     }
 
+    func allWords() async throws -> [Word] {
+        database.words.values.sorted { $0.id < $1.id }
+    }
+
     func characters(_ characters: [String]) async throws -> [Kanji] {
         characters.map { character in
             database.characters[character]

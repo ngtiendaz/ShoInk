@@ -15,7 +15,7 @@ File gồm 3 phần, tương ứng 3 nơi dữ liệu sẽ nằm khi app chạy 
 - Ngày: `YYYY-MM-DD`; thời điểm: ISO-8601 UTC (`2026-12-01T08:00:00Z`).
 - **`anchorDate`** (`2026-12-01`) là "hôm nay" của bộ mock. Mock loader **dời mọi ngày** đi `(hôm nay − anchorDate)` ngày, để streak, thẻ đến hạn, lịch con dấu luôn trông như dữ liệu hiện tại.
 - Nội dung học đa ngôn ngữ là map theo mã ngôn ngữ: `"meanings": {"en": [...]}`, luôn có `en` (xem ARCHITECTURE §3.13). Chữ Nhật để nguyên, không dịch.
-- `schemaVersion` tăng khi đổi schema. **v2** (2026-12-03): `words[]` thêm `furigana[]`, bỏ `romaji`.
+- `schemaVersion` tăng khi đổi schema. **v2** (2026-12-03): `words[]` thêm `furigana[]`, bỏ `romaji`. **v3** (2026-12-06): thêm `content.decks[]`, `user.studyProgress[]`.
 
 ## `content` — nội dung học
 
@@ -46,6 +46,9 @@ File gồm 3 phần, tương ứng 3 nơi dữ liệu sẽ nằm khi app chạy 
 ### `phrases[]`
 `id`, `text` (4–12 ký tự), `reading`, `romaji` (lưu sẵn vì có tách từ: `nana korobi ya oki`), `kind` (`kotowaza` \| `yojijukugo` \| `quote`), `meanings`, `explanations` (theo ngôn ngữ), `characters`.
 
+### `decks[]` (từ v3, 2026-12-06 — tab Learn, `LEARN_PLAN.md`)
+`id` (`d-<slug>`), `japanese` (tên Nhật, vd. 自然), `titles {lang}`, `descriptions {lang}`, `wordIds[]` (≥ 4 từ, mỗi id phải có trong `words[]`). Cấp JLPT hiển thị **tính** từ các từ, không lưu.
+
 ## `user` — dữ liệu người dùng (sẽ lưu CloudKit)
 
 | Khối | Màn dùng | Nội dung |
@@ -54,6 +57,7 @@ File gồm 3 phần, tương ứng 3 nơi dữ liệu sẽ nằm khi app chạy 
 | `settings` | Me, Today, Writing, Journal | `jlptLevel`, `dailySessionMinutes`, `strokeChecking` (`gentle` \| `standard` \| `strict`), `morningReminder {enabled, time}`, `soundAndHaptics` |
 | `todaySession` | Daily, Word, Writing, Phrase | `wordId`, `phraseId`, `steps[]` (`newWord` / `write` / `copy` — phiên 3 bước từ 2026-12-04 + `status`: `notStarted` \| `inProgress` \| `done`, có thể kèm `progress/total`), số liệu tạm |
 | `sessionHistory[]` | Notebook (lịch con dấu), Today (streak), Session complete | Mỗi ngày đã học: `wordId`, `phraseId`, `minutes`, `charactersWritten`, `wordsReviewed`, `strokeAccuracy` (0–1), `sealEarned`. **Ngày không có bản ghi = bỏ lỡ.** Streak = số ngày `sealEarned` liên tiếp tính lùi từ hôm qua (cộng hôm nay nếu đã xong) |
+| `studyProgress[]` | Learn (tổng quan, Deck, Flashcards, Quiz) | Trạng thái học từng từ ở tab Learn: `wordId`, `status` (`learning` \| `known`), `updatedAt`. Không có bản ghi = `new`. Luật đổi trạng thái: `Logic/StudyProgress` |
 | `reviewCards[]` | Review, Notebook (Due for review), Today ("12 words due") | `wordId`, `source` (`dailyWord` \| `journal`), trạng thái SRS: `repetitions`, `easeFactor`, `intervalDays`, `dueAt`, `lastReviewedAt`, `lastRating` (`again` \| `hard` \| `good` \| `easy`), `lastStrokeAccuracy`. Đến hạn = `dueAt ≤ cuối ngày hôm nay` |
 | `journalEntries[]` | Journal, Entry in Japanese | `sourceText` + `sourceLanguage`, `level` lúc dịch, `tokens[]` (`text`, `reading` nếu có furigana), `vocabulary[]` (`wordId` nullable, `written`, `reading`, `meanings`, `selected`), `addedToReview`, `copiedByHand` (→ dấu 書), `copiedAt` |
 

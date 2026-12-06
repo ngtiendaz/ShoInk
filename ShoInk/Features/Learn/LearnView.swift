@@ -1,28 +1,18 @@
 import SwiftUI
 
-/// Tab Learn — nơi bắt đầu buổi học và chọn kiểu luyện (flashcard, câu hỏi, gõ cách đọc, viết kanji…).
-/// Kiểu học chốt sau (SCREEN_FLOWS §0): tạm thời chỉ dựng khung giống màn gốc Notebook + trạng thái "Coming soon".
-/// Màn tĩnh nên chưa có ViewModel.
+/// Tab Learn 学ぶ (gốc): tổng quan known / learning / new + danh sách bộ từ (`LEARN_PLAN.md` §3.1).
 struct LearnView: View {
+    @State private var viewModel: LearnViewModel
+
+    init(viewModel: LearnViewModel) {
+        _viewModel = State(initialValue: viewModel)
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.xxl) {
                 BrandHeader(japanese: "学ぶ", title: "Learn", style: .plain)
-                ShoCard {
-                    VStack(spacing: Spacing.sm) {
-                        HankoSeal("学", variant: .shu, size: .medium)
-                        Text("Coming soon")
-                            .shoTextStyle(.uiHeadline)
-                            .foregroundStyle(Color.sho.textPrimary)
-                        Text("Flashcards, quizzes, reading and kanji writing practice will start here.")
-                            .shoTextStyle(.uiBody)
-                            .foregroundStyle(Color.sho.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
-                }
-                .padding(.horizontal, Spacing.screen)
+                content
             }
             .padding(.top, Spacing.xs)
             .padding(.bottom, ShoSize.tabBarContentInset)
@@ -32,9 +22,65 @@ struct LearnView: View {
         .readsScreenSafeArea()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .shoScreenBackground()
+        // Chạy lại mỗi lần quay về từ Flashcards / Quiz để cập nhật tiến độ.
+        .task { await viewModel.load() }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch viewModel.phase {
+        case .loading:
+            ShoLoadingView()
+                .frame(maxWidth: .infinity, minHeight: Metrics.loadingHeight)
+        case .failed(let error):
+            ErrorState(error) {
+                Task { await viewModel.load() }
+            }
+            .padding(.horizontal, Spacing.screen)
+        case .loaded:
+            overview
+            decks
+        }
+    }
+
+    private var overview: some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            SectionHeader("Your progress")
+            HStack(spacing: Spacing.xs) {
+                StatCard(value: viewModel.count(.known).formatted(), label: "known", style: .brand)
+                StatCard(value: viewModel.count(.learning).formatted(), label: "learning")
+                StatCard(value: viewModel.count(.new).formatted(), label: "new")
+            }
+        }
+        .padding(.horizontal, Spacing.screen)
+    }
+
+    private var decks: some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            SectionHeader("Decks")
+            VStack(spacing: Spacing.sm) {
+                ForEach(viewModel.decks) { item in
+                    DeckCard(
+                        japanese: item.deck.japanese, title: item.title, level: item.level,
+                        wordCount: item.wordCount, knownCount: item.knownCount, progress: item.progress
+                    ) {
+                        viewModel.open(item)
+                    }
+                }
+            }
+        }
+        .padding(.horizontal, Spacing.screen)
     }
 }
 
+private enum Metrics {
+    static let loadingHeight: CGFloat = 240
+}
+
 #Preview {
-    LearnView()
+    let container = AppContainer.preview
+    NavigationStack {
+        ScreenFactory.learn(container: container)
+    }
+    .environment(container)
 }

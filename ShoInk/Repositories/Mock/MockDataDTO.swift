@@ -13,6 +13,8 @@ struct MockDataDTO: Decodable {
         let characters: [Character]
         let words: [Word]
         let phrases: [Phrase]
+        /// Bộ từ tab Learn (schema v3).
+        let decks: [Deck]
     }
 
     struct Character: Decodable {
@@ -45,6 +47,20 @@ struct MockDataDTO: Decodable {
         let translations: [String: String]
     }
 
+    struct Deck: Decodable {
+        let id: String
+        let japanese: String
+        let titles: [String: String]
+        let descriptions: [String: String]
+        let wordIds: [String]
+    }
+
+    struct StudyProgress: Decodable {
+        let wordId: String
+        let status: String
+        let updatedAt: String
+    }
+
     struct Phrase: Decodable {
         let id: String
         let text: String
@@ -63,6 +79,8 @@ struct MockDataDTO: Decodable {
         let sessionHistory: [SessionSummary]
         let reviewCards: [ReviewCard]
         let journalEntries: [JournalEntry]
+        /// Trạng thái học ở tab Learn (schema v3).
+        let studyProgress: [StudyProgress]
     }
 
     struct Profile: Decodable {

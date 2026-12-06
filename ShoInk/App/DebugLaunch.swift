@@ -3,7 +3,7 @@ import Foundation
 
 /// Chỉ bản DEBUG: mở thẳng một màn khi khởi động, để chụp màn hình / kiểm tra nhanh.
 /// `xcrun simctl launch <device> Daz.ShoInk -ShoInkScreen word`
-/// Giá trị: onboarding, signIn, daily, learn, word, writing, phrase, notebook, review, sessionComplete,
+/// Giá trị: onboarding, signIn, daily, learn, deck, flashcards, quiz, word, writing, phrase, notebook, review, sessionComplete,
 /// journal, journalNew, journalEntry, journalCopy, me, credits.
 enum DebugLaunch {
     static var screen: String? {
@@ -23,11 +23,16 @@ enum DebugLaunch {
             container.appState.didSignOut()
             return
         }
+        // Màn trong app: vào thẳng trạng thái đã đăng nhập (bỏ qua `AppState.forcesOnboarding`).
+        container.appState.didSignIn()
         let session = try? await container.sessions.session(on: .now)
         let firstEntry = try? await container.journal.entries().first
         switch screen {
         case "daily", "today": router.select(.daily)
         case "learn": router.select(.learn)
+        case "deck": router.open(.deck(id: "d-nature"), in: .learn)
+        case "flashcards": router.open(.flashcards(deckId: "d-everyday"), in: .learn)
+        case "quiz": router.open(.quiz(deckId: "d-everyday"), in: .learn)
         case "review": router.open(.review, in: .notebook)
         case "journal": router.select(.journal)
         case "notebook": router.select(.notebook)

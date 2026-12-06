@@ -16,6 +16,12 @@ enum Route: Hashable {
     case journalEntry(id: JournalEntry.ID)
     /// Chép tay câu nhật ký (dùng lại màn chép câu)
     case journalCopy(entryId: JournalEntry.ID)
+    /// Learn › Deck detail (bộ từ)
+    case deck(id: Deck.ID)
+    /// Learn › Flashcards của một bộ
+    case flashcards(deckId: Deck.ID)
+    /// Learn › Quiz trắc nghiệm 4 đáp án của một bộ
+    case quiz(deckId: Deck.ID)
     /// Me › Credits & data licenses
     case credits
 }

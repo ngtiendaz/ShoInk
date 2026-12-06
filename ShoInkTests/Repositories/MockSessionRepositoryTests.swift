@@ -14,14 +14,14 @@ struct MockSessionRepositoryTests {
     }
 
     @Test func stepChangeWritesUnsealedDayRecord() async throws {
-        try await repository.updateStep(.copy, status: .inProgress, progress: 5, on: .now)
+        _ = try await repository.updateStep(.copy, status: .inProgress, progress: 5, on: .now)
         let record = try #require(todayRecord())
         #expect(record.sealEarned == false)
     }
 
     @Test func finishingLastStepEarnsSealAndStreak() async throws {
         let streakBefore = try await repository.streak(asOf: .now)
-        try await repository.updateStep(.copy, status: .done, progress: nil, on: .now)
+        _ = try await repository.updateStep(.copy, status: .done, progress: nil, on: .now)
         let record = try #require(todayRecord())
         #expect(record.sealEarned)
         let streakAfter = try await repository.streak(asOf: .now)
@@ -31,7 +31,7 @@ struct MockSessionRepositoryTests {
     @Test func recordActivityUpdatesDayRecord() async throws {
         // Ôn tập từ Notebook chỉ cộng số liệu, không đổi bước nào của phiên.
         let stepsBefore = database.todaySession.steps
-        try await repository.recordActivity(charactersWritten: 5, wordsReviewed: 2, strokeAccuracy: nil, on: .now)
+        _ = try await repository.recordActivity(charactersWritten: 5, wordsReviewed: 2, strokeAccuracy: nil, on: .now)
         #expect(database.todaySession.steps == stepsBefore)
         let record = try #require(todayRecord())
         #expect(record.sealEarned == false)

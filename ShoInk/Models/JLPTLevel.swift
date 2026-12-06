@@ -13,3 +13,12 @@ enum JLPTLevel: String, CaseIterable, Codable, Hashable, Sendable, Identifiable 
     /// Nhãn hiển thị ("N5"…"N1") — giống nhau ở mọi ngôn ngữ, không cần dịch.
     var label: String { rawValue }
 }
+
+extension JLPTLevel {
+    /// Nhãn cấp của một nhóm từ: một cấp → "N5"; nhiều cấp → "N3–N1" (dễ → khó). Rỗng → `nil`.
+    static func rangeLabel(_ levels: some Sequence<JLPTLevel>) -> String? {
+        let present = allCases.filter(Set(levels).contains)
+        guard let easiest = present.first, let hardest = present.last else { return nil }
+        return easiest == hardest ? easiest.label : "\(easiest.label)–\(hardest.label)"
+    }
+}

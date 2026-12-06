@@ -24,6 +24,9 @@ enum ScreenFactory {
         case .journalNew: journalNew(container: container)
         case .journalEntry(let id): journalEntry(id: id, container: container)
         case .journalCopy(let entryId): journalCopy(entryId: entryId, container: container)
+        case .deck(let id): deck(id: id, container: container)
+        case .flashcards(let deckId): flashcards(deckId: deckId, container: container)
+        case .quiz(let deckId): quiz(deckId: deckId, container: container)
         case .credits: credits(container: container)
         }
     }

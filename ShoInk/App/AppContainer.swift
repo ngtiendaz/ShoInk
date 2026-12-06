@@ -11,6 +11,8 @@ final class AppContainer {
     let words: any WordRepository
     let phrases: any PhraseRepository
     let reviews: any ReviewRepository
+    /// Bộ từ + trạng thái học tab Learn.
+    let learn: any LearnRepository
     let sessions: any SessionRepository
     let journal: any JournalRepository
     let auth: any AuthRepository
@@ -24,7 +26,7 @@ final class AppContainer {
 
     init(
         router: Router, appState: AppState, words: any WordRepository, phrases: any PhraseRepository,
-        reviews: any ReviewRepository, sessions: any SessionRepository, journal: any JournalRepository,
+        reviews: any ReviewRepository, learn: any LearnRepository, sessions: any SessionRepository, journal: any JournalRepository,
         auth: any AuthRepository, settings: any SettingsRepository, preferences: any AppPreferencesRepository,
         speech: any SpeechServicing,
         clock: AppClock = .system
@@ -34,6 +36,7 @@ final class AppContainer {
         self.words = words
         self.phrases = phrases
         self.reviews = reviews
+        self.learn = learn
         self.sessions = sessions
         self.journal = journal
         self.auth = auth
@@ -58,6 +61,7 @@ final class AppContainer {
             words: MockWordRepository(database: database),
             phrases: MockPhraseRepository(database: database),
             reviews: MockReviewRepository(database: database),
+            learn: MockLearnRepository(database: database),
             sessions: MockSessionRepository(database: database),
             journal: MockJournalRepository(database: database),
             auth: MockAuthRepository(database: database),

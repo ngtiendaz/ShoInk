@@ -21,8 +21,8 @@ App iOS học **viết chữ Nhật** mỗi ngày: một từ mới, một câu 
 - Data đóng gói sẵn trong app (offline). "Từ của ngày" chọn bằng seed theo ngày + cấp JLPT, không cần server.
 
 ## Màn hình (12 + Onboarding) — spec ở `ShoInk/Docs/design/screens/`
-Onboarding (5 màn toàn màn hình, chỉ lần đầu, trước Sign in — `ShoInk/Docs/ONBOARDING_PLAN.md`) · 0 Sign in · 1 Daily (trước gọi Today) · 2 Word of the day · 3 Writing practice (Trace/Guided/Free) · 4 Copy the phrase · 5 Notebook · 6 Review (SRS Again/Hard/Good/Easy — màn push trong Notebook) · 7 Session complete · 8 Journal · 9 New entry (English) · 10 Entry in Japanese (furigana, chọn từ để ôn, chép tay) · 11 Me & settings · Learn (tab mới, tạm trống — kiểu học chốt sau).
-Tab bar nổi: **Daily · Learn · Notebook · Journal · Me** (chốt 2026-12-04, thay Today · Review · Journal · Notebook · Me; đã code đợt B13). Daily 毎日 = tổng quan hôm nay + nút Continue; Learn 学ぶ = chọn kiểu học (tạm trống); Notebook = kho tra cứu/lưu trữ + **ôn tập (Review)**; Journal giữ nguyên; Me = JLPT, cài đặt, tài khoản. Chi tiết: `ShoInk/Docs/SCREEN_FLOWS.md` §0.
+Onboarding (5 màn toàn màn hình, chỉ lần đầu, trước Sign in — `ShoInk/Docs/ONBOARDING_PLAN.md`) · 0 Sign in · 1 Daily (trước gọi Today) · 2 Word of the day · 3 Writing practice (Trace/Guided/Free) · 4 Copy the phrase · 5 Notebook · 6 Review (SRS Again/Hard/Good/Easy — màn push trong Notebook) · 7 Session complete · 8 Journal · 9 New entry (English) · 10 Entry in Japanese (furigana, chọn từ để ôn, chép tay) · 11 Me & settings · Learn (bộ từ → Flashcards + Quiz 4 đáp án, đợt B15 — `Docs/LEARN_PLAN.md`).
+Tab bar nổi: **Daily · Learn · Notebook · Journal · Me** (chốt 2026-12-04, thay Today · Review · Journal · Notebook · Me; đã code đợt B13). Daily 毎日 = tổng quan hôm nay + nút Continue; Learn 学ぶ = học theo bộ từ: Flashcards + Quiz; Notebook = kho tra cứu/lưu trữ + **ôn tập (Review)**; Journal giữ nguyên; Me = JLPT, cài đặt, tài khoản. Chi tiết: `ShoInk/Docs/SCREEN_FLOWS.md` §0.
 
 ## Design system
 Xem `ShoInk/Docs/DESIGN_SYSTEM.md` (màu, font, spacing, radius, shadow, component, icon → SF Symbols). Figma: https://www.figma.com/design/nZaxSau7UxvLVsJNVVXI73
