@@ -15,13 +15,11 @@ struct LearnFlowViewModelTests {
         try await container.learn.statuses(for: ["w-ki", "w-yama", "w-kawa", "w-mizu"])
     }
 
-    @Test func learnRootCountsAndOpensDeck() async throws {
+    @Test func learnRootListsDecksAndOpensDeck() async throws {
         router.select(.learn)
         let viewModel = LearnViewModel(learn: container.learn, words: container.words, router: router)
         await viewModel.load()
         #expect(viewModel.decks.count == 4)
-        #expect(viewModel.count(.known) == 3)
-        #expect(viewModel.count(.learning) == 3)
         let nature = try #require(viewModel.decks.first { $0.id == deckId })
         #expect(nature.level == "N5")
         #expect(nature.knownCount == 2)

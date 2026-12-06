@@ -15,7 +15,7 @@
 |---|---|---|
 | **Daily** 毎日 (đổi tên từ Today) | Tổng quan hôm nay: phần đang dở, nhiệm vụ hôm nay, từ mới, câu mới, chuỗi ngày học. Nút **Continue** đưa về đúng phần đang làm. | Header 毎日 + thanh **3 bước** (New word → Write → Copy), nút "Continue: <bước kế>" / "See today's seal", thẻ Từ, thẻ Câu, hàng "N words due" (→ Review trong Notebook), lịch con dấu + streak. |
 | **Learn** 学ぶ (mới, icon `square.stack`) | Học theo **bộ từ** (deck): **Flashcards** + **Quiz** trắc nghiệm 4 đáp án (chốt 2026-12-06, B15). Không thuộc phiên, chưa nối SRS. | Tổng quan known/learning/new + danh sách bộ → Deck detail → Flashcards / Quiz. Spec: `LEARN_PLAN.md`. |
-| **Notebook** | Kho tra cứu & lưu trữ (từ, ký tự, câu; tìm kiếm; chi tiết; "Learn to write"). **Ôn tập (Review) nằm ở đây.** | Đầu màn (trên 3 thẻ chọn mục): có thẻ đến hạn → card **"Due for review · N"** + nút **"Review now"**; không có → hàng **"Review · Nothing due"**. Cả hai push màn Review **trong stack Notebook**. |
+| **Notebook** | Kho tra cứu & lưu trữ (từ, ký tự, câu; tìm kiếm; chi tiết; "Learn to write"). **Ôn tập (Review) nằm ở đây.** | Thứ tự (2026-12-06): ô tìm kiếm → 3 thẻ chọn mục (words / characters / phrases) → thẻ **`ReviewDueCard`** (chỉ hiện số: "N words due" nền Ai, hoặc "Nothing due" nền Paper; không liệt kê từ) — chạm cả thẻ push màn Review **trong stack Notebook**. |
 | **Journal** | Viết nhật ký. | Giữ nguyên. |
 | **Me** | JLPT, cài đặt, tài khoản. | Giữ nguyên. |
 
@@ -46,7 +46,7 @@ flowchart TD
     SC -- "Write a journal entry" --> Journal
 
     Daily -- "hàng 'N words due'" --> RN
-    Notebook -- "Review now / hàng Review" --> RN["Review (push trong stack Notebook)"]
+    Notebook -- "thẻ ReviewDueCard" --> RN["Review (push trong stack Notebook)"]
     RN -- "Done / Close (pop)" --> Notebook
     Notebook -- "chạm từ / ký tự" --> Sheet["Sheet chi tiết"] -- "Learn to write" --> W2["Writing (stack Notebook)"]
     Notebook -- "chạm câu" --> P2["Copy phrase (stack Notebook)"]

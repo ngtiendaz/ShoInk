@@ -2,7 +2,7 @@ import Foundation
 import Observation
 
 /// 5 · Notebook — tra từ (gõ tiếng Anh → từ tiếng Nhật) và ba mục chọn bằng thẻ số liệu:
-/// từ đã lưu (đến hạn ôn + mọi từ, chip learning/known), ký tự đã gặp, câu đã chép.
+/// từ đã lưu (mọi từ, chip learning/known), ký tự đã gặp, câu đã chép.
 /// Chạm từ / ký tự → bottom sheet chi tiết; chạm câu → màn chép câu. Lịch con dấu đã chuyển sang Daily (2026-12-04).
 /// Ôn tập (Review) mở từ đây — `reviewNow`.
 @Observable
@@ -10,26 +10,6 @@ import Observation
 final class NotebookViewModel {
     enum Section: Hashable, CaseIterable {
         case words, characters, phrases
-    }
-
-    struct DueWord: Identifiable, Hashable {
-        let id: ReviewCard.ID
-        let wordId: Word.ID
-        let kanji: String
-        let kana: String
-        let meaning: String
-        /// Số ngày đã quá hạn (0 = đến hạn hôm nay).
-        let overdueDays: Int
-
-        /// "today", "yesterday", "3 days ago" — qua String Catalog (plural cho "%lld days ago").
-        var dueLabel: LocalizedStringResource {
-            switch overdueDays {
-            case 0: LocalizedStringResource("today", comment: "Notebook due label: card is due today")
-            case 1: LocalizedStringResource("yesterday", comment: "Notebook due label: card was due yesterday")
-            default:
-                LocalizedStringResource("\(overdueDays) days ago", comment: "Notebook due label: days overdue")
-            }
-        }
     }
 
     struct CharacterItem: Identifiable, Hashable {
@@ -55,7 +35,8 @@ final class NotebookViewModel {
         let words: [NotebookWordItem]
         let characters: [CharacterItem]
         let phrases: [PhraseItem]
-        let dueWords: [DueWord]
+        /// Số thẻ ôn đến hạn tính đến hết hôm nay (thẻ "Review" ở đầu màn).
+        let dueCount: Int
     }
 
     enum ViewState {
@@ -93,7 +74,6 @@ final class NotebookViewModel {
     private let sessions: any SessionRepository
     private let phrases: any PhraseRepository
     private let router: Router
-    private let calendar: Calendar
     private let now: () -> Date
     private let makeDetail: (Word.ID, @escaping (Word.ID) -> Void) -> WordDetailViewModel
     private var hasLoaded = false
@@ -105,7 +85,6 @@ final class NotebookViewModel {
         sessions: any SessionRepository,
         phrases: any PhraseRepository,
         router: Router,
-        calendar: Calendar = .current,
         now: @escaping () -> Date = { .now },
         makeDetail: @escaping (Word.ID, @escaping (Word.ID) -> Void) -> WordDetailViewModel
     ) {
@@ -114,7 +93,6 @@ final class NotebookViewModel {
         self.sessions = sessions
         self.phrases = phrases
         self.router = router
-        self.calendar = calendar
         self.now = now
         self.makeDetail = makeDetail
     }
@@ -151,12 +129,7 @@ final class NotebookViewModel {
                     words: savedWords,
                     characters: try await characterItems(cards: cards, wordsById: wordsById),
                     phrases: try await phraseItems(on: now),
-                    dueWords: dueCards.compactMap { card in
-                        guard let word = wordsById[card.wordId] else { return nil }
-                        return DueWord(
-                            id: card.id, wordId: word.id, kanji: word.written, kana: word.reading,
-                            meaning: word.meanings.joined, overdueDays: overdueDays(for: card.dueAt, now: now))
-                    }))
+                    dueCount: dueCards.count))
         } catch {
             state = .failed(error as? AppError ?? .unknown)
         }
@@ -173,10 +146,6 @@ final class NotebookViewModel {
 
     func open(_ item: NotebookWordItem) {
         presentedWord = WordDetailItem(id: item.id)
-    }
-
-    func open(_ due: DueWord) {
-        presentedWord = WordDetailItem(id: due.wordId)
     }
 
     func open(_ character: CharacterItem) {
@@ -279,11 +248,4 @@ final class NotebookViewModel {
         }
     }
 
-    /// Số ngày đã quá hạn tính theo ngày lịch (thẻ đến hạn hôm nay hoặc sớm hơn → ≥ 0).
-    private func overdueDays(for dueAt: Date, now: Date) -> Int {
-        let days = calendar.dateComponents(
-            [.day], from: calendar.startOfDay(for: dueAt), to: calendar.startOfDay(for: now)
-        ).day ?? 0
-        return max(days, 0)
-    }
 }

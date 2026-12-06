@@ -34,9 +34,6 @@ Route mới (`Route`): `.deck(id:)`, `.flashcards(deckId:)`, `.quiz(deckId:)` �
 ### 3.1 Learn (gốc)
 ```
 学ぶ  Learn                         ☀
-┌ Your progress ─────────────────────┐
-│  [ 6 known ] [ 4 learning ] [ 13 new ] │   ← 3 StatCard (.brand / .surface / .surface)
-└────────────────────────────────────┘
 DECKS
 ┌────────────────────────────────────┐
 │ 自然  Nature              N5   ›    │   ← DeckCard: tên Nhật (JP/Title) + tên Anh + chip cấp
@@ -45,6 +42,8 @@ DECKS
 └────────────────────────────────────┘
 … (các bộ khác)
 ```
+- Kéo xuống để tải lại (`.shoRefreshable`, vòng ensō như Daily / Notebook / Journal).
+- **Bỏ** khối tổng quan "Your progress" known / learning / new (chủ dự án, 2026-12-06).
 
 ### 3.2 Deck detail
 ```

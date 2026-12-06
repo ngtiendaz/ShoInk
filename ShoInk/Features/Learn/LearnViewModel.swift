@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// Tab Learn (gốc): tổng quan trạng thái học + danh sách bộ từ (`LEARN_PLAN.md` §3.1).
+/// Tab Learn (gốc): danh sách bộ từ + tiến độ từng bộ (`LEARN_PLAN.md` §3.1).
 @Observable
 @MainActor
 final class LearnViewModel {
@@ -25,8 +25,6 @@ final class LearnViewModel {
 
     private(set) var phase: Phase = .loading
     private(set) var decks: [DeckItem] = []
-    /// Số từ (khác nhau, trong mọi bộ) theo trạng thái học.
-    private(set) var counts: [StudyStatus: Int] = [:]
 
     private let learn: any LearnRepository
     private let words: any WordRepository
@@ -37,8 +35,6 @@ final class LearnViewModel {
         self.words = words
         self.router = router
     }
-
-    func count(_ status: StudyStatus) -> Int { counts[status] ?? 0 }
 
     /// Gọi mỗi lần màn hiện lại (sau Flashcards / Quiz) để cập nhật tiến độ; không nháy loading khi đã có dữ liệu.
     func load() async {
@@ -57,7 +53,6 @@ final class LearnViewModel {
                     wordCount: deck.wordIds.count,
                     knownCount: deck.wordIds.filter { statuses[$0] == .known }.count)
             }
-            counts = Dictionary(grouping: statuses.values, by: { $0 }).mapValues(\.count)
             phase = .loaded
         } catch {
             phase = .failed(error as? AppError ?? .unknown)

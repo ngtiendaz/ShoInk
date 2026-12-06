@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Tab Learn 学ぶ (gốc): tổng quan known / learning / new + danh sách bộ từ (`LEARN_PLAN.md` §3.1).
+/// Tab Learn 学ぶ (gốc): danh sách bộ từ, kéo xuống để tải lại (`LEARN_PLAN.md` §3.1).
 struct LearnView: View {
     @State private var viewModel: LearnViewModel
 
@@ -19,6 +19,7 @@ struct LearnView: View {
             .screenSun(.onLight)
         }
         .scrollIndicators(.hidden)
+        .shoRefreshable { await viewModel.load() }
         .readsScreenSafeArea()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .shoScreenBackground()
@@ -38,21 +39,8 @@ struct LearnView: View {
             }
             .padding(.horizontal, Spacing.screen)
         case .loaded:
-            overview
             decks
         }
-    }
-
-    private var overview: some View {
-        VStack(alignment: .leading, spacing: Spacing.sm) {
-            SectionHeader("Your progress")
-            HStack(spacing: Spacing.xs) {
-                StatCard(value: viewModel.count(.known).formatted(), label: "known", style: .brand)
-                StatCard(value: viewModel.count(.learning).formatted(), label: "learning")
-                StatCard(value: viewModel.count(.new).formatted(), label: "new")
-            }
-        }
-        .padding(.horizontal, Spacing.screen)
     }
 
     private var decks: some View {
