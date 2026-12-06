@@ -107,6 +107,19 @@ struct RouterSessionTests {
         #expect(DailySession.continueTitle(for: nil).key == "See today's seal")
     }
 
+    @Test func wordDetailOpensFromAnyTabAndLearnPushesWriting() {
+        let router = Router()
+        router.select(.learn)
+        router.showWord("w-yama")
+        #expect(router.presentedWord == WordDetailItem(id: "w-yama"))
+        router.dismissWord(thenPush: .writing(wordId: "w-yama"))
+        #expect(router.presentedWord == nil)
+        #expect(router.path(for: .learn).wrappedValue == [.writing(wordId: "w-yama")])
+        router.showWord("w-ki")
+        router.dismissWord()
+        #expect(router.presentedWord == nil)
+    }
+
     @Test func sessionHasThreeStepsWithoutReview() {
         #expect(DailySession.StepKind.allCases == [.newWord, .write, .copy])
     }

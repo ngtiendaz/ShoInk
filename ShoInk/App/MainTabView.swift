@@ -46,6 +46,14 @@ struct MainTabView: View {
         .fullScreenCover(isPresented: Bindable(router).isSessionCompletePresented) {
             SessionCompleteFlow(container: container)
         }
+        // Chi tiết từ: chạm vào từ ở bất kỳ tab nào (Router.showWord). Gắn vào lớp khác với Session complete
+        // vì một view chỉ trình bày được một fullScreenCover.
+        .background {
+            Color.clear
+                .fullScreenCover(item: Bindable(router).presentedWord) { item in
+                    ScreenFactory.wordDetail(id: item.id, container: container)
+                }
+        }
     }
 
     private var tabItems: [FloatingTabBarItem<AppTab>] {

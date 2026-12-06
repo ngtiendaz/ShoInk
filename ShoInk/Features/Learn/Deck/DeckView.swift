@@ -105,7 +105,10 @@ struct DeckView: View {
                 ForEach(viewModel.items) { item in
                     WordRow(
                         kanji: item.word.written, kana: item.word.reading, meaning: item.meaning,
-                        dueLabel: item.status.chipTitle.map { Text($0) })
+                        dueLabel: item.status.chipTitle.map { Text($0) }
+                    ) {
+                        viewModel.open(item)
+                    }
                 }
             }
             .padding(.horizontal, Spacing.mdMinus)

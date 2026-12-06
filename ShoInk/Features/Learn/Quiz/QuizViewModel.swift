@@ -119,6 +119,11 @@ final class QuizViewModel {
         speech.speak(question.word.reading)
     }
 
+    /// Chạm một từ trong "Missed words" → chi tiết từ toàn màn hình.
+    func open(_ word: Word) {
+        router.showWord(word.id)
+    }
+
     func close() {
         speech.stop()
         router.pop()

@@ -70,6 +70,11 @@ final class DeckViewModel {
         router.push(.quiz(deckId: deckId))
     }
 
+    /// Chạm một từ trong danh sách → chi tiết từ toàn màn hình.
+    func open(_ item: WordItem) {
+        router.showWord(item.id)
+    }
+
     func back() {
         router.pop()
     }

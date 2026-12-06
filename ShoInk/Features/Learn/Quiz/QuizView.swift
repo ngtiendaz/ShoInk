@@ -194,7 +194,10 @@ struct QuizView: View {
                             ForEach(Array(viewModel.missedWords.enumerated()), id: \.element.id) { index, word in
                                 WordRow(
                                     kanji: word.written, kana: word.reading, meaning: word.meanings.joined,
-                                    showsDivider: index > 0)
+                                    showsDivider: index > 0
+                                ) {
+                                    viewModel.open(word)
+                                }
                             }
                         }
                     }

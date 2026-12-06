@@ -9,6 +9,8 @@ final class Router {
     var isSessionCompletePresented = false
     /// Màn ăn mừng streak hiện trước Session complete — chỉ khi vừa xong bước cuối hôm nay (giữ được chuỗi).
     private(set) var celebratesStreak = false
+    /// Chi tiết từ toàn màn hình, mở từ bất kỳ tab nào khi chạm vào một từ (`showWord`).
+    var presentedWord: WordDetailItem?
     private var paths: [AppTab: [Route]] = [:]
 
     func path(for tab: AppTab) -> Binding<[Route]> {
@@ -56,7 +58,25 @@ final class Router {
         selectedTab = tab
     }
 
+    // MARK: Chi tiết từ
+
+    /// Mở chi tiết từ toàn màn hình (chạm vào từ ở Notebook, Learn, Quiz…).
+    func showWord(_ id: Word.ID) {
+        presentedWord = WordDetailItem(id: id)
+    }
+
+    func dismissWord() {
+        presentedWord = nil
+    }
+
+    /// Đóng chi tiết từ rồi push vào stack tab đang mở (vd. "Learn to write" → Writing).
+    func dismissWord(thenPush route: Route) {
+        presentedWord = nil
+        push(route)
+    }
+
     func reset() {
+        presentedWord = nil
         paths = [:]
         selectedTab = .daily
         isSessionCompletePresented = false

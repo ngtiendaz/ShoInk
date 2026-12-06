@@ -67,7 +67,6 @@ final class NotebookViewModel {
             scheduleSearch()
         }
     }
-    var presentedWord: WordDetailItem?
 
     private let reviews: any ReviewRepository
     private let words: any WordRepository
@@ -75,7 +74,6 @@ final class NotebookViewModel {
     private let phrases: any PhraseRepository
     private let router: Router
     private let now: () -> Date
-    private let makeDetail: (Word.ID, @escaping (Word.ID) -> Void) -> WordDetailViewModel
     private var hasLoaded = false
     private var searchTask: Task<Void, Never>?
 
@@ -85,8 +83,7 @@ final class NotebookViewModel {
         sessions: any SessionRepository,
         phrases: any PhraseRepository,
         router: Router,
-        now: @escaping () -> Date = { .now },
-        makeDetail: @escaping (Word.ID, @escaping (Word.ID) -> Void) -> WordDetailViewModel
+        now: @escaping () -> Date = { .now }
     ) {
         self.reviews = reviews
         self.words = words
@@ -94,7 +91,6 @@ final class NotebookViewModel {
         self.phrases = phrases
         self.router = router
         self.now = now
-        self.makeDetail = makeDetail
     }
 
     var isTabSelected: Bool { router.selectedTab == .notebook }
@@ -145,11 +141,11 @@ final class NotebookViewModel {
     }
 
     func open(_ item: NotebookWordItem) {
-        presentedWord = WordDetailItem(id: item.id)
+        router.showWord(item.id)
     }
 
     func open(_ character: CharacterItem) {
-        presentedWord = WordDetailItem(id: character.wordId)
+        router.showWord(character.wordId)
     }
 
     func open(_ phrase: PhraseItem) {
@@ -160,17 +156,7 @@ final class NotebookViewModel {
         query = ""
     }
 
-    func detailViewModel(for item: WordDetailItem) -> WordDetailViewModel {
-        makeDetail(item.id) { [weak self] wordId in self?.learn(wordId) }
-    }
-
     // MARK: - Private
-
-    /// Đóng sheet rồi mở màn luyện viết từ đó (trong stack tab Notebook).
-    private func learn(_ wordId: Word.ID) {
-        presentedWord = nil
-        router.push(.writing(wordId: wordId))
-    }
 
     /// Các ký tự (không trùng) của những từ đã lưu, theo thứ tự từ mới thêm trước.
     private func characterItems(cards: [ReviewCard], wordsById: [Word.ID: Word]) async throws -> [CharacterItem] {

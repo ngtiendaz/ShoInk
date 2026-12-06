@@ -38,6 +38,14 @@ struct LearnFlowViewModelTests {
         #expect(router.path(for: .learn).wrappedValue == [.flashcards(deckId: deckId), .quiz(deckId: deckId)])
     }
 
+    @Test func deckWordOpensWordDetail() async throws {
+        let viewModel = DeckViewModel(deckId: deckId, learn: container.learn, words: container.words, router: router)
+        await viewModel.load()
+        let item = try #require(viewModel.items.first)
+        viewModel.open(item)
+        #expect(router.presentedWord == WordDetailItem(id: item.id))
+    }
+
     @Test func flashcardsRecordEachCardAndRepeatStillLearning() async throws {
         let viewModel = FlashcardsViewModel(
             deckId: deckId, learn: container.learn, words: container.words, speech: container.speech, router: router)

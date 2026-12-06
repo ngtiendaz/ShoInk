@@ -35,8 +35,3 @@ struct NotebookWordItem: Identifiable, Hashable {
         self.status = status
     }
 }
-
-/// Từ đang mở trong bottom sheet chi tiết (`.sheet(item:)`).
-struct WordDetailItem: Identifiable, Hashable {
-    let id: Word.ID
-}

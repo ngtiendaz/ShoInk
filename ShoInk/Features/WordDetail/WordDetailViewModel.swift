@@ -1,8 +1,8 @@
 import Foundation
 import Observation
 
-/// Notebook › bottom sheet chi tiết một từ: chữ + furigana, nghĩa, các ký tự, câu ví dụ;
-/// "Learn to write" → luyện viết từ đó, bookmark → thêm/bỏ khỏi ôn tập.
+/// Chi tiết một từ (toàn màn hình, mở từ bất kỳ đâu qua `Router.showWord`): chữ + furigana, nghĩa, các ký tự,
+/// câu ví dụ; "Learn to write" → đóng rồi luyện viết từ đó, bookmark → thêm/bỏ khỏi ôn tập, ✕ → đóng.
 @Observable @MainActor
 final class WordDetailViewModel {
     struct CharacterItem: Identifiable, Hashable {
@@ -37,17 +37,17 @@ final class WordDetailViewModel {
     private let words: any WordRepository
     private let reviews: any ReviewRepository
     private let speech: any SpeechServicing
-    private let onLearn: (Word.ID) -> Void
+    private let router: Router
 
     init(
         wordId: Word.ID, words: any WordRepository, reviews: any ReviewRepository, speech: any SpeechServicing,
-        onLearn: @escaping (Word.ID) -> Void
+        router: Router
     ) {
         self.wordId = wordId
         self.words = words
         self.reviews = reviews
         self.speech = speech
-        self.onLearn = onLearn
+        self.router = router
     }
 
     var isSaved: Bool { status != nil }
@@ -93,10 +93,15 @@ final class WordDetailViewModel {
         }
     }
 
-    /// Đóng sheet và mở màn luyện viết từ này (do màn cha xử lý).
+    /// Đóng màn chi tiết rồi mở luyện viết từ này trong stack của tab đang mở.
     func learn() {
         speech.stop()
-        onLearn(wordId)
+        router.dismissWord(thenPush: .writing(wordId: wordId))
+    }
+
+    func close() {
+        speech.stop()
+        router.dismissWord()
     }
 
     // MARK: Helpers

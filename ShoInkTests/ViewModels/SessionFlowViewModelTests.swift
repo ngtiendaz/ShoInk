@@ -24,39 +24,30 @@ struct SessionFlowViewModelTests {
             sessions: container.sessions, learn: container.learn, settings: container.settings, router: router)
     }
 
-    @Test func dailyContinueOpensNextUnfinishedStep() async throws {
+    @Test func dailyWordCardOpensWordInDailyStack() async throws {
         let viewModel = dailyViewModel()
         await viewModel.load()
-        guard case .loaded(let content) = viewModel.state else {
-            Issue.record("Daily did not load")
-            return
-        }
-        #expect(content.continueTitle?.key == "Continue: Copy")
-        viewModel.continueSession()
-        let phraseId = try await session().phraseId
+        viewModel.learnWord()
+        let wordId = try await session().wordId
         #expect(router.selectedTab == .daily)
+        #expect(router.path(for: .daily).wrappedValue == [.word(id: wordId)])
+    }
+
+    @Test func dailyPhraseCardOpensCopyPhrase() async throws {
+        let viewModel = dailyViewModel()
+        await viewModel.load()
+        viewModel.copyPhrase()
+        let phraseId = try await session().phraseId
         #expect(router.path(for: .daily).wrappedValue == [.phrase(id: phraseId)])
     }
 
-    @Test func dailyHidesContinueWhenSessionComplete() async throws {
-        try await container.sessions.updateStep(.copy, status: .done, progress: nil, on: .now)
-        let viewModel = dailyViewModel()
-        await viewModel.load()
-        guard case .loaded(let content) = viewModel.state else {
-            Issue.record("Daily did not load")
-            return
-        }
-        #expect(content.continueTitle == nil)
-        viewModel.continueSession()
-        #expect(router.isSessionCompletePresented)
-    }
-
     @Test func dailyCardsStayHiddenUntilTheirStepStarts() async throws {
-        // Đưa bước Copy về "chưa làm": thẻ câu úp; New word đã xong → thẻ từ mở sẵn.
+        // Đưa bước Copy về "chưa làm": thẻ câu úp; New word đã xong → thẻ từ mở sẵn
+        // (khi tạm tắt tự mở — `autoRevealsStartedSteps = false` — cả hai thẻ đều úp).
         try await container.sessions.updateStep(.copy, status: .notStarted, progress: nil, on: .now)
         let viewModel = dailyViewModel()
         await viewModel.load()
-        #expect(viewModel.isWordRevealed)
+        #expect(viewModel.isWordRevealed == DailyViewModel.autoRevealsStartedSteps)
         #expect(!viewModel.isPhraseRevealed)
         viewModel.revealPhrase()
         #expect(viewModel.isPhraseRevealed)

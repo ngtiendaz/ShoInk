@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 5 · Notebook — gốc của tab Notebook: ô tra từ, ba thẻ số liệu làm bộ chọn mục (words / characters / phrases,
-/// thẻ đang chọn nền Ai), nội dung mục đang chọn. Chạm từ → bottom sheet chi tiết → "Learn to write".
+/// thẻ đang chọn nền Ai), nội dung mục đang chọn. Chạm từ → chi tiết từ toàn màn hình (`Router.showWord`) → "Learn to write".
 /// Ôn tập nằm ở đây (2026-12-04): thẻ `ReviewDueCard` (số thẻ đến hạn) dưới bộ chọn mục → màn Review (push trong stack Notebook).
 struct NotebookView: View {
     @State private var viewModel: NotebookViewModel
@@ -16,7 +16,6 @@ struct NotebookView: View {
             .shoScreenBackground()
             // Các tab luôn nằm trong cây view nên `.onAppear` chỉ chạy một lần: tải lại khi tab được chọn.
             .task(id: viewModel.isTabSelected) { await viewModel.appear() }
-            .hidesTabBar(viewModel.presentedWord != nil)
     }
 
     @ViewBuilder
@@ -60,7 +59,6 @@ struct NotebookView: View {
         .shoRefreshable { await viewModel.load() }
         .readsScreenSafeArea()
         .scrollDismissesKeyboard(.immediately)
-        .wordDetailSheet(item: $viewModel.presentedWord, makeViewModel: viewModel.detailViewModel(for:))
     }
 
     // MARK: Bộ chọn mục

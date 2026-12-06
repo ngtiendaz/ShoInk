@@ -13,7 +13,7 @@
 
 | Tab | Vai trò | Phase 1 (mock) làm gì |
 |---|---|---|
-| **Daily** 毎日 (đổi tên từ Today) | Tổng quan hôm nay: phần đang dở, nhiệm vụ hôm nay, từ mới, câu mới, chuỗi ngày học. Nút **Continue** đưa về đúng phần đang làm. | Header 毎日 + thanh **3 bước** (New word → Write → Copy), nút "Continue: <bước kế>" (ẩn khi đủ 3 bước — bỏ "See today's seal", 2026-12-06), thẻ Từ + thẻ Câu dạng **thẻ mù** (úp mặt sau có con dấu 字 / 句 + "Tap to reveal"; chạm → lật 3D ra nội dung; chạm lần nữa → Word / Copy phrase; thẻ tự mở khi bước New word / Copy đã bắt đầu; không nút "Learn & write" / "Copy it out"), mục **Recent** (bộ từ Learn học gần đây / đang dở, tối đa 3, mới nhất trước; chạm → Deck trong tab Learn; ẩn khi chưa học bộ nào). Streak trong header, cùng dòng "Daily session · N min": chỉ 🔥 + số ngày — lửa sáng khi hôm nay đủ 3 bước, xám khi chưa. (2026-12-06: bỏ hàng "N words due" và thẻ lịch con dấu.) |
+| **Daily** 毎日 (đổi tên từ Today) | Tổng quan hôm nay: phần đang dở, nhiệm vụ hôm nay, từ mới, câu mới, chuỗi ngày học. Nút **Continue** đưa về đúng phần đang làm. | Header 毎日 + thanh **3 bước** (New word → Write → Copy), không còn nút "Continue" (bỏ 2026-12-06 — vào bước qua thẻ Từ / Câu), thẻ Từ + thẻ Câu dạng **thẻ mù** (úp mặt sau có con dấu 字 / 句 + "Tap to reveal"; chạm → lật 3D ra nội dung; chạm lần nữa → Word / Copy phrase; thẻ tự mở khi bước New word / Copy đã bắt đầu — **tạm tắt để test** (`DailyViewModel.autoRevealsStartedSteps = false`); không nút "Learn & write" / "Copy it out"), mục **Recent** (bộ từ Learn học gần đây / đang dở, tối đa 3, mới nhất trước; chạm → Deck trong tab Learn; ẩn khi chưa học bộ nào). Streak trong header, cùng dòng "Daily session · N min": chỉ 🔥 + số ngày — lửa sáng khi hôm nay đủ 3 bước, xám khi chưa. (2026-12-06: bỏ hàng "N words due" và thẻ lịch con dấu.) |
 | **Learn** 学ぶ (mới, icon `square.stack`) | Học theo **bộ từ** (deck): **Flashcards** + **Quiz** trắc nghiệm 4 đáp án (chốt 2026-12-06, B15). Không thuộc phiên, chưa nối SRS. | Tổng quan known/learning/new + danh sách bộ → Deck detail → Flashcards / Quiz. Spec: `LEARN_PLAN.md`. |
 | **Notebook** | Kho tra cứu & lưu trữ (từ, ký tự, câu; tìm kiếm; chi tiết; "Learn to write"). **Ôn tập (Review) nằm ở đây.** | Thứ tự (2026-12-06): ô tìm kiếm → 3 thẻ chọn mục (words / characters / phrases) → thẻ **`ReviewDueCard`** (chỉ hiện số: "N words due" nền Ai, hoặc "Nothing due" nền Paper; không liệt kê từ) — chạm cả thẻ push màn Review **trong stack Notebook**. |
 | **Journal** | Viết nhật ký. | Giữ nguyên. |
@@ -36,7 +36,9 @@ flowchart TD
     Tabs --> Journal["Tab Journal"]
     Tabs --> Me["Tab Me"]
 
-    Daily -- "Continue: <bước kế>" --> Next{"bước chưa xong kế tiếp"}
+    Daily -- "thẻ Từ (Word card)" --> Word
+    Daily -- "thẻ Câu (Phrase card)" --> Phrase
+    Next{"bước chưa xong kế tiếp"}
     Next -- "New word" --> Word["Word"] --> Writing["Writing"]
     Next -- "Write" --> Writing
     Next -- "Copy" --> Phrase["Copy phrase"]

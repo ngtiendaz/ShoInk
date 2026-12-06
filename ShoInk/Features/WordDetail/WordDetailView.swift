@@ -1,8 +1,10 @@
 import SwiftUI
 
-/// Notebook › bottom sheet chi tiết từ (`shoBottomSheet`, dính sát đáy màn) (mở từ kết quả tìm kiếm hoặc danh sách Learning / Known).
+/// Chi tiết từ — **toàn màn hình**, dùng chung cả app (2026-12-06, thay bottom sheet: hai lớp cuộn dọc lồng nhau không mượt).
+/// Chạm vào bất kỳ từ nào (Notebook, Learn › Deck, Quiz › Missed words) → `Router.showWord(_:)`; `MainTabView` trình bày
+/// bằng `fullScreenCover`: không vuốt để đóng, chỉ nút ✕ góc trên phải.
 /// Bố cục: thẻ đầu (thông tin + nút nhỏ bên trái, chữ Nhật lớn bên phải) → ký tự → câu ví dụ → nút "Learn to write" ở đáy.
-struct WordDetailSheet: View {
+struct WordDetailContent: View {
     @State private var viewModel: WordDetailViewModel
 
     init(viewModel: WordDetailViewModel) {
@@ -126,7 +128,7 @@ struct WordDetailSheet: View {
         }
     }
 
-    /// Đáy sheet: "Learn to write" → đóng sheet, mở màn luyện viết từ này.
+    /// Đáy màn: "Learn to write" → đóng chi tiết, mở màn luyện viết từ này.
     private var learnButton: some View {
         ShoButton("Learn to write", style: .primary, size: .large, leadingIcon: .edit, fullWidth: true) {
             viewModel.learn()
@@ -145,24 +147,28 @@ private enum Metrics {
     static let largeGlyphLimit = 3
 }
 
-extension View {
-    /// Trình bày `WordDetailSheet` khi `item` khác `nil`. `makeViewModel` chỉ được gọi khi sheet mở.
-    func wordDetailSheet(
-        item: Binding<WordDetailItem?>,
-        makeViewModel: @escaping (WordDetailItem) -> WordDetailViewModel
-    ) -> some View {
-        shoBottomSheet(item: item) { item in
-            WordDetailSheet(viewModel: makeViewModel(item))
+/// Khung toàn màn hình: hàng trên cùng chỉ có nút đóng ✕ ở góc phải, bên dưới là nội dung chi tiết.
+struct WordDetailView: View {
+    let viewModel: WordDetailViewModel
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Spacer(minLength: 0)
+                ShoIconButton(.close, accessibilityLabel: "Close", action: viewModel.close)
+            }
+            .padding(.horizontal, Spacing.screen)
+            .padding(.top, Spacing.xs)
+            .padding(.bottom, Spacing.sm)
+            WordDetailContent(viewModel: viewModel)
         }
+        .shoScreenBackground()
+        .accessibilityAction(.escape, viewModel.close)
     }
 }
 
 #Preview {
-    Color.sho.bgApp
-        .shoBottomSheet(item: .constant(WordDetailItem(id: "w-komorebi"))) { _ in
-            WordDetailSheet(
-                viewModel: WordDetailViewModel(
-                    wordId: "w-komorebi", words: AppContainer.preview.words, reviews: AppContainer.preview.reviews,
-                    speech: AppContainer.preview.speech, onLearn: { _ in }))
-        }
+    let container = AppContainer.preview
+    ScreenFactory.wordDetail(id: "w-komorebi", container: container)
+        .environment(container)
 }

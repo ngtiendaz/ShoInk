@@ -61,7 +61,7 @@ DECKS
 WORDS
  木   き    tree, wood          [Known]
  山   やま  mountain            [Learning]
- …                                   ← WordRow + chip trạng thái (New không có chip)
+ …                                   ← WordRow + chip trạng thái (New không có chip); chạm → chi tiết từ toàn màn hình
 ```
 
 ### 3.3 Flashcards
@@ -98,7 +98,7 @@ WORDS
 ```
 - Chọn đúng: ô đúng viền Ai + nền Ai nhạt + ✓; đọc to cách đọc.
 - Chọn sai: ô đã chọn viền Shu + nền Shu nhạt + ✕; ô đúng hiện ✓; câu đó **quay lại cuối lượt 1 lần**.
-- Hết câu → **Quiz complete**: điểm `6 / 8 correct` (chỉ tính lần trả lời đầu), danh sách từ sai; `Try again` (câu hỏi mới) · `Done`.
+- Hết câu → **Quiz complete**: điểm `6 / 8 correct` (chỉ tính lần trả lời đầu), danh sách từ sai (chạm → chi tiết từ); `Try again` (câu hỏi mới) · `Done`.
 
 ## 4. Trạng thái học của từ (`StudyStatus`)
 
