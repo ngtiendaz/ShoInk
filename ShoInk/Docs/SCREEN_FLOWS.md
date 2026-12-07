@@ -3,7 +3,7 @@
 > Tài liệu này mô tả **code đang chạy thực tế** trên nhánh `feature/phase_1_frontend` (ViewModel + Router + Mock repository), không phải thiết kế mong muốn. Phần cuối liệt kê chỗ lủng củng và đề xuất để chủ dự án quyết định.
 > Sơ đồ dùng Mermaid (Obsidian/GitHub hiển thị được).
 
-> **Cập nhật 2026-12-04:** §0 là **cấu trúc tab mới + phiên 3 bước** (đã code ở đợt `B13`, chưa commit). **§0 thay thế §1–§6 khi mâu thuẫn** — §1–§6 còn mô tả luồng cũ (tab Today · Review · Journal · Notebook · Me, phiên 4 bước có Review). Quyết định §7 #1–#5 đã chốt (xem cuối §7).
+> **Cập nhật 2026-12-04:** §0 là **cấu trúc tab mới + phiên 3 bước** (đã code + commit ở đợt `B13`, `a715021`). **§0 thay thế §1–§6 khi mâu thuẫn** — §1–§6 còn mô tả luồng cũ (tab Today · Review · Journal · Notebook · Me, phiên 4 bước có Review). Quyết định §7 #1–#5 đã chốt (xem cuối §7).
 
 ---
 
@@ -265,7 +265,7 @@ flowchart TD
 | **11** | Review: "Again" (1 phút) không được hỏi lại trong cùng phiên; thẻ đó đến hạn lại ngay → mở lại tab Review lại có thẻ dù bước đã ✓. | Lệch với cách SRS thường làm. | Đưa thẻ "Again" về cuối hàng đợi của phiên (chờ C5 `SRSScheduler`). |
 | **12** | Đổi cấp JLPT ở Me không ảnh hưởng từ/câu hôm nay (đã cố định trong phiên). | Người dùng đổi cấp mà Today không đổi, không có giải thích. | Ghi chú dưới mục cấp: "Applies from tomorrow's word" (hoặc tạo lại phiên nếu chưa bắt đầu bước nào). |
 
-> **Đã chốt 2026-12-04:** #1–#5 theo đề xuất; #4 chọn (a) Session complete toàn màn hình — và với cấu trúc tab mới (§0) Review cũng chạy trong stack Daily như (b). Đã code trong B9 (chưa commit): bản ghi ngày ghi ở repository mỗi lần đổi bước (`SessionRepository.summary(on:)` chỉ đọc), `Router.continueSession`, nút "Continue: <bước>" ở Today/Phrase/Review, `fullScreenCover` cho Session complete. #6–#12 chưa xử lý.
+> **Đã chốt 2026-12-04:** #1–#5 theo đề xuất; #4 chọn (a) Session complete toàn màn hình — và với cấu trúc tab mới (§0) Review cũng chạy trong stack Daily như (b). Đã code trong B9 (đã commit cùng B13): bản ghi ngày ghi ở repository mỗi lần đổi bước (`SessionRepository.summary(on:)` chỉ đọc), `Router.continueSession`, nút "Continue: <bước>" ở Today/Phrase/Review, `fullScreenCover` cho Session complete. #6–#12 chưa xử lý.
 
 ### Luồng đề xuất (nếu đồng ý #1–#5)
 

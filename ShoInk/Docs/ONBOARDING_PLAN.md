@@ -1,6 +1,6 @@
 # ShoInk — Kế hoạch màn Onboarding
 
-Ngày: 2026-12-04 · Trạng thái: **đã code (B14, chưa chạy trên máy)** — §7 #2–#5 làm theo đề xuất; #6 chưa làm. **Đã chốt thứ tự (2026-12-04): Splash → (lần đầu) Onboarding → Sign in → app** — giới thiệu trước để níu chân người dùng, rồi mới xin đăng nhập. Chưa vẽ spec, chưa code.
+Ngày: 2026-12-04 · Trạng thái: **đã code + commit (B14, `657c4bf`), chờ duyệt** — §7 #2–#5 làm theo đề xuất; #6 chưa làm. **Đã chốt thứ tự (2026-12-04): Splash → (lần đầu) Onboarding → Sign in → app** — giới thiệu trước để níu chân người dùng, rồi mới xin đăng nhập. Không vẽ spec HTML (làm thẳng code).
 
 ## 1. Hiện trạng
 - `Features/Onboarding/` thực chất chỉ có **Sign in** (`SignInView` + `SignInViewModel`): kamon 書, tagline, chọn cấp JLPT, Sign in with Apple.

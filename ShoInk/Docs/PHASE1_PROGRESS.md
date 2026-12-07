@@ -1,8 +1,24 @@
-# Phase 1 — tiến trình (cập nhật 2026-12-04)
+# Phase 1 — tiến trình (cập nhật 2026-12-07)
 
 Nhánh: `feature/phase_1_frontend` (đã push lên origin). Commit:
 - `a76f521` (2026-12-01) — B0–B8: design system, khung app, 12 màn + Credits, mock data.
 - `3b430ff` (2026-12-03) — sửa theo review đợt 1 (phần lớn mục A/B bên dưới), thêm `RomajiConverter` (+ test), `StrokeCheckPlaceholder`, `Clock`, component `FlowLayout`/`SectionHeader`/`ShoDivider`/`VerticalText`/`ErrorState`/`ShoLoadingView`, docs `SCREEN_FLOWS.md`, `MOTION_PLAN.md`, spec `Motion*.dc.html`.
+
+## Tổng quan 2026-12-07 (đối chiếu code trên `feature/phase_1_frontend`, working tree sạch)
+Mọi đợt đã code đều **đã commit + push**; chưa đợt nào trong B10–B15 được chủ dự án duyệt. Lần rà này chỉ đọc code, **không build / chạy test / chụp Simulator**.
+
+| Hạng mục | Commit | Trạng thái |
+|---|---|---|
+| **B13** Tab Daily · Learn · Notebook · Journal · Me, phiên 3 bước | `a715021`, `afee7b3` (tab bar vẽ lại) | Đã commit, chờ duyệt. Còn spec HTML tab bar. |
+| **B14** Onboarding 5 cảnh + Sign in nền washi | `657c4bf` | Đã commit, chờ duyệt. **Còn:** hàng "Show introduction again" ở Me (chưa có trong `Features/Settings`). |
+| **B15** Learn: decks, Flashcards, Quiz | `d3ec1a9`, `c50d99c` | Đã commit, chờ duyệt. Logic `StudyProgress`, `QuizGenerator`, `FlashcardRound`, `QuizRun` + test. Chưa nối SRS (`LEARN_PLAN.md` §9). |
+| **B10** Daily (sửa 2026-12-06) | `da1ffad`, `f6798cb`, `ff8c0e8`, `5c1a82b` | Bỏ lịch con dấu + hàng Review khỏi Daily; `StreakBadge` (🔥 + số) trong header; thẻ Word/Phrase dạng thẻ mù `BlindCard` (chạm lật, mặt sau ngang); mục Recent decks (`Logic/RecentDecks` + test); màn `StreakCelebration` trước Session complete (`Logic/StreakWeek` + test); ẩn CTA khi phiên xong, bỏ nút Continue ở Daily. `SealCalendarCard` đã xoá (`Logic/SealCalendar` vẫn còn + test). |
+| **B11** Notebook | `2ca707b`, `c50d99c`, `5c1a82b` | Tìm kiếm + bộ chọn mục; thẻ "Due for review" gọn (`ReviewDueCard`). Chi tiết từ chuyển thành **màn toàn màn hình** `Features/WordDetail` (route qua `Router`, mở từ Notebook / Deck / Quiz). `ShoBottomSheet` hiện **không còn nơi dùng** — giữ hay xoá cần quyết. |
+| **B12** Splash Lottie · **M3a** InkLoader + kéo tải lại · **M4a** mực ô viết | `c049fcb`, `518d960`, `6a7984d` | B12, M3a chờ duyệt; M4a đã duyệt. |
+| **B9** Hoàn thiện | cùng B13 + các commit sau | Test target `ShoInkTests`: **94 test** (Logic 13 file, Router, Mock repository, ViewModel Session/Learn/Onboarding). "Continue: <bước>" còn ở Phrase. **Còn:** §7 #6–#12 (`SCREEN_FLOWS.md`), rà chuỗi cứng/String Catalog, rà kiến trúc, PR vào `develop`. |
+| **Motion** | — | M0 spec chờ duyệt; M1 (`Motion.swift`, `Haptics`), M2 (toast/overlay), M3 phần còn lại (skeleton, numericText, stagger), M4 khoảnh khắc: **chưa có code**. |
+
+**Việc tiếp theo:** chủ dự án build + ⌘U trên Xcode và duyệt dồn B10–B15 → làm nốt B9 (hàng "Show introduction again", §7 #6–#12, String Catalog) → M1.
 
 ## Tổng quan 2026-12-04
 | Hạng mục | Trạng thái |
