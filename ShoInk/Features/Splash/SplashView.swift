@@ -12,6 +12,9 @@ struct SplashView: View {
     let onFinish: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// iOS hoà mờ launch screen sang khung đầu của app (~0,3s); chạy Lottie ngay lúc đó thì Daruma
+    /// hiện ra như bóng mờ chớp ở góc trái. Giữ khung 0 (màn trống) cho tới khi hoà mờ xong rồi mới chạy.
+    @State private var isPlaying = false
 
     var body: some View {
         GeometryReader { proxy in
@@ -29,7 +32,11 @@ struct SplashView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: "ShoInk"))
         .task {
-            guard reduceMotion else { return }
+            guard reduceMotion else {
+                try? await Task.sleep(for: Metrics.launchCrossfade)
+                isPlaying = true
+                return
+            }
             try? await Task.sleep(for: Metrics.staticHold)
             onFinish()
         }
@@ -41,10 +48,13 @@ struct SplashView: View {
             .playbackMode(
                 reduceMotion
                     ? .paused(at: .frame(Metrics.staticFrame))
-                    : .playing(.toProgress(1, loopMode: .playOnce))
+                    : isPlaying
+                        ? .playing(.toProgress(1, loopMode: .playOnce))
+                        : .paused(at: .frame(0))
             )
-            .animationDidFinish { _ in
-                guard !reduceMotion else { return }
+            .animationDidFinish { completed in
+                // Chỉ khi chạy hết; đổi từ paused sang playing cũng có thể báo "dừng" với completed = false.
+                guard completed, !reduceMotion else { return }
                 Task {
                     // Giữ khung cuối (chỉ còn mặt trời) một nhịp trước khi chuyển màn.
                     try? await Task.sleep(for: Metrics.finalHold)
@@ -61,6 +71,8 @@ private enum Metrics {
     /// Khung Daruma đứng yên, mắt nhìn về mặt trời (dùng khi bật Reduce Motion).
     static let staticFrame: AnimationFrameTime = 76
     static let finalHold: Duration = .milliseconds(150)
+    /// Chờ iOS hoà mờ xong từ launch screen sang app rồi mới chạy animation.
+    static let launchCrossfade: Duration = .milliseconds(400)
     static let staticHold: Duration = .milliseconds(700)
 }
 
