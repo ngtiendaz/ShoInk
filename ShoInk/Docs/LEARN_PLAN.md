@@ -1,5 +1,7 @@
 # ShoInk — Kế hoạch tab Learn 学ぶ (Flashcards + Quiz)
 
+> **⚠️ Pivot 2026-12-09:** Learn chuyển thành **lộ trình Level → Unit → Lesson → Checkpoint** (`PIVOT_PLAN.md` §3). Bộ từ (deck) bỏ khỏi màn gốc Learn; **Flashcards + Quiz + Logic (`QuizGenerator`, `FlashcardRound`, `QuizRun`, `StudyProgress`) được dùng lại làm bước trong Lesson** và để học lại một sổ tay. Tài liệu dưới đây mô tả code B15 hiện tại.
+
 Ngày: 2026-12-06 · Đợt **B15** · Nhánh `feature/phase_1_frontend` (đã merge từ `feature/B15_learn-flashcard-quiz`) · Trạng thái: **đã code (2026-12-06), chờ duyệt** — build sạch, test Learn qua, đã chạy Simulator.
 Chủ dự án chốt (2026-12-06): **chỉ làm 2 kiểu học — Flashcards và Quiz trắc nghiệm 4 đáp án**. Các kiểu khác (viết tay, ghép cặp, nghe, cloze, thứ tự nét…) để sau, xem §9.
 

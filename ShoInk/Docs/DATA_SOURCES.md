@@ -108,3 +108,9 @@ Các file JSON bundle là sản phẩm phái sinh → **phát hành theo CC BY-S
 - Wiktionary — CC BY-SA 4.0
 
 Lưu ý: danh sách JLPT **không chính thức** (JLPT không công bố danh sách cho cấp mới).
+
+### Bổ sung theo pivot (2026-12-09) — `PIVOT_PLAN.md` §8
+- EDRDG: license cho phép thương mại; **không dùng số tần suất của Jack Halpern** (cấm thương mại nếu chưa xin phép); khuyến khích donate khi có doanh thu. Kiểm tra lại phiên bản CC BY-SA (3.0 hay 4.0) trên edrdg.org trước khi phát hành.
+- Thêm cho Dictionary: **Japanese WordNet** (NICT) cho đồng nghĩa/trái nghĩa — kiểm tra license trước khi dùng.
+- **Không dùng:** đề JLPT thật / sách luyện thi chính thức (Japan Foundation + JEES), nội dung giáo trình Minna / Genki, bài NHK News Web Easy hay báo thật, mnemonic WaniKani, nhân vật/giọng VOICEVOX.
+- Ngữ pháp, bài đọc (Daily Reading), câu test xếp lớp: **tự viết** hoặc AI sinh nháp + duyệt tay → thuộc quyền của dự án.

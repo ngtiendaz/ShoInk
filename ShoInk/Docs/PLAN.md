@@ -3,6 +3,8 @@
 > **Tên đã chốt: ShoInk** (書 *sho* = chữ viết + *ink* = mực). Luôn viết "ShoInk" hoặc "Sho Ink", không viết "Shoink". App Store: "ShoInk: Write Japanese". Đã tìm trên web ngày 2026-11-15, chưa thấy app/nhãn hiệu trùng; còn phải tự kiểm tra USPTO (nhóm 9, 41), App Store, tên miền trước khi phát hành. Đã loại: Inku, Shodo (đã có app trùng mảng), Shogun.
 >
 > Mục tiêu: mỗi ngày 1 từ + 1 câu, học **cách viết đúng thứ tự nét**, phong cách tối giản kiểu Nhật.
+>
+> **🔀 Pivot 2026-12-09:** mục tiêu mới = **app học tiếng Nhật theo lộ trình** (Level → Unit → Lesson → Checkpoint), luyện viết là một bước trong lesson; tab Daily · Learn · AI · Dictionary · Notebook; bỏ Journal; cần BE + web admin cho nội dung động và AI; freemium không quảng cáo. Đặc tả + research: **`PIVOT_PLAN.md`** (thắng tài liệu này khi mâu thuẫn). Phần dưới giữ làm lịch sử ý tưởng ban đầu và nguồn dữ liệu.
 
 ---
 

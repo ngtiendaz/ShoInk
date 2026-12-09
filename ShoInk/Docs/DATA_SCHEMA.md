@@ -77,6 +77,25 @@ Không lưu số tổng (128 words, 312 characters…): Notebook **tính** từ 
 - 23 thẻ ôn, **12 thẻ đến hạn** (3 quá hạn), 11 thẻ tương lai.
 - 3 bài nhật ký (2 đã chép tay có dấu 書, 1 chưa chép).
 
+## Dự kiến v4 — pivot lộ trình (2026-12-09, chưa code)
+
+Theo `PIVOT_PLAN.md`. Phác thảo để Developer chốt khi làm đợt B17–B22:
+
+| Phần | Khoá | Ghi chú |
+|---|---|---|
+| `content.levels[]` | `id` (`n5`…), `order`, `title` | Level JLPT |
+| `content.units[]` | `id`, `levelId`, `order`, `title{en}`, `topic` | Chủ đề trong level |
+| `content.lessons[]` | `id`, `unitId`, `order`, `kind` (`lesson` / `checkpoint` / `unitTest`), `wordIds[]`, `kanji[]`, `grammarId?`, `steps[]` | `steps` = danh sách bước (`flashcards`, `grammar`, `writing`, `quiz`, `dictation`, `speaking`) |
+| `content.grammar[]` | `id`, `levelId`, `pattern`, `explanation{en}`, `examples[]` | Tự viết |
+| `content.placementQuestions[]` | `id`, `levelId`, `area` (`vocab`/`kanji`/`grammar`/`reading`/`listening`), `prompt`, `choices[]`, `answer` | Ngân hàng N5 + N4 |
+| `content.words[]` | thêm `synonyms[]`, `antonyms[]`, `exampleIds[]` | Cho Dictionary |
+| `content.readings[]` (mock; thật từ BE) | `id`, `levelId`, `title`, `sentences[] {ja, furigana[], translation{en}}`, `version` | Daily Reading |
+| `user.courseProgress[]` | `lessonId`, `status` (`locked`/`available`/`done`/`testedOut`), `score`, `completedAt` | |
+| `user.notebooks[]` | `id`, `name`, `createdAt`, `srsEnabled`, `lastUsedAt` | Sổ tay tự tạo |
+| `user.notebookEntries[]` | `notebookId`, `wordId`, `addedAt` | Một từ nhiều sổ |
+| `user.placementResults[]` | `takenAt`, `recommendedLevel`, `areaScores{}` | Cooldown 7 ngày |
+| `user.journal*` | — | **Bỏ** cùng Journal |
+
 ## Khi thay bằng data thật
 Nguồn dữ liệu, cách tải, map trường và license: xem [DATA_SOURCES.md](DATA_SOURCES.md).
 
