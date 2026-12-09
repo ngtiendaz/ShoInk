@@ -3,6 +3,8 @@
 > Tài liệu này mô tả **code đang chạy thực tế** trên nhánh `feature/phase_1_frontend` (ViewModel + Router + Mock repository), không phải thiết kế mong muốn. Phần cuối liệt kê chỗ lủng củng và đề xuất để chủ dự án quyết định.
 > Sơ đồ dùng Mermaid (Obsidian/GitHub hiển thị được).
 
+> **⚠️ Pivot 2026-12-09:** hướng mới (tab **Daily · Learn · AI · Dictionary · Notebook**, Me = avatar góc phải, bỏ Journal, Learn = lộ trình Level → Unit → Lesson → Checkpoint) đặc tả ở **`PIVOT_PLAN.md`** — **thắng tài liệu này khi mâu thuẫn**. Tài liệu này vẫn mô tả **code hiện tại**; viết lại sau khi code theo hướng mới. Rule điều hướng giữ: mỗi tab 1 stack riêng, back đúng thứ tự, không nhảy tab — màn dùng chung (Lesson, Review, Word detail) push vào stack của tab đang đứng.
+
 > **Cập nhật 2026-12-04:** §0 là **cấu trúc tab mới + phiên 3 bước** (đã code + commit ở đợt `B13`, `a715021`). **§0 thay thế §1–§6 khi mâu thuẫn** — §1–§6 còn mô tả luồng cũ (tab Today · Review · Journal · Notebook · Me, phiên 4 bước có Review). Quyết định §7 #1–#5 đã chốt (xem cuối §7).
 
 ---

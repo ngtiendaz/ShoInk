@@ -364,5 +364,13 @@ Một file — một kiểu chính. Tên file trùng tên kiểu.
 - **Nội dung học** (chữ, nét KanjiVG, từ, câu) **đóng gói trong app**, chỉ đọc qua `BundledDataStore`, không nằm trên CloudKit.
 - **Phase 1:** mọi repository dùng mock đọc từ `Resources/MockData/MockData.json` (schema: `docs/DATA_SCHEMA.md`). Phần `content` của file mock có cùng schema với data thật mà script cào/build data (C1) sẽ sinh ra → khi có data thật chỉ thay file, không sửa Model.
 
+### Cập nhật pivot (2026-12-09) — xem `PIVOT_PLAN.md` §7
+- **Nội dung lõi vẫn đóng gói** (lộ trình N5, từ điển rút gọn ~20–30k từ dạng SQLite + full-text search, nét KanjiVG) qua `BundledDataStore`.
+- **Nội dung động từ BE** (Daily Reading, unit/lesson/level thêm sau): repository mới gọi `APIClient`, **cache trên máy + version**; offline thì dùng bản cache.
+- **Dữ liệu người dùng giữ CloudKit private**, thêm: tiến độ lộ trình (lesson/unit/checkpoint), sổ tay (`Notebook` + mục từ + cờ SRS), kết quả test xếp lớp. BE **không đọc được** dữ liệu này → ước tính level tính trên máy (`Logic/LevelEstimator`, có test); gửi level kèm request AI khi cần.
+- **BE + web admin** (Phase 3): CRUD nội dung, sinh nháp bằng AI → duyệt → publish; proxy AI (chat, voice realtime, chấm phát âm) giữ API key + quota; xác thực giao dịch StoreKit 2 / App Store Server Notifications; đăng nhập bằng token Sign in with Apple.
+- **Bỏ Journal:** `JournalRepository`, endpoint `/journal/translate` không làm nữa; chức năng "viết tiếng Anh → dịch theo level → chép tay" chuyển vào tab AI qua BE.
+- Repository dự kiến: `CourseRepository` (Level/Unit/Lesson/tiến độ), `NotebookRepository` (sổ tay), `DictionaryRepository` (tra cứu offline), `ReadingRepository` (BE + cache), `PlacementRepository` (test + kết quả), `AIRepository` (BE), `SubscriptionService` (StoreKit 2, `Core/Services`).
+
 ### Còn để mở
-- **Dịch nhật ký:** CloudKit không chạy được code phía server, và API key LLM không được nằm trong app → vẫn cần **một serverless function** `POST /journal/translate` (trả câu theo cấp JLPT + furigana + danh sách từ). Chưa chốt nhà cung cấp. Dự phòng offline: Apple Translation framework.
+- **Dịch nhật ký:** *(đã bỏ theo pivot 2026-12-09 — giữ ghi chú để tham khảo)* CloudKit không chạy được code phía server, và API key LLM không được nằm trong app → vẫn cần **một serverless function** `POST /journal/translate` (trả câu theo cấp JLPT + furigana + danh sách từ). Chưa chốt nhà cung cấp. Dự phòng offline: Apple Translation framework.
