@@ -1,22 +1,31 @@
 import Lottie
 import SwiftUI
 
-/// Splash — chạy ngay sau launch screen của hệ thống (cùng nền trắng nên không bị chớp):
-/// nét bút Ai quét ngang rồi mặt trời Shu hiện lên (`Resources/Animations/ShoInkSplash.json`, Lottie, 2s).
+/// Splash — chạy ngay sau launch screen của hệ thống (cùng nền Ai nên không bị chớp):
+/// Daruma to ở góc dưới màn hình, liếc mắt trái ↔ phải, nhìn lên mặt trời Shu, nhún rồi bật nhảy về phía mặt trời,
+/// thu nhỏ và biến mất khi chạm tới; mặt trời nảy nhẹ (`Resources/Animations/ShoInkSplashDaruma.json`, Lottie, 2,5s).
+/// Khung Lottie 780×1300 (tỉ lệ 3:5), rộng bằng màn hình, bám đáy màn hình — phần đáy Daruma bị cắt như app icon.
 /// Chạy xong gọi `onFinish`; RootView quyết định vào Daily hay Sign in.
-/// Reduce Motion: hiện khung cuối (logo tĩnh) một lúc ngắn rồi gọi `onFinish`.
+/// Reduce Motion: hiện khung Daruma đang nhìn mặt trời một lúc ngắn rồi gọi `onFinish`.
+/// Bản cũ (nét bút Ai + mặt trời, nền trắng) vẫn giữ ở `ShoInkSplash.json`.
 struct SplashView: View {
     let onFinish: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        ZStack {
-            Color.sho.bgSplash
-                .ignoresSafeArea()
-            animation
-                .frame(width: Metrics.logoSize, height: Metrics.logoSize)
+        GeometryReader { proxy in
+            ZStack(alignment: .bottom) {
+                Color.sho.bgSplash
+                animation
+                    .frame(
+                        width: proxy.size.width,
+                        height: proxy.size.width / Metrics.aspectRatio
+                    )
+            }
+            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .bottom)
         }
+        .ignoresSafeArea()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: "ShoInk"))
         .task {
@@ -31,13 +40,13 @@ struct SplashView: View {
             .resizable()
             .playbackMode(
                 reduceMotion
-                    ? .paused(at: .progress(1))
+                    ? .paused(at: .frame(Metrics.staticFrame))
                     : .playing(.toProgress(1, loopMode: .playOnce))
             )
             .animationDidFinish { _ in
                 guard !reduceMotion else { return }
                 Task {
-                    // Giữ logo hoàn chỉnh một nhịp trước khi chuyển màn.
+                    // Giữ khung cuối (chỉ còn mặt trời) một nhịp trước khi chuyển màn.
                     try? await Task.sleep(for: Metrics.finalHold)
                     onFinish()
                 }
@@ -46,10 +55,12 @@ struct SplashView: View {
 }
 
 private enum Metrics {
-    static let animationName = "ShoInkSplash"
-    /// Khung Lottie 400×400; nét bút + mặt trời chiếm khoảng 3/4 bề ngang.
-    static let logoSize: CGFloat = 240
-    static let finalHold: Duration = .milliseconds(250)
+    static let animationName = "ShoInkSplashDaruma"
+    /// Tỉ lệ khung Lottie 780 × 1300.
+    static let aspectRatio: CGFloat = 780.0 / 1300.0
+    /// Khung Daruma đứng yên, mắt nhìn về mặt trời (dùng khi bật Reduce Motion).
+    static let staticFrame: AnimationFrameTime = 76
+    static let finalHold: Duration = .milliseconds(150)
     static let staticHold: Duration = .milliseconds(700)
 }
 

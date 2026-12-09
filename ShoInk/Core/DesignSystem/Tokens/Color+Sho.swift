@@ -49,8 +49,8 @@ struct ShoColors {
     let bgBrandTint = ShoPalette.aiTint
     let bgAccentTint = ShoPalette.shuTint
     let bgSunTint = ShoPalette.sunTint
-    /// Trắng tinh — splash, trùng nền launch screen của hệ thống (giao diện sáng) để không bị chớp.
-    let bgSplash = ShoPalette.white
+    /// Ai — splash Daruma, trùng màu `LaunchBackground` của launch screen hệ thống để không bị chớp.
+    let bgSplash = ShoPalette.ai
     let bgInactive = ShoPalette.lineStrong
 
     // Text
