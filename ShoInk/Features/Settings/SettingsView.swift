@@ -1,7 +1,9 @@
 import SwiftUI
 import UIKit
 
-/// 11 · Me & settings (tab root "Me") — Me.dc.html. Tiêu đề "私 Me" giống Notebook / Journal (2026-12-04).
+/// 11 · Me & settings — Me.dc.html. Tiêu đề "私 Me" giống Notebook (2026-12-04).
+/// Từ pivot (2026-12-10): không còn là tab — mở bằng avatar góc trên phải màn gốc, push trong stack tab đang mở,
+/// có nút Back ở đầu.
 struct SettingsView: View {
     @State private var viewModel: SettingsViewModel
     @Environment(\.openURL) private var openURL
@@ -13,6 +15,8 @@ struct SettingsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.sm) {
+                TopBar(leadingLabel: "Back", onLeading: viewModel.back)
+                    .padding(.horizontal, -Spacing.screen)
                 BrandHeader(japanese: "私", title: "Me", style: .plain)
                     .padding(.horizontal, -Spacing.screen)
                     .padding(.bottom, Spacing.xxs)
@@ -35,7 +39,7 @@ struct SettingsView: View {
             }
             .padding(.horizontal, Spacing.screen)
             .padding(.top, Spacing.xsPlus)
-            .padding(.bottom, ShoSize.tabBarContentInset)
+            .padding(.bottom, Spacing.xxxl)
             .frame(maxWidth: .infinity, alignment: .leading)
             // Mặt trời Sun tint giống Journal / Notebook (`ScreenSun`).
             .screenSun(.onLight)

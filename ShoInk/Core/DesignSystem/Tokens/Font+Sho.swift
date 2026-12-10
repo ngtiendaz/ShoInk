@@ -213,6 +213,10 @@ extension ShoTextStyle {
     static let jpSentenceSmall = ShoTextStyle(
         fontName: FontName.minchoMedium, size: 17, lineHeight: 26, trackingPercent: 0, uppercased: false,
         relativeTo: .body)
+    /// Câu Nhật trong bong bóng thoại của Daruma: Mincho Bold 16, line 22.
+    static let jpSpeech = ShoTextStyle(
+        fontName: FontName.minchoBold, size: 16, lineHeight: 22, trackingPercent: 0, uppercased: false,
+        relativeTo: .callout)
     /// Chữ gõ trong ô nhập lớn 19 Regular, line 1.6 (30) (JournalNew text area).
     static let uiInput = ShoTextStyle(
         fontName: FontName.gothicRegular, size: 19, lineHeight: 30, trackingPercent: 0, uppercased: false,
@@ -238,7 +242,7 @@ extension ShoTextStyle {
         ("UI/Wordmark", .uiWordmark), ("UI/Tagline", .uiTagline), ("UI/Overline Small", .uiOverlineSmall),
         ("UI/Caption Wide", .uiCaptionWide), ("UI/Body Medium", .uiBodyMedium),
         ("UI/Headline Bold", .uiHeadlineBold), ("UI/Body Bold", .uiBodyBold),
-        ("JP/Sentence Small", .jpSentenceSmall), ("UI/Input", .uiInput),
+        ("JP/Sentence Small", .jpSentenceSmall), ("UI/Input", .uiInput), ("JP/Speech", .jpSpeech),
     ]
 }
 
@@ -288,6 +292,7 @@ struct ShoFonts: Sendable {
     let uiBodyBold = ShoTextStyle.uiBodyBold.font
     let jpSentenceSmall = ShoTextStyle.jpSentenceSmall.font
     let uiInput = ShoTextStyle.uiInput.font
+    let jpSpeech = ShoTextStyle.jpSpeech.font
 
     /// Chữ mẫu cỡ tuỳ ý (ô viết, con dấu) — vẫn đúng font của hệ thống.
     func kanji(size: CGFloat, semibold: Bool = true) -> Font {

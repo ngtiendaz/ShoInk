@@ -106,9 +106,6 @@ struct SessionCompleteView: View {
             ShoButton(
                 "Back to Daily", style: .onBrand, textStyle: .uiButtonBold, fullWidth: true,
                 action: viewModel.backToDaily)
-            ShoButton(
-                "Write a journal entry", style: .outlineOnBrand, size: .largeCompact, leadingIcon: .edit,
-                fullWidth: true, action: viewModel.writeJournalEntry)
         }
         .padding(.horizontal, Spacing.screen)
         .padding(.top, Spacing.md)

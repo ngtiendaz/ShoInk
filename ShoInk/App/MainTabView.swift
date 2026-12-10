@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// 5 tab, mỗi tab một NavigationStack riêng (giữ trạng thái khi đổi tab) + tab bar nổi.
-/// Tab bar chỉ hiện ở màn gốc của tab, trừ khi màn gốc yêu cầu ẩn (`.hidesTabBar()`).
+/// 5 tab (Daily · Learn · Daru · Dictionary · Notebook), mỗi tab một NavigationStack riêng (giữ trạng thái khi
+/// đổi tab) + tab bar nổi. Tab bar chỉ hiện ở màn gốc của tab, trừ khi màn gốc yêu cầu ẩn (`.hidesTabBar()`).
+/// Avatar Me ở góc trên phải màn gốc (cùng điều kiện với tab bar) → push `Route.me` trong stack tab đang mở.
 struct MainTabView: View {
     @Environment(AppContainer.self) private var container
     @State private var rootHidesTabBar: [AppTab: Bool] = [:]
@@ -32,12 +33,20 @@ struct MainTabView: View {
         .overlay(alignment: .bottom) {
             ZStack(alignment: .bottom) {
                 Color.clear
-                if router.isAtRoot(router.selectedTab) && rootHidesTabBar[router.selectedTab] != true {
+                if showsRootChrome {
                     FloatingTabBar(selection: tabSelection, items: tabItems)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
             .ignoresSafeArea(.all, edges: .bottom)
+        }
+        .overlay(alignment: .topTrailing) {
+            if showsRootChrome {
+                AvatarButton { router.push(.me) }
+                    .padding(.trailing, Spacing.screen - Metrics.avatarTouchInset)
+                    .padding(.top, Spacing.xxs)
+                    .transition(.opacity)
+            }
         }
         .animation(.easeOut(duration: 0.2), value: router.isAtRoot(router.selectedTab))
         .background(Color.sho.bgApp)
@@ -57,7 +66,18 @@ struct MainTabView: View {
     }
 
     private var tabItems: [FloatingTabBarItem<AppTab>] {
-        AppTab.allCases.map { FloatingTabBarItem(tab: $0, title: $0.title, icon: $0.icon) }
+        AppTab.allCases.map(\.tabBarItem)
+    }
+
+    /// Tab bar + avatar Me: chỉ ở màn gốc của tab, trừ khi màn gốc yêu cầu ẩn.
+    private var showsRootChrome: Bool {
+        let router = container.router
+        return router.isAtRoot(router.selectedTab) && rootHidesTabBar[router.selectedTab] != true
+    }
+
+    private enum Metrics {
+        /// Avatar 40 trong vùng chạm 44: lùi 2 để mép tròn thẳng lề màn hình.
+        static let avatarTouchInset: CGFloat = 2
     }
 
     /// Chạm lại tab đang mở → quay về màn gốc.

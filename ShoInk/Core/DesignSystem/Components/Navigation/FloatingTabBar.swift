@@ -5,6 +5,8 @@ import SwiftUI
 /// Mỗi tab: icon 26 ở trên, nhãn ở dưới. Tab đang chọn (2026-12-04): một viên nhỏ nền Ai chỉ ôm icon
 /// (icon bản đặc, màu Washi), nhãn đổi sang chữ Ai Medium — viên trượt giữa các tab, icon nảy nhẹ khi chọn.
 /// Tab chưa chọn: icon nét + nhãn màu Stone.
+/// Mục `.mascot` (tab AI "Daru", 2026-12-10): nút tròn nền Ai có mặt Daruma, **nổi lên trên** thanh, viền Paper
+/// tách khỏi thanh, bóng Button Brand; đang chọn → viền Shu + Daruma nảy nhẹ. Nhãn vẫn nằm cùng hàng với tab khác.
 ///
 /// Đặt ở đáy màn, tràn qua safe area dưới để đo 28 từ mép màn:
 ///
@@ -33,8 +35,11 @@ struct FloatingTabBar<Tab: Hashable>: View {
         }
         .padding(.horizontal, Metrics.horizontalInset)
         .frame(height: ShoSize.tabBar)
-        .background(Capsule().fill(Color.sho.bgSurface))
-        .overlay(Capsule().strokeBorder(Color.sho.borderDefault, lineWidth: Metrics.borderWidth))
+        // Viền nằm ở nền (không overlay) để nút Daruma nổi đè lên mép thanh, không bị đường viền cắt ngang.
+        .background {
+            Capsule().fill(Color.sho.bgSurface)
+            Capsule().strokeBorder(Color.sho.borderDefault, lineWidth: Metrics.borderWidth)
+        }
         .shoShadow(.tabBar)
         .padding(.horizontal, ShoSize.tabBarSideInset)
         .padding(.bottom, ShoSize.tabBarBottomInset)
@@ -46,17 +51,23 @@ struct FloatingTabBar<Tab: Hashable>: View {
             withAnimation(Metrics.selectionAnimation) { selection = item.tab }
         } label: {
             VStack(spacing: Metrics.itemSpacing) {
-                ShoIconView(item.icon, size: Metrics.iconSize, filled: isSelected)
-                    .foregroundStyle(isSelected ? Color.sho.iconOnBrand : Color.sho.iconSecondary)
-                    .symbolEffect(.bounce.down, options: .speed(Metrics.bounceSpeed), value: isSelected)
-                    .frame(width: Metrics.indicatorWidth, height: Metrics.indicatorHeight)
-                    .background {
-                        if isSelected {
-                            Capsule()
-                                .fill(Color.sho.bgBrand)
-                                .matchedGeometryEffect(id: Metrics.selectionID, in: namespace)
+                switch item.glyph {
+                case .icon(let icon):
+                    ShoIconView(icon, size: Metrics.iconSize, filled: isSelected)
+                        .foregroundStyle(isSelected ? Color.sho.iconOnBrand : Color.sho.iconSecondary)
+                        .symbolEffect(.bounce.down, options: .speed(Metrics.bounceSpeed), value: isSelected)
+                        .frame(width: Metrics.indicatorWidth, height: Metrics.indicatorHeight)
+                        .background {
+                            if isSelected {
+                                Capsule()
+                                    .fill(Color.sho.bgBrand)
+                                    .matchedGeometryEffect(id: Metrics.selectionID, in: namespace)
+                            }
                         }
-                    }
+                case .mascot(let mood):
+                    MascotTabButton(mood: mood, isSelected: isSelected)
+                        .frame(width: Metrics.indicatorWidth, height: Metrics.indicatorHeight, alignment: .bottom)
+                }
                 Text(item.title)
                     .shoTextStyle(isSelected ? .uiTabSelected : .uiTab)
                     .foregroundStyle(isSelected ? Color.sho.textBrand : Color.sho.textSecondary)
@@ -70,6 +81,37 @@ struct FloatingTabBar<Tab: Hashable>: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
+}
+
+/// Nút Daruma nổi của tab AI: hình tròn Ai, đáy chạm đáy ô icon, phần còn lại nhô lên trên thanh.
+private struct MascotTabButton: View {
+    let mood: DarumaMood
+    let isSelected: Bool
+
+    var body: some View {
+        DarumaView(mood, height: MascotMetrics.darumaHeight)
+            .offset(y: MascotMetrics.darumaDrop)
+            .frame(width: MascotMetrics.diameter, height: MascotMetrics.diameter)
+            .background(Circle().fill(Color.sho.bgBrand))
+            .clipShape(Circle())
+            .overlay(
+                Circle().strokeBorder(
+                    isSelected ? Color.sho.borderAccent : Color.sho.bgSurface, lineWidth: MascotMetrics.ring))
+            .shoShadow(.buttonBrand)
+            .scaleEffect(isSelected ? MascotMetrics.selectedScale : 1, anchor: .bottom)
+            .animation(.spring(response: 0.35, dampingFraction: 0.55), value: isSelected)
+            .frame(height: Metrics.indicatorHeight, alignment: .bottom)
+    }
+}
+
+private enum MascotMetrics {
+    /// Nút tròn 56 — cao hơn ô icon (32) 24pt, nhô lên trên mép thanh.
+    static let diameter: CGFloat = 56
+    static let ring: CGFloat = 3
+    /// Daruma cao 40, nằm trọn trong vòng tròn (hạ 2 cho cân thị giác, không cắt thân).
+    static let darumaHeight: CGFloat = 40
+    static let darumaDrop: CGFloat = 2
+    static let selectedScale: CGFloat = 1.06
 }
 
 private enum Metrics {
@@ -94,9 +136,9 @@ private enum Metrics {
     let items: [FloatingTabBarItem<String>] = [
         .init(tab: "daily", title: "Daily", icon: .tabDaily),
         .init(tab: "learn", title: "Learn", icon: .tabLearn),
+        .init(tab: "ai", title: "Daru", mascot: .front),
+        .init(tab: "dictionary", title: "Dictionary", icon: .tabDictionary),
         .init(tab: "notebook", title: "Notebook", icon: .tabNotebook),
-        .init(tab: "journal", title: "Journal", icon: .tabJournal),
-        .init(tab: "me", title: "Me", icon: .tabMe),
     ]
 
     Color.sho.bgApp

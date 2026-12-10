@@ -151,8 +151,7 @@ struct SessionFlowViewModelTests {
         await viewModel.load()
         let historyAfter = try await container.sessions.history()
         #expect(historyAfter == historyBefore)
-        viewModel.writeJournalEntry()
+        viewModel.backToDaily()
         #expect(!router.isSessionCompletePresented)
-        #expect(router.path(for: .journal).wrappedValue == [.journalNew])
     }
 }

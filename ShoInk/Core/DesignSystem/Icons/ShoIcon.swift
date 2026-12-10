@@ -22,11 +22,13 @@ enum ShoIcon: String, CaseIterable, Sendable {
     case review        // arrow.counterclockwise (ôn tập — không còn là tab, 2026-12-04)
     case flashcards    // rectangle.on.rectangle.angled (Learn › Flashcards, 2026-12-06)
     case quiz          // checklist (Learn › Quiz, 2026-12-06)
+    case call          // phone (gọi thoại với Daru — AI, 2026-12-10)
 
     // Tab bar
     case tabDaily
     case tabLearn
     case tabNotebook
+    case tabDictionary
     case tabJournal
     case tabMe
 
@@ -50,8 +52,10 @@ enum ShoIcon: String, CaseIterable, Sendable {
         case .review: "arrow.counterclockwise"
         case .flashcards: "rectangle.on.rectangle.angled"
         case .quiz: "checklist"
+        case .call: "phone"
         case .tabDaily: "smallcircle.filled.circle"
         case .tabLearn: "square.stack"
+        case .tabDictionary: "text.magnifyingglass"
         case .tabJournal: "pencil"
         case .tabNotebook: "book.closed"
         case .tabMe: "person"
@@ -66,6 +70,7 @@ enum ShoIcon: String, CaseIterable, Sendable {
         case .tabNotebook: "book.closed.fill"
         case .tabMe: "person.fill"
         case .play: "play.fill"
+        case .call: "phone.fill"
         default: systemName
         }
     }

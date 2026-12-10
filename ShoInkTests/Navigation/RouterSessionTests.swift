@@ -91,13 +91,23 @@ struct RouterSessionTests {
         #expect(router.isAtRoot(.daily))
     }
 
-    @Test func dismissSessionCompleteCanOpenJournal() {
+    @Test func dismissSessionCompleteCanOpenAnotherTab() {
         let router = Router()
         router.isSessionCompletePresented = true
-        router.dismissSessionComplete(thenOpen: .journalNew, in: .journal)
+        router.dismissSessionComplete(thenOpen: .review, in: .notebook)
         #expect(!router.isSessionCompletePresented)
-        #expect(router.selectedTab == .journal)
-        #expect(router.path(for: .journal).wrappedValue == [.journalNew])
+        #expect(router.selectedTab == .notebook)
+        #expect(router.path(for: .notebook).wrappedValue == [.review])
+    }
+
+    @Test func avatarOpensMeInsideCurrentTab() {
+        let router = Router()
+        router.select(.learn)
+        router.push(.me)
+        #expect(router.selectedTab == .learn)
+        #expect(router.path(for: .learn).wrappedValue == [.me])
+        router.pop()
+        #expect(router.isAtRoot(.learn))
     }
 
     @Test func continueTitleFollowsNextStep() {

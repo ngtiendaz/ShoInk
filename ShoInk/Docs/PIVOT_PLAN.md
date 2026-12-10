@@ -1,7 +1,7 @@
 # ShoInk — Pivot: app học tiếng Nhật theo lộ trình (chốt 2026-12-09)
 
 > **Tài liệu gốc cho hướng mới.** Khi mâu thuẫn với `PLAN.md`, `SCREEN_FLOWS.md` §0, `LEARN_PLAN.md` → **tài liệu này thắng**. Các tài liệu cũ vẫn mô tả đúng **code hiện tại** trên `feature/phase_1_frontend`.
-> Nhánh docs: `docs/update-pivot-roadmap`. Linh vật & icon: **tạm dừng** (§11).
+> Nhánh docs: `docs/update-pivot-roadmap`. Linh vật: **Daruma "Daru" — đã chốt 2026-12-10** (§11).
 
 ---
 
@@ -230,12 +230,12 @@ Mọi nguồn CC phải liệt kê ở màn Credits & data licenses.
 
 ---
 
-## 11. Linh vật & icon — TẠM DỪNG
+## 11. Linh vật & icon — ĐÃ CHỐT (2026-12-10)
 
-- Hướng đang xem: **Daruma** truyền thống (mày hạc, râu, mắt tròn, viền vàng, thân đỏ shu; **mắt trái tô, mắt phải trống** = đặt mục tiêu / đạt mục tiêu; chữ 書 thay 福). Phương án nền: washi (A) hoặc ai (B).
-- Ý tưởng gắn kết: tô mắt khi đạt level; nhân vật đứng trong tab AI; xuất hiện ở onboarding, streak, kết quả lesson.
-- Lưu ý: icon cỡ 60px phải đơn giản hoá (bớt râu, mày dày); bản chính thức cần illustrator / vector Figma; animation nhân vật dùng **Rive**.
-- Chưa đổi `AppIcon.appiconset`. Chốt sau.
+- **Daruma 3D tên "Daru"**, chữ **勉** trên bụng, ôm sách xanh. App icon = Daruma 3D (đã gắn `AppIcon.appiconset`), splash = Daruma nhảy vào mặt trời Shu (Lottie).
+- Vai trò: **người dẫn đường** + gương mặt của tab AI (AI = "Daru"). Xuất hiện ở onboarding, streak, kết quả lesson / checkpoint, phản hồi quiz, trạng thái trống / lỗi / tải; không ở màn học chính, Me, cài đặt.
+- 10 biểu cảm + quy tắc dùng: `DESIGN_SYSTEM.md` (mục Daruma) và `Docs/design/screens/OnboardingDaruma.html`. Ảnh hiện cắt từ bảng nhân vật (~300px) — cần bản xuất độ phân giải cao (@3x) trước khi phát hành; animation phức tạp (chớp mắt, nói) để sau, có thể dùng **Rive**.
+- Ý tưởng chưa làm: tô mắt Daruma khi đạt level (truyền thống đặt mục tiêu / đạt mục tiêu).
 
 ---
 

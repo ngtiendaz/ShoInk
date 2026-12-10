@@ -17,4 +17,7 @@ struct UserSettings: Hashable, Sendable {
     var strokeChecking: StrokeChecking
     var morningReminder: Reminder
     var soundAndHaptics: Bool
+
+    /// Mục tiêu học mỗi ngày (phút) cho phép chọn — dùng chung Onboarding và Me › Settings.
+    static let dailyGoalOptions = [5, 10, 15, 20]
 }

@@ -112,6 +112,7 @@ Tên token SwiftUI gợi ý: `Color.sho.<camelCase>` (đã đặt sẵn trong co
 | Button Accent | shu | 30% | 10 | 24 |
 | Button Brand | ai | 22% | 10 | 22 |
 | Segment thumb | sumi | 12% | 1 | 3 |
+| Mascot (Daruma, 2026-12-10) | shuDeep | 18% | 10 | 28 |
 
 ## Hoạ tiết & mô-típ
 - **Shippo**: tile 32×32, 5 vòng tròn r=16 (4 góc + tâm), nét 0.8, màu Ai 7% trên Washi / Washi 7% trên Ai. Trong code: xuất tile @3x và lặp (`Image(...).resizable(resizingMode: .tile)`) hoặc vẽ bằng `Canvas`.
@@ -161,6 +162,15 @@ Line icon 24, nét 1.8, đầu bo tròn (Figma: trang Assets, 19 icon). Trong co
 - **Mực của Writing Pad** (2026-12-04, sửa theo góp ý): nét bút lông `InkBrush`, đường đi làm mượt Catmull-Rom, mỗi điểm lưu kèm thời gian. Bề dày theo **tốc độ tay thật** (cạnh ô/giây, làm mượt theo thời gian 0,07 s): chậm 110% → nhanh 72% của 4,8% cạnh ô. **Đặt bút** = vệt bút xiên 45° (khởi bút, bầu dục nghiêng), không phải chấm tròn. **Giữ bút một chỗ quá 0,15 s → mực loang theo thân nét**: đoạn nét quanh chỗ giữ phình thoai thoải (ease-out) tới 135% bề dày sau ~1,35 s, lan ~3 bề dày dọc nét mỗi phía — không vẽ hình tròn riêng; loang ngay khi đang giữ, nhấc bút giữ nguyên. **Nhấc bút**: vuốt nhanh rồi thả → đuôi dài tới 14% cạnh ô, mảnh dần tới mũi nhọn 6% (hane/harai); dừng rồi nhấc → đuôi ngắn, đầu tròn (tome). Nét đang viết và nét đã xong vẽ cùng công thức, không quầng/không lớp loang chồng lên sau khi nhấc → không nhấp nháy.
 - **Kéo để tải lại** `.shoRefreshable(tone:action:)` (2026-12-04): xem MOTION_PLAN §4.2.
 - **ScreenSun** (2026-12-04): mặt trời góc phải trên của các tab (Today Shu, Journal / Notebook / Me Sun tint) — 150, lòi phải 50, đỉnh = safe area − 18 nhưng không cao hơn 44 tính từ đỉnh màn (máy tai thỏ không sát pin). ScrollView gốc gắn `.readsScreenSafeArea()`, nội dung gắn `.screenSun(_:)`.
+
+- **Daruma — linh vật "Daru"** (2026-12-10, `Core/DesignSystem/Components/Mascot/DarumaView.swift`, design `Docs/design/screens/OnboardingDaruma.html`) — cần thêm vào Figma:
+  - `DarumaView(_ mood:, height:)`: ảnh 3D trong `Assets.xcassets/Daruma/daruma-<mood>` (gốc ở `Docs/brand/mascot/poses/`), bóng **Mascot**, ẩn VoiceOver. 10 biểu cảm `DarumaMood`: front (mặc định) · normal (gợi ý) · happy (chào, xong bài) · determined (bắt đầu, test, lộ trình) · excited (điểm cao, AI) · surprised (lên cấp) · confused (không có kết quả, sai) · sad (mất streak, điểm thấp) · reading (đang tải, sổ trống) · sleeping (chưa học hôm nay, offline). Chữ trên bụng: 勉.
+  - `DarumaSpeechBubble(_ japanese:, english:, tail:)`: bong bóng Paper viền Line bo 18, đuôi 8 (`.bottomLeading` / `.bottomTrailing` / `.leading`), câu Nhật **JP/Speech** (Mincho Bold 16/22, style mới) + dòng dịch UI/Caption Stone, bóng Raised.
+  - Quy tắc: mỗi màn tối đa 1 Daruma, ≤ ~40% chiều cao vùng minh hoạ; chỉ ở khoảnh khắc cảm xúc (onboarding, streak, kết quả lesson, quiz feedback, trạng thái trống/lỗi/tải) và tab AI; không đặt trên chữ đọc / ô viết / thẻ từ; Me / cài đặt / Credits không dùng. Màu thân đỏ tươi hơn Shu — giữ trong ảnh, UI vẫn dùng Shu. Reduce Motion → đứng yên.
+  - Icon mới `call` = `phone` (gọi thoại với Daru).
+- **Tab bar mới** (2026-12-10, pivot): Daily · Learn · **Daru** · Dictionary · Notebook. `FloatingTabBarItem(tab:title:mascot:)` = nút tròn Ai 56 có Daruma (front) cao 40 nằm trọn trong vòng, viền Paper 3 (đang chọn: viền Shu + phóng 1.06), bóng Button Brand, đáy trùng đáy ô icon nên nhô ~24 lên trên thanh; nhãn cùng hàng tab khác. Viền thanh vẽ ở nền để nút nổi không bị cắt. Icon mới `tabDictionary` = `text.magnifyingglass` (tra cứu — khác hẳn quyển sổ của Notebook).
+- **Avatar Button** (`AvatarButton`): tròn 40 Paper, viền Line, icon person 20, bóng Raised, vùng chạm 44 — góc trên phải màn gốc (cùng lúc hiện với tab bar) → Me.
+- **Mascot Empty State** (`MascotEmptyState`): bong bóng thoại + Daruma 150 + tiêu đề UI/Headline + mô tả UI/Body, căn giữa — tab tạm, danh sách trống, không có kết quả.
 
 ## Logo
 "Fude & Hi 筆と日": một nét bút lông (có hất *hane*) dưới mặt trời đỏ. Không có chữ.

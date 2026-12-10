@@ -16,7 +16,7 @@ final class SettingsViewModel {
         var settings: UserSettings
     }
 
-    static let sessionLengthOptions = [10, 15, 20]
+    static let sessionLengthOptions = UserSettings.dailyGoalOptions
 
     private(set) var state: ViewState = .loading
     private(set) var isSigningOut = false
@@ -122,6 +122,11 @@ final class SettingsViewModel {
 
     func openCredits() {
         router.push(.credits)
+    }
+
+    /// Me mở bằng avatar (push trong stack tab đang mở) → Back quay lại màn gốc của tab.
+    func back() {
+        router.pop()
     }
 
     func signOut() async {

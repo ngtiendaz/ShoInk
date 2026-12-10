@@ -22,6 +22,8 @@ enum Route: Hashable {
     case flashcards(deckId: Deck.ID)
     /// Learn › Quiz trắc nghiệm 4 đáp án của một bộ
     case quiz(deckId: Deck.ID)
+    /// 11 · Me & settings — mở bằng avatar góc trên phải màn gốc, push trong stack tab đang mở (pivot 2026-12-09)
+    case me
     /// Me › Credits & data licenses
     case credits
 }

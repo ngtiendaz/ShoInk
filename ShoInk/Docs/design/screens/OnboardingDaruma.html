@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ShoInk — Onboarding with Daruma (draft)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Klee+One:wght@400;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --washi:#F5F1E8; --paper:#FFFDF8; --paperWarm:#F8F4EC; --sumi:#1C1C1C; --stone:#6B665E; --muted:#8C8579;
+  --ai:#1E2B45; --aiTint:#E7EAF1; --mist:#C9CCD6; --shu:#B23A30; --shuDeep:#8E2C24; --shuTint:#F3E3DF; --sunTint:#EFD9D3;
+  --kin:#B08D57; --line:#E8E1D3; --lineStrong:#DDD5C6; --divider:#EDE7DB; --track:#EFE9DD;
+  --ui:'Zen Kaku Gothic New',sans-serif; --jp:'Shippori Mincho',serif; --hand:'Klee One',serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#DCD6CA;font-family:var(--ui);color:var(--sumi)}
+.board{padding:48px 56px 80px}
+.board>header h1{font-family:var(--jp);font-weight:800;font-size:34px;margin:0 0 6px}
+.board>header p{margin:0;color:var(--stone);font-size:15px;max-width:900px;line-height:1.6}
+.row{display:flex;flex-wrap:wrap;gap:40px;margin-top:36px;align-items:flex-start}
+.col{width:390px}
+.note{margin-top:14px;font-size:13px;line-height:1.6;color:#3E3A34}
+.note b{color:var(--sumi)}
+.note .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--shuDeep);background:var(--shuTint);border-radius:99px;padding:2px 9px;margin-bottom:6px}
+
+/* ---------- phone ---------- */
+.phone{width:390px;height:844px;border-radius:44px;overflow:hidden;position:relative;background:var(--washi);
+  box-shadow:0 24px 60px rgba(30,43,69,.22),0 0 0 10px #111,0 0 0 11px #333;display:flex;flex-direction:column}
+.phone .shippo{position:absolute;inset:0;pointer-events:none}
+.status{height:50px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0 34px;font-weight:700;font-size:15px;position:relative;z-index:3}
+.status .isl{position:absolute;left:50%;top:11px;transform:translateX(-50%);width:120px;height:34px;border-radius:20px;background:#000}
+.status .sys{display:flex;gap:6px;align-items:center}
+.status .bat{width:24px;height:12px;border:1.5px solid currentColor;border-radius:4px;position:relative}
+.status .bat:after{content:"";position:absolute;inset:1.5px;background:currentColor;border-radius:1.5px}
+.topbar{height:44px;display:flex;justify-content:flex-end;align-items:center;padding:0 24px;position:relative;z-index:3}
+.skip{font-size:16px;color:var(--stone)}
+.stage{height:400px;position:relative;flex:none}
+.copy{padding:0 32px;text-align:center;position:relative;z-index:2}
+.copy h2{font-weight:700;font-size:28px;line-height:34px;margin:6px 0 10px}
+.copy p{font-size:15px;line-height:22px;color:var(--stone);margin:0}
+.bottom{margin-top:auto;padding:0 24px 34px;display:flex;flex-direction:column;align-items:center;gap:22px;position:relative;z-index:2}
+.dots{display:flex;gap:8px;align-items:center}
+.dots i{width:8px;height:8px;border-radius:99px;background:var(--lineStrong)}
+.dots i.on{width:26px;background:var(--ai)}
+.btn{height:56px;width:100%;border-radius:99px;background:var(--sumi);color:var(--paper);display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:500;box-shadow:0 8px 20px rgba(28,28,28,.18)}
+.btn.ghost{background:transparent;color:var(--sumi);box-shadow:none;border:1.5px solid var(--lineStrong);height:50px}
+.home{width:134px;height:5px;border-radius:9px;background:var(--sumi);position:absolute;bottom:8px;left:50%;transform:translateX(-50%);z-index:4}
+
+/* ---------- Daruma ---------- */
+.daru{position:absolute;filter:drop-shadow(0 10px 14px rgba(142,44,36,.18));z-index:2}
+.sun{position:absolute;border-radius:50%;background:var(--shu)}
+.sun.soft{background:var(--sunTint)}
+.bubble{position:absolute;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:10px 14px;font-size:14px;line-height:19px;box-shadow:0 6px 16px rgba(30,43,69,.08);z-index:3;max-width:190px}
+.bubble:after{content:"";position:absolute;width:14px;height:14px;background:var(--paper);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.bubble.bl:after{left:22px;bottom:-8px;transform:rotate(45deg)}
+.bubble.br:after{right:26px;bottom:-8px;transform:rotate(45deg)}
+.bubble.l:after{left:-8px;top:18px;transform:rotate(135deg)}
+.bubble .jp{font-family:var(--jp);font-weight:700;font-size:15px}
+.bubble small{display:block;color:var(--stone);font-size:12px}
+
+/* screen 2: path */
+.path{position:absolute;left:0;right:0;top:12px;bottom:0}
+.unit{position:absolute;left:28px;top:4px;background:var(--ai);color:var(--washi);border-radius:16px;padding:10px 14px;width:190px;z-index:2}
+.unit .ov{font-size:11px;letter-spacing:.14em;color:var(--kin);font-weight:500}
+.unit .t{font-weight:700;font-size:16px;margin-top:2px}
+.unit .bar{height:5px;border-radius:9px;background:rgba(245,241,232,.18);margin-top:8px}
+.unit .bar i{display:block;height:100%;width:40%;background:var(--kin);border-radius:9px}
+.node{position:absolute;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--hand);font-size:26px;font-weight:600;z-index:2}
+.node.done{background:var(--ai);color:var(--washi)}
+.node.cur{background:var(--shu);color:var(--paper);box-shadow:0 0 0 7px var(--shuTint)}
+.node.lock{background:var(--paper);border:1.5px solid var(--lineStrong);color:var(--muted)}
+.node.check{border-radius:18px;background:var(--paper);border:2px solid var(--kin);color:var(--kin);font-family:var(--jp);font-weight:800;font-size:24px}
+.node .lbl{position:absolute;top:70px;white-space:nowrap;font-family:var(--ui);font-size:11px;color:var(--stone);font-weight:500}
+
+/* screen 3: writing */
+.tile{position:absolute;left:142px;top:26px;width:224px;height:224px;background:var(--paper);border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 26px rgba(30,43,69,.08)}
+.steps{position:absolute;left:146px;top:270px;display:flex;gap:6px;background:var(--track);padding:4px;border-radius:99px;z-index:2}
+.steps span{font-size:12px;padding:7px 10px;border-radius:99px;color:var(--stone)}
+.steps span.on{background:var(--ai);color:var(--washi)}
+
+/* screen 4: notebook */
+.wcard{position:absolute;background:var(--paper);border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 26px rgba(30,43,69,.08)}
+.rate{position:absolute;left:26px;right:26px;top:300px;display:flex;gap:8px;z-index:3}
+.rate span{flex:1;text-align:center;font-size:13px;padding:10px 0;border-radius:99px;background:var(--paper);border:1px solid var(--line);color:var(--stone)}
+.rate span.good{background:var(--ai);color:var(--washi);border-color:var(--ai)}
+.books{position:absolute;left:24px;right:0;top:232px;display:flex;gap:10px;z-index:3}
+.book{white-space:nowrap;min-width:92px;height:52px;border-radius:14px;background:var(--paper);border:1px solid var(--line);padding:8px 10px;font-size:12px;line-height:16px}
+.book b{display:block;font-size:13px}
+.book.new{border-style:dashed;color:var(--stone);display:flex;align-items:center;justify-content:center;min-width:72px}
+.book.sel{border-color:var(--ai);box-shadow:0 0 0 1px var(--ai)}
+
+/* screen 5: AI */
+.chat{position:absolute;left:24px;right:24px;top:18px;display:flex;flex-direction:column;gap:10px;z-index:3}
+.msg{max-width:250px;padding:10px 14px;border-radius:18px;font-size:14px;line-height:20px}
+.msg.ai{background:var(--paper);border:1px solid var(--line);border-bottom-left-radius:6px;align-self:flex-start;margin-left:62px}
+.msg.me{background:var(--ai);color:var(--washi);border-bottom-right-radius:6px;align-self:flex-end}
+ruby{ruby-position:over}
+rt{font-family:var(--ui);font-size:9px;color:var(--stone);letter-spacing:.02em}
+.msg.me rt{color:var(--mist)}
+.msg .jp{font-family:var(--jp);font-weight:700;font-size:16px}
+.chips{display:flex;gap:8px;align-self:flex-end}
+.chips span{font-size:12px;border:1px solid var(--lineStrong);border-radius:99px;padding:6px 11px;background:var(--paper);color:var(--stone)}
+.call{position:absolute;left:50%;transform:translateX(-50%);top:300px;display:flex;gap:10px;align-items:center;background:var(--shu);color:var(--paper);border-radius:99px;padding:12px 20px;font-size:14px;font-weight:500;z-index:3}
+.lock{font-size:10px;letter-spacing:.08em;background:rgba(255,253,248,.2);border-radius:99px;padding:2px 7px}
+
+/* screen 6: goal */
+.goals{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 24px;margin-top:18px;position:relative;z-index:2}
+.goal{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px 14px;text-align:left}
+.goal b{display:block;font-size:17px}
+.goal span{font-size:12px;color:var(--stone)}
+.goal.sel{border-color:var(--ai);box-shadow:0 0 0 1.5px var(--ai)}
+
+/* ---------- system section ---------- */
+.sys-h{font-family:var(--jp);font-weight:800;font-size:28px;margin:84px 0 4px}
+.sys-p{color:var(--stone);margin:0 0 24px;font-size:15px;max-width:900px;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.card{background:var(--paper);border-radius:20px;padding:18px;border:1px solid var(--line)}
+.card h4{margin:0 0 4px;font-size:16px}
+.card p{margin:0;font-size:13px;line-height:1.55;color:#4F4A43}
+.card .demo{height:150px;border-radius:14px;background:var(--washi);margin:12px 0;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px}
+.moods{display:flex;gap:10px;flex-wrap:wrap}
+.mood{width:118px;text-align:center;font-size:12px;color:var(--stone)}
+.mood img{width:96px;height:90px;object-fit:contain;display:block;margin:0 auto 4px}
+.rules{columns:2;column-gap:40px;font-size:14px;line-height:1.7;max-width:1100px}
+.rules li{break-inside:avoid;margin-bottom:6px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <pattern id="shippo" width="32" height="32" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="#1E2B45" stroke-opacity="0.07" stroke-width="0.8">
+        <circle cx="0" cy="0" r="16"/><circle cx="32" cy="0" r="16"/><circle cx="0" cy="32" r="16"/><circle cx="32" cy="32" r="16"/><circle cx="16" cy="16" r="16"/>
+      </g>
+    </pattern>
+  </defs>
+</svg>
+
+<div class="board">
+<header>
+  <h1>Onboarding · Daruma dẫn đường <span style="font-size:16px;color:var(--stone);font-weight:500">— bản nháp 2026-12-10</span></h1>
+  <p>Giữ nguyên concept cũ (nền Washi + shippo, mặt trời Shu, nút capsule, chữ Zen Kaku / Shippori). Daruma đứng trên sân khấu, nói 1 câu ngắn trong bong bóng Paper; tiêu đề + mô tả + chấm trang + nút giữ đúng bố cục <code>ONBOARDING_PLAN.md</code>. Nội dung bám <code>PIVOT_PLAN.md</code>: lộ trình → viết tay → sổ tay + SRS → AI → chọn mục tiêu & test xếp lớp. Mỗi màn chỉ 1 Daruma, 1 biểu cảm.</p>
+</header>
+
+<div class="row">
+
+<!-- 1 WELCOME -->
+<div class="col">
+<div class="phone">
+  <svg class="shippo" aria-hidden="true"><rect width="100%" height="100%" fill="url(#shippo)"/></svg>
+  <div class="status">9:41<div class="isl"></div><div class="sys">●●● <div class="bat"></div></div></div>
+  <div class="topbar"><span class="skip">Skip</span></div>
+  <div class="stage">
+    <div class="sun" style="width:250px;height:250px;left:70px;top:40px"></div>
+    <div aria-hidden="true" style="position:absolute;left:28px;top:30px;writing-mode:vertical-rl;font-family:var(--jp);font-size:15px;letter-spacing:.6em;color:var(--kin)">一歩ずつ</div>
+    <img class="daru" src="../../brand/mascot/poses/daruma-happy.png" style="width:250px;left:72px;top:150px">
+    <div class="bubble br" style="right:24px;top:52px"><span class="jp">はじめまして！</span><small>Hi, I'm Daru.</small></div>
+  </div>
+  <div class="copy">
+    <h2>Welcome to ShoInk</h2>
+    <p>Learn Japanese step by step — and write every word by hand.</p>
+  </div>
+  <div class="bottom">
+    <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="btn">Next <span>→</span></div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="note"><span class="tag">1 · WELCOME · happy</span><br>Mặt trời Shu mọc lên → Daruma <b>nảy lên từ đáy</b> (squash nhẹ như splash) → bong bóng hiện. Nối mạch với splash (Daruma vừa nhảy vào mặt trời). Câu dọc 一歩ずつ "từng bước một" thay 一日一字 cũ.</div>
+</div>
+
+<!-- 2 PATH -->
+<div class="col">
+<div class="phone">
+  <svg class="shippo" aria-hidden="true"><rect width="100%" height="100%" fill="url(#shippo)"/></svg>
+  <div class="status">9:41<div class="isl"></div><div class="sys">●●● <div class="bat"></div></div></div>
+  <div class="topbar"><span class="skip">Skip</span></div>
+  <div class="stage">
+    <div class="sun soft" style="width:180px;height:180px;right:-50px;top:-10px"></div>
+    <div class="path">
+      <div class="unit"><div class="ov">N5 · UNIT 1</div><div class="t">Greetings</div><div class="bar"><i></i></div></div>
+      <svg style="position:absolute;inset:0" width="390" height="390" aria-hidden="true"><path d="M72 132 C 150 120, 240 140, 282 178 S 200 260, 124 300 S 230 380, 330 352" fill="none" stroke="#DDD5C6" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 14"/></svg>
+      <div class="node done" style="left:40px;top:100px">一<span class="lbl" style="left:12px">Lesson 1</span></div>
+      <div class="node done" style="left:250px;top:146px">二</div>
+      <div class="node cur" style="left:92px;top:268px">三<span class="lbl" style="left:4px;color:var(--shuDeep);font-weight:700">Up next</span></div>
+      <div class="node check" style="left:300px;top:322px">関</div>
+    </div>
+    <img class="daru" src="../../brand/mascot/poses/daruma-determined.png" style="width:124px;left:166px;top:236px">
+    <div class="bubble br" style="right:22px;top:58px;max-width:150px"><span class="jp">がんばろう！</span><small>Lesson 3 is next.</small></div>
+  </div>
+  <div class="copy">
+    <h2>A clear path, N5 and up</h2>
+    <p>Levels, units and short lessons — with checkpoints to lock in what you learn.</p>
+  </div>
+  <div class="bottom">
+    <div class="dots"><i></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
+    <div class="btn">Next <span>→</span></div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="note"><span class="tag">2 · LEARN PATH · determined</span><br>Đường chấm vẽ dần, node 一/二 tô Ai, node hiện tại Shu có vòng sáng; Daruma <b>lăn dọc đường</b> rồi dừng cạnh "Up next". Checkpoint = ô vuông viền Kin (関 = cửa ải). Không nhắc JLPT exam.</div>
+</div>
+
+<!-- 3 WRITE -->
+<div class="col">
+<div class="phone">
+  <svg class="shippo" aria-hidden="true"><rect width="100%" height="100%" fill="url(#shippo)"/></svg>
+  <div class="status">9:41<div class="isl"></div><div class="sys">●●● <div class="bat"></div></div></div>
+  <div class="topbar"><span class="skip">Skip</span></div>
+  <div class="stage">
+    <div class="tile">
+      <svg width="224" height="224" viewBox="0 0 236 236" aria-hidden="true">
+        <g stroke="#EDE7DB" stroke-width="1.2" stroke-dasharray="5 5"><line x1="118" y1="14" x2="118" y2="222"/><line x1="14" y1="118" x2="222" y2="118"/></g>
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M72 52 L78 190" stroke="#E8E1D3" stroke-width="15"/>
+          <path d="M78 54 L160 52 L156 188" stroke="#E8E1D3" stroke-width="15"/>
+          <path d="M80 120 L152 118" stroke="#E8E1D3" stroke-width="15"/>
+          <path d="M80 186 L152 184" stroke="#E8E1D3" stroke-width="15"/>
+          <path d="M72 52 L78 190" stroke="#1C1C1C" stroke-width="14"/>
+          <path d="M78 54 L160 52 L156 188" stroke="#1C1C1C" stroke-width="14"/>
+          <path d="M80 120 L122 119" stroke="#B23A30" stroke-width="14"/>
+        </g>
+        <circle cx="122" cy="119" r="9" fill="#B23A30" opacity=".25"/>
+        <g font-family="Zen Kaku Gothic New" font-size="12" font-weight="700" fill="#B23A30"><text x="52" y="56">1</text><text x="166" y="48">2</text><text x="64" y="124">3</text></g>
+      </svg>
+    </div>
+    <div class="steps"><span>Trace</span><span class="on">Guided</span><span>From memory</span></div>
+    <img class="daru" src="../../brand/mascot/poses/daruma-normal.png" style="width:126px;left:10px;top:200px">
+    <div class="bubble bl" style="left:14px;top:104px;max-width:124px"><span class="jp">三画目！</span><small>Stroke 3, left to right.</small></div>
+  </div>
+  <div class="copy">
+    <h2>Write in the right order</h2>
+    <p>Trace it, follow the guide, then write from memory. ShoInk checks every stroke.</p>
+  </div>
+  <div class="bottom">
+    <div class="dots"><i></i><i></i><i class="on"></i><i></i><i></i><i></i></div>
+    <div class="btn">Next <span>→</span></div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="note"><span class="tag">3 · WRITE · normal</span><br>Tái dùng ô viết + <code>StrokeAnimationView</code>: nét 1–2 hiện, nét 3 (Shu) đang chạy. Daruma <b>ló từ góc trái</b>, nhỏ (≈1/3 sân khấu) — không che ô viết. Thanh Trace · Guided · From memory = bước viết trong lesson (pivot §3.2).</div>
+</div>
+
+<!-- 4 NOTEBOOK -->
+<div class="col">
+<div class="phone">
+  <svg class="shippo" aria-hidden="true"><rect width="100%" height="100%" fill="url(#shippo)"/></svg>
+  <div class="status">9:41<div class="isl"></div><div class="sys">●●● <div class="bat"></div></div></div>
+  <div class="topbar"><span class="skip">Skip</span></div>
+  <div class="stage">
+    <div class="wcard" style="left:30px;top:30px;width:230px;height:178px;transform:rotate(-5deg);opacity:.6"></div>
+    <div class="wcard" style="left:24px;top:20px;width:240px;height:190px;padding:20px 22px;z-index:2">
+      <div style="font-size:11px;letter-spacing:.14em;color:var(--stone);font-weight:500">FROM DAILY READING</div>
+      <div style="font-family:var(--hand);font-weight:600;font-size:50px;line-height:58px;margin-top:8px">勉強</div>
+      <div style="font-family:var(--hand);font-size:14px;letter-spacing:.3em;color:var(--stone)">べんきょう</div>
+      <div style="font-size:15px;margin-top:6px">study</div>
+      <div style="position:absolute;right:18px;top:18px;width:34px;height:34px;border-radius:50%;background:var(--shuTint);color:var(--shu);display:flex;align-items:center;justify-content:center;font-size:16px">🔖</div>
+    </div>
+    <img class="daru" src="../../brand/mascot/poses/daruma-reading.png" style="width:116px;right:6px;top:100px;z-index:4">
+    <div class="books">
+      <div class="book new">+ New</div>
+      <div class="book sel"><b>Daily words ✓</b>24 words</div>
+      <div class="book"><b>Food</b>12 words</div>
+      <div class="book"><b>Travel</b>8</div>
+    </div>
+    <div class="rate"><span>Again</span><span>Hard</span><span class="good">Good</span><span>Easy</span></div>
+  </div>
+  <div class="copy">
+    <h2>Keep words. Review just in time.</h2>
+    <p>Save words from lessons, the dictionary and Daily Reading into your own notebooks.</p>
+  </div>
+  <div class="bottom">
+    <div class="dots"><i></i><i></i><i></i><i class="on"></i><i></i><i></i></div>
+    <div class="btn">Next <span>→</span></div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="note"><span class="tag">4 · NOTEBOOK + SRS · reading</span><br>Thẻ từ bay vào → hàng sổ cuộn ngang (bottom sheet lưu từ, pivot §4) → chạm "Daily words" ✓ → hàng Again/Hard/<b>Good</b>/Easy sáng Good. Daruma ngồi đọc sách ở góc, không nói (màn đã đủ chữ).</div>
+</div>
+
+<!-- 5 AI -->
+<div class="col">
+<div class="phone">
+  <svg class="shippo" aria-hidden="true"><rect width="100%" height="100%" fill="url(#shippo)"/></svg>
+  <div class="status">9:41<div class="isl"></div><div class="sys">●●● <div class="bat"></div></div></div>
+  <div class="topbar"><span class="skip">Skip</span></div>
+  <div class="stage">
+    <div class="sun soft" style="width:220px;height:220px;left:-80px;top:150px"></div>
+    <img class="daru" src="../../brand/mascot/poses/daruma-excited.png" style="width:66px;left:20px;top:10px;filter:none">
+    <div class="chat">
+      <div class="msg ai"><span class="jp"><ruby>週末<rt>しゅうまつ</rt></ruby>は<ruby>何<rt>なに</rt></ruby>をしましたか？</span><br><span style="font-size:12px;color:var(--stone)">What did you do this weekend?</span></div>
+      <div class="msg me"><span class="jp"><ruby>友達<rt>ともだち</rt></ruby>と<ruby>映画<rt>えいが</rt></ruby>を<ruby>見<rt>み</rt></ruby>ました。</span></div>
+      <div class="msg ai" style="font-size:13px">いいですね！ <b style="color:var(--shu)">✓ Natural.</b> Try adding <span class="jp" style="font-size:14px">いっしょに</span>.</div>
+      <div class="chips"><span>Say it slower</span><span>Translate</span></div>
+    </div>
+    <div class="call">📞 Call Daru <span class="lock">PREMIUM</span></div>
+  </div>
+  <div class="copy">
+    <h2>Practice with Daru</h2>
+    <p>Chat or call in Japanese at your level. Daru turns your English into Japanese you can copy by hand.</p>
+  </div>
+  <div class="bottom">
+    <div class="dots"><i></i><i></i><i></i><i></i><i class="on"></i><i></i></div>
+    <div class="btn">Next <span>→</span></div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="note"><span class="tag">5 · AI · excited</span><br>Daruma = <b>avatar của AI</b> (tab AI ở giữa). Tin nhắn gõ ra lần lượt, furigana, chạm dịch; nút gọi có nhãn PREMIUM rõ ràng (pivot §5.3, §9). Persona bạn học / thầy, không companion.</div>
+</div>
+
+<!-- 6 GOAL + PLACEMENT -->
+<div class="col">
+<div class="phone">
+  <svg class="shippo" aria-hidden="true"><rect width="100%" height="100%" fill="url(#shippo)"/></svg>
+  <div class="status">9:41<div class="isl"></div><div class="sys">●●● <div class="bat"></div></div></div>
+  <div class="topbar"></div>
+  <div class="stage" style="height:270px">
+    <div class="sun" style="width:150px;height:150px;left:150px;top:10px"></div>
+    <img class="daru" src="../../brand/mascot/poses/daruma-front.png" style="width:190px;left:100px;top:72px">
+  </div>
+  <div class="copy">
+    <h2>Set today's goal</h2>
+    <p>Then take a 5-minute test so Daru can suggest where to start.</p>
+  </div>
+  <div class="goals">
+    <div class="goal"><b>5 min</b><span>Casual</span></div>
+    <div class="goal sel"><b>10 min</b><span>Steady · 1 lesson</span></div>
+    <div class="goal"><b>15 min</b><span>Serious</span></div>
+    <div class="goal"><b>20 min</b><span>Intense</span></div>
+  </div>
+  <div class="bottom">
+    <div class="dots"><i></i><i></i><i></i><i></i><i></i><i class="on"></i></div>
+    <div style="width:100%;display:flex;flex-direction:column;gap:10px">
+      <div class="btn">Find my level · 5 min</div>
+      <div class="btn ghost">Start from N5 Unit 1</div>
+    </div>
+  </div>
+  <div class="home"></div>
+</div>
+<div class="note"><span class="tag">6 · GOAL & PLACEMENT · front</span><br>Thay màn "chọn cấp JLPT" cũ: chọn <b>mục tiêu ngày</b> + test xếp lớp (pivot §3.3), bỏ qua = N5 Unit 1. Ẩn Skip. Chọn mục tiêu → Daruma <b>gật (squash)</b> + mặt trời đập nhẹ. Sau đó → Sign in → test.</div>
+</div>
+
+</div>
+
+<!-- ============ SYSTEM ============ -->
+<h2 class="sys-h">Daruma trong toàn app — đề xuất đồng bộ</h2>
+<p class="sys-p">Daruma là <b>người dẫn đường</b>, không phải trang trí: chỉ xuất hiện ở khoảnh khắc chuyển cảm xúc (chào, khen, động viên, trống, chờ) và là gương mặt của tab AI. Màn học chính (thẻ từ, ô viết, bài đọc) giữ sạch, không có Daruma.</p>
+
+<div class="moods" style="margin-bottom:26px">
+  <div class="mood"><img src="../../brand/mascot/poses/daruma-front.png">front · mặc định</div>
+  <div class="mood"><img src="../../brand/mascot/poses/daruma-happy.png">happy · chào, xong bài</div>
+  <div class="mood"><img src="../../brand/mascot/poses/daruma-determined.png">determined · bắt đầu, test</div>
+  <div class="mood"><img src="../../brand/mascot/poses/daruma-excited.png">excited · điểm cao, AI</div>
+  <div class="mood"><img src="../../brand/mascot/poses/daruma-surprised.png">surprised · level up</div>
+  <div class="mood"><img src="../../brand/mascot/poses/daruma-confused.png">confused · không thấy kết quả</div>
+  <div class="mood"><img src="../../brand/mascot/poses/daruma-sad.png">sad · mất streak, điểm thấp</div>
+  <div class="mood"><img src="../../brand/mascot/poses/daruma-reading.png">reading · đang tải, sổ trống</div>
+  <div class="mood"><img src="../../brand/mascot/poses/daruma-sleeping.png">sleeping · chưa học hôm nay, offline</div>
+</div>
+
+<div class="grid">
+  <div class="card"><h4>Tab AI (giữa tab bar)</h4>
+    <div class="demo" style="background:var(--paper)">
+      <div style="display:flex;gap:26px;align-items:flex-end;font-size:11px;color:var(--stone)">
+        <span>毎日<br>Daily</span><span>学ぶ<br>Learn</span>
+        <span style="width:58px;height:58px;border-radius:50%;background:var(--ai);display:flex;align-items:center;justify-content:center;margin-bottom:6px;box-shadow:0 0 0 5px var(--paper),0 6px 14px rgba(30,43,69,.25)"><img src="../../brand/mascot/poses/daruma-front.png" style="width:44px"></span>
+        <span>辞書<br>Dict</span><span>手帳<br>Notes</span>
+      </div>
+    </div>
+    <p>Nút tròn Ai nổi, mặt Daruma ở giữa = icon tab AI. Có tin mới → Daruma chớp mắt. Tên tab đề xuất "Daru".</p></div>
+
+  <div class="card"><h4>Daily · streak</h4>
+    <div class="demo"><img src="../../brand/mascot/poses/daruma-sleeping.png" style="height:100px"><div style="font-size:13px;line-height:1.5"><b style="font-size:20px">🔥 12</b><br>Daru is waiting —<br>one lesson keeps it.</div></div>
+    <p>Chưa học hôm nay → sleeping; xong mục tiêu → happy; mất streak (hết freeze) → sad + "Start again". Chỉ 1 thẻ nhỏ, không chiếm header.</p></div>
+
+  <div class="card"><h4>Kết quả lesson / checkpoint</h4>
+    <div class="demo" style="background:var(--ai)"><div class="sun" style="width:110px;height:110px;opacity:.9"></div><img src="../../brand/mascot/poses/daruma-excited.png" style="height:110px;position:absolute;z-index:2"><span style="position:absolute;right:16px;bottom:14px;color:var(--kin);font-weight:700">92%</span></div>
+    <p>≥ 80% excited · 50–79% happy · &lt; 50% sad + lời động viên. Thay/đi kèm con dấu 完 cũ. Level up (khuyến nghị lên N4) → surprised.</p></div>
+
+  <div class="card"><h4>Quiz · phản hồi</h4>
+    <div class="demo"><img src="../../brand/mascot/poses/daruma-happy.png" style="height:64px"><span style="background:var(--shuTint);color:var(--shuDeep);border-radius:99px;padding:6px 12px;font-size:13px">Correct!</span><img src="../../brand/mascot/poses/daruma-confused.png" style="height:64px;margin-left:12px"><span style="background:var(--track);border-radius:99px;padding:6px 12px;font-size:13px">Not quite</span></div>
+    <p>Mặt Daruma 32–40pt cạnh dải phản hồi đáy màn — nhỏ, không chặn đáp án.</p></div>
+
+  <div class="card"><h4>Trạng thái trống / lỗi / tải</h4>
+    <div class="demo"><img src="../../brand/mascot/poses/daruma-reading.png" style="height:84px"><img src="../../brand/mascot/poses/daruma-confused.png" style="height:84px"><img src="../../brand/mascot/poses/daruma-sleeping.png" style="height:84px"></div>
+    <p>Sổ tay trống → reading "Save your first word". Từ điển không có kết quả → confused. Offline / lỗi BE → sleeping. Đang tải bài đọc → reading lật trang.</p></div>
+
+  <div class="card"><h4>Splash & app icon</h4>
+    <div class="demo" style="background:var(--ai)"><img src="../../brand/mascot/daruma-3d-square@1024.png" style="height:110px;border-radius:24px"></div>
+    <p>Đã có: icon Daruma 3D + splash nhảy vào mặt trời. Onboarding màn 1 bắt đầu bằng Daruma nảy lên → liền mạch với splash.</p></div>
+</div>
+
+<h2 class="sys-h" style="font-size:22px;margin-top:48px">Quy tắc</h2>
+<ul class="rules">
+  <li><b>1 Daruma / màn</b>, tối đa ~40% chiều cao sân khấu; không đặt trên chữ đọc / ô viết / thẻ từ.</li>
+  <li>Bong bóng thoại: Paper, viền <code>line</code>, 1 dòng tiếng Nhật ngắn + 1 dòng tiếng Anh (String Catalog), tối đa ~6 từ.</li>
+  <li>Nền sáng: bóng đổ ấm (shuDeep 18%). Nền Ai: đặt trước mặt trời Shu để thân đỏ không chìm.</li>
+  <li>Màu thân Daruma đỏ tươi hơn Shu — giữ nguyên trong ảnh, <b>không</b> tô lại UI theo màu thân; UI vẫn dùng Shu #B23A30.</li>
+  <li>Component <code>DarumaView(mood:size:)</code> trong DesignSystem, ảnh <code>Assets/Daruma/&lt;mood&gt;</code> @3x; animation đơn giản bằng SwiftUI (nảy, nghiêng, squash), sau này Rive nếu cần chớp mắt / nói.</li>
+  <li>Reduce Motion → ảnh tĩnh, không nảy. VoiceOver: Daruma ẩn (trang trí), câu thoại đọc như text.</li>
+  <li>Tài khoản / Me / cài đặt / Credits: <b>không</b> dùng Daruma (giữ nghiêm túc).</li>
+  <li>Cần chốt: chữ trên bụng là <b>勉</b> (ảnh mới) hay <b>書</b> (PIVOT_PLAN §11)? Tên linh vật "Daru"?</li>
+</ul>
+</div>
+</body>
+</html>

@@ -12,6 +12,8 @@ enum ShoShadow: CaseIterable {
     case buttonAccent
     case buttonBrand
     case segmentThumb
+    /// Linh vật Daruma trên nền sáng — bóng ấm Shu deep thay vì Ai.
+    case mascot
 
     fileprivate var spec: (color: Color, opacity: Double, y: CGFloat, blur: CGFloat) {
         switch self {
@@ -22,6 +24,7 @@ enum ShoShadow: CaseIterable {
         case .buttonAccent: (Color.sho.bgAccent, 0.30, 10, 24)
         case .buttonBrand: (Color.sho.bgBrand, 0.22, 10, 22)
         case .segmentThumb: (Color.sho.bgInverse, 0.12, 1, 3)
+        case .mascot: (Color.sho.textAccentDeep, 0.18, 10, 28)
         }
     }
 }

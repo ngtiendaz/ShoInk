@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// 0 · Sign in — đăng nhập bằng Apple (Phase 1: mock). Cấp JLPT đã chọn ở màn cuối Onboarding.
+/// 0 · Sign in — đăng nhập bằng Apple (Phase 1: mock). Mục tiêu ngày / test xếp lớp đã chọn ở màn cuối Onboarding.
 @Observable @MainActor
 final class SignInViewModel {
     enum Status: Equatable {

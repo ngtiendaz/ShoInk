@@ -47,26 +47,44 @@ struct OnboardingFlowTests {
         let viewModel = viewModel(preferences: MockAppPreferencesRepository())
         #expect(viewModel.currentStep == .welcome)
         for _ in 0..<10 { viewModel.next() }
-        #expect(viewModel.currentStep == .journal)
+        #expect(viewModel.currentStep == .goal)
         #expect(viewModel.isLastStep)
     }
 
-    @Test func skipJumpsToLevelStep() {
+    @Test func skipJumpsToGoalStep() {
         let viewModel = viewModel(preferences: MockAppPreferencesRepository())
         viewModel.skip()
-        #expect(viewModel.currentStep == .journal)
+        #expect(viewModel.currentStep == .goal)
     }
 
-    @Test func finishSavesLevelAndMarksSeen() async throws {
+    @Test func selectGoalIgnoresUnknownOptions() {
+        let viewModel = viewModel(preferences: MockAppPreferencesRepository())
+        viewModel.selectGoal(15)
+        #expect(viewModel.selectedGoal == 15)
+        viewModel.selectGoal(7)
+        #expect(viewModel.selectedGoal == 15)
+    }
+
+    @Test func finishWithFindLevelSavesGoalAndRequestsPlacement() async throws {
         let preferences = MockAppPreferencesRepository()
         var finished = false
         let viewModel = viewModel(preferences: preferences) { finished = true }
         await viewModel.load()
-        viewModel.select(.n3)
-        await viewModel.finish()
+        viewModel.selectGoal(20)
+        await viewModel.finish(findLevel: true)
         #expect(finished)
         #expect(await preferences.hasCompletedOnboarding())
-        #expect(try await container.settings.settings().jlptLevel == .n3)
+        #expect(await preferences.isPlacementTestRequested())
+        #expect(try await container.settings.settings().dailySessionMinutes == 20)
+    }
+
+    @Test func finishFromN5DoesNotRequestPlacement() async {
+        let preferences = MockAppPreferencesRepository()
+        let viewModel = viewModel(preferences: preferences)
+        await viewModel.finish(findLevel: false)
+        #expect(await preferences.hasCompletedOnboarding())
+        let requested = await preferences.isPlacementTestRequested()
+        #expect(!requested)
     }
 
     @Test func finishingOnboardingLeadsToSignIn() {

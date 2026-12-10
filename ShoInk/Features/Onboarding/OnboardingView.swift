@@ -1,8 +1,10 @@
 import SwiftUI
 
-/// Onboarding (ONBOARDING_PLAN.md) — 5 màn **toàn màn hình**, chỉ lần đầu mở app, trước Sign in.
-/// Mỗi màn: cảnh minh hoạ chuyển động ở trên, tiêu đề + mô tả ở dưới; màn cuối thêm chọn cấp JLPT.
-/// Vuốt ngang hoặc bấm Next để chuyển; Skip (góc phải) nhảy tới màn cuối; Get started → Sign in.
+/// Onboarding (ONBOARDING_PLAN.md, design `Docs/design/screens/OnboardingDaruma.html`) — 6 màn **toàn màn hình**
+/// có Daruma dẫn đường, chỉ lần đầu mở app, trước Sign in.
+/// Mỗi màn: cảnh minh hoạ chuyển động ở trên, tiêu đề + mô tả ở dưới; màn cuối thêm chọn mục tiêu ngày.
+/// Vuốt ngang hoặc bấm Next để chuyển; Skip (góc phải) nhảy tới màn cuối; màn cuối có 2 nút
+/// "Find my level" / "Start from N5 Unit 1" → Sign in.
 /// Cảnh chỉ chạy khi màn đang hiện (`isActive`) và chạy lại mỗi lần quay lại; Reduce Motion → hình tĩnh.
 struct OnboardingView: View {
     @State private var viewModel: OnboardingViewModel
@@ -69,8 +71,8 @@ struct OnboardingView: View {
             }
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
-            if step == .journal {
-                levelPicker
+            if step == .goal {
+                goalPicker
             }
         }
         .padding(.horizontal, Spacing.xxl)
@@ -81,26 +83,27 @@ struct OnboardingView: View {
     private func scene(_ step: OnboardingViewModel.Step, isActive: Bool) -> some View {
         switch step {
         case .welcome: OnboardingWelcomeScene(isActive: isActive)
-        case .session: OnboardingSessionScene(isActive: isActive)
+        case .path: OnboardingPathScene(isActive: isActive)
         case .writing: OnboardingWritingScene(isActive: isActive)
-        case .review: OnboardingReviewScene(isActive: isActive)
-        case .journal: OnboardingJournalScene(isActive: isActive)
+        case .notebook: OnboardingNotebookScene(isActive: isActive)
+        case .ai: OnboardingAIScene(isActive: isActive)
+        case .goal: OnboardingGoalScene(isActive: isActive, goal: viewModel.selectedGoal)
         }
     }
 
-    /// Chọn cấp gọn: một thanh phân đoạn N5…N1 (thumb Ai) + một dòng ghi chú nhỏ.
-    private var levelPicker: some View {
-        VStack(spacing: Spacing.xs) {
-            ShoSegmentedControl(
-                "Choose your level",
-                selection: Binding(get: { viewModel.selectedLevel }, set: { viewModel.select($0) }),
-                segments: viewModel.levels.map { ShoSegment($0, verbatim: $0.label) },
-                style: .brand, layout: .fill)
-            Text("Your JLPT level. You can change it anytime in Me.")
-                .shoTextStyle(.uiCaption)
-                .foregroundStyle(Color.sho.textMuted)
-                .multilineTextAlignment(.center)
+    /// Mục tiêu mỗi ngày: lưới 2 × 2 thẻ (phút + mô tả), thẻ đang chọn viền Ai.
+    private var goalPicker: some View {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: Spacing.smMinus), GridItem(.flexible())],
+                  spacing: Spacing.smMinus) {
+            ForEach(viewModel.goalOptions, id: \.self) { minutes in
+                OnboardingGoalOption(
+                    minutes: minutes, isSelected: viewModel.selectedGoal == minutes
+                ) {
+                    viewModel.selectGoal(minutes)
+                }
+            }
         }
+        .sensoryFeedback(.selection, trigger: viewModel.selectedGoal)
     }
 
     // MARK: Bottom bar
@@ -108,14 +111,24 @@ struct OnboardingView: View {
     private var bottomBar: some View {
         VStack(spacing: Spacing.xl) {
             OnboardingPageDots(count: viewModel.steps.count, current: viewModel.currentIndex)
-            ShoButton(
-                viewModel.isLastStep ? Text("Get started") : Text("Next"),
-                style: .primary, trailingIcon: viewModel.isLastStep ? nil : .next, fullWidth: true,
-                isLoading: viewModel.isFinishing
-            ) {
-                if viewModel.isLastStep {
-                    Task { await viewModel.finish() }
-                } else {
+            if viewModel.isLastStep {
+                VStack(spacing: Spacing.smMinus) {
+                    ShoButton(
+                        Text("Find my level · 5 min", comment: "Onboarding last step: start placement test"),
+                        style: .primary, fullWidth: true, isLoading: viewModel.isFinishing
+                    ) {
+                        Task { await viewModel.finish(findLevel: true) }
+                    }
+                    ShoButton(
+                        Text("Start from N5 Unit 1", comment: "Onboarding last step: skip placement test"),
+                        style: .secondary, fullWidth: true
+                    ) {
+                        Task { await viewModel.finish(findLevel: false) }
+                    }
+                    .disabled(viewModel.isFinishing)
+                }
+            } else {
+                ShoButton(Text("Next"), style: .primary, trailingIcon: .next, fullWidth: true) {
                     withAnimation(Metrics.pageAnimation) { viewModel.next() }
                 }
             }
@@ -136,10 +149,11 @@ extension OnboardingViewModel.Step {
     fileprivate var title: LocalizedStringResource {
         switch self {
         case .welcome: LocalizedStringResource("Welcome to ShoInk", comment: "Onboarding 1 title")
-        case .session: LocalizedStringResource("15 minutes a day", comment: "Onboarding 2 title")
+        case .path: LocalizedStringResource("A clear path, N5 and up", comment: "Onboarding 2 title")
         case .writing: LocalizedStringResource("Write in the right order", comment: "Onboarding 3 title")
-        case .review: LocalizedStringResource("Remember what you save", comment: "Onboarding 4 title")
-        case .journal: LocalizedStringResource("Your day, in Japanese", comment: "Onboarding 5 title")
+        case .notebook: LocalizedStringResource("Keep words. Review just in time.", comment: "Onboarding 4 title")
+        case .ai: LocalizedStringResource("Practice with Daru", comment: "Onboarding 5 title")
+        case .goal: LocalizedStringResource("Set today's goal", comment: "Onboarding 6 title")
         }
     }
 
@@ -147,23 +161,69 @@ extension OnboardingViewModel.Step {
         switch self {
         case .welcome:
             LocalizedStringResource(
-                "One word. One phrase. Written by hand, every day.", comment: "Onboarding 1 message")
-        case .session:
+                "Learn Japanese step by step, and write every word by hand.", comment: "Onboarding 1 message")
+        case .path:
             LocalizedStringResource(
-                "Learn a new word, write it, then copy a phrase. Finish all three to earn today's seal.",
+                "Levels, units and short lessons, with checkpoints to lock in what you learn.",
                 comment: "Onboarding 2 message")
         case .writing:
             LocalizedStringResource(
-                "Follow each stroke with your finger. ShoInk checks the order and direction.",
+                "Trace it, follow the guide, then write from memory. ShoInk checks every stroke.",
                 comment: "Onboarding 3 message")
-        case .review:
+        case .notebook:
             LocalizedStringResource(
-                "Saved words wait in your Notebook and come back just before you'd forget them.",
+                "Save words from lessons, the dictionary and Daily Reading into your own notebooks.",
                 comment: "Onboarding 4 message")
-        case .journal:
+        case .ai:
             LocalizedStringResource(
-                "Write a few lines in English, get them back in Japanese, then copy them by hand.",
+                "Chat or call in Japanese at your level. Daru turns your English into Japanese you can copy by hand.",
                 comment: "Onboarding 5 message")
+        case .goal:
+            LocalizedStringResource(
+                "Then take a 5-minute test so Daru can suggest where to start.", comment: "Onboarding 6 message")
+        }
+    }
+}
+
+// MARK: - Goal option
+
+/// Thẻ chọn mục tiêu ngày: số phút (đậm) + mô tả nhịp học; đang chọn → viền Ai dày.
+private struct OnboardingGoalOption: View {
+    let minutes: Int
+    let isSelected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: Spacing.xxxs) {
+                Text("\(minutes) min", comment: "Onboarding goal option: minutes per day")
+                    .shoTextStyle(.uiHeadlineBold)
+                    .foregroundStyle(Color.sho.textPrimary)
+                Text(pace)
+                    .shoTextStyle(.uiCaption)
+                    .foregroundStyle(Color.sho.textSecondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Spacing.mdMinus)
+            .padding(.vertical, Spacing.sm)
+            .background(shape.fill(Color.sho.bgSurface))
+            .overlay(
+                shape.strokeBorder(
+                    isSelected ? Color.sho.borderBrand : Color.sho.borderDefault,
+                    lineWidth: isSelected ? ShoBorder.emphasis : ShoBorder.hairline))
+            .contentShape(shape)
+        }
+        .buttonStyle(ShoPressableButtonStyle())
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private var pace: LocalizedStringResource {
+        switch minutes {
+        case ..<10: LocalizedStringResource("Casual", comment: "Onboarding goal pace: 5 min")
+        case 10: LocalizedStringResource("Steady · 1 lesson", comment: "Onboarding goal pace: 10 min")
+        case 15: LocalizedStringResource("Serious", comment: "Onboarding goal pace: 15 min")
+        default: LocalizedStringResource("Intense", comment: "Onboarding goal pace: 20 min")
         }
     }
 }

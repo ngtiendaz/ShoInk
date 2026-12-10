@@ -1,5 +1,23 @@
 # ShoInk — Kế hoạch màn Onboarding
 
+> **Cập nhật 2026-12-10 — bản Daruma (đã chốt, đã code, thắng các mục bên dưới khi mâu thuẫn).** Design: `design/screens/OnboardingDaruma.html`.
+> 6 màn, mỗi màn 1 Daruma "Daru" + bong bóng thoại; bố cục giữ nguyên (cảnh minh hoạ 300×300 → tiêu đề → mô tả → chấm trang → nút):
+>
+> | # | Step | Daruma | Nội dung |
+> |---|---|---|---|
+> | 1 | `welcome` | happy · はじめまして！ | Mặt trời Shu mọc, Daruma nảy lên (nối mạch splash), câu dọc 一歩ずつ |
+> | 2 | `path` | determined · がんばろう！ | Thẻ N5 · Unit 1, đường chấm qua bài 一 二 三 (Up next) → checkpoint 関 |
+> | 3 | `writing` | normal · 書いてみよう！ | Ô viết 木 (ngón tay đi theo nét) + Trace · Guided · From memory |
+> | 4 | `notebook` | reading | Thẻ 勉強 từ Daily Reading → hàng sổ tay (Daily words ✓) → Again/Hard/**Good**/Easy |
+> | 5 | `ai` | excited (avatar) | Chat có furigana + nút "Call Daru" nhãn Premium |
+> | 6 | `goal` | front, gật khi đổi mục tiêu | Mục tiêu ngày 5/10/15/20 phút (lưu `dailySessionMinutes`) + **Find my level · 5 min** (ghi cờ `placementTestRequested` trong `AppPreferencesRepository` — test xếp lớp làm sau, PIVOT_PLAN §3.3) / **Start from N5 Unit 1** |
+>
+> **Sign in** đồng bộ theo: kamon 書 thay bằng Daruma (happy) trước mặt trời Shu + bong bóng "ようこそ！ / Save your progress.", tagline "Learn Japanese step by step, and write every word by hand.", chữ dọc 一歩ずつ; giữ wordmark, nút Sign in with Apple, ghi chú iCloud (`Login.dc.html` là bản cũ).
+>
+> Bỏ chọn cấp JLPT ở onboarding (pivot: cấp do test xếp lớp khuyến nghị). Code: `Features/Onboarding/Scenes/Onboarding*Scene.swift`, Daruma dùng chung `Core/DesignSystem/Components/Mascot/DarumaView.swift`.
+>
+> Phần dưới là bản 5 màn cũ (2026-12-04), giữ để tra cứu.
+
 Ngày: 2026-12-04 · Trạng thái: **đã code + commit (B14, `657c4bf`), chờ duyệt** — §7 #2–#5 làm theo đề xuất; #6 chưa làm. **Đã chốt thứ tự (2026-12-04): Splash → (lần đầu) Onboarding → Sign in → app** — giới thiệu trước để níu chân người dùng, rồi mới xin đăng nhập. Không vẽ spec HTML (làm thẳng code).
 
 ## 1. Hiện trạng

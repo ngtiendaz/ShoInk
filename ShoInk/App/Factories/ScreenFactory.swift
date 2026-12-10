@@ -8,9 +8,9 @@ enum ScreenFactory {
         switch tab {
         case .daily: daily(container: container)
         case .learn: learn(container: container)
-        case .journal: journal(container: container)
+        case .ai: aiHome()
+        case .dictionary: dictionary()
         case .notebook: notebook(container: container)
-        case .me: me(container: container)
         }
     }
 
@@ -27,6 +27,7 @@ enum ScreenFactory {
         case .deck(let id): deck(id: id, container: container)
         case .flashcards(let deckId): flashcards(deckId: deckId, container: container)
         case .quiz(let deckId): quiz(deckId: deckId, container: container)
+        case .me: me(container: container)
         case .credits: credits(container: container)
         }
     }

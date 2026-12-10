@@ -64,8 +64,4 @@ final class SessionCompleteViewModel {
     func backToDaily() {
         router.dismissSessionComplete()
     }
-
-    func writeJournalEntry() {
-        router.dismissSessionComplete(thenOpen: .journalNew, in: .journal)
-    }
 }
