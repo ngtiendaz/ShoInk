@@ -223,6 +223,14 @@ extension ShoTextStyle {
     static let numberDisplay = ShoTextStyle(
         fontName: FontName.gothicBlack, size: 40, lineHeight: 44, trackingPercent: -0.02, uppercased: false,
         relativeTo: .largeTitle)
+    /// Nhãn trên đai giấy bìa sổ tay (Notebook): tên tiếng Anh 10 Bold.
+    static let uiCoverLabel = ShoTextStyle(
+        fontName: FontName.gothicBold, size: 10, lineHeight: 13, trackingPercent: 0, uppercased: false,
+        relativeTo: .caption2)
+    /// Tên tiếng Nhật dưới nhãn bìa sổ tay: Mincho 9 Medium.
+    static let jpCoverLabel = ShoTextStyle(
+        fontName: FontName.minchoMedium, size: 9, lineHeight: 12, trackingPercent: 0, uppercased: false,
+        relativeTo: .caption2)
     /// Chữ gõ trong ô nhập lớn 19 Regular, line 1.6 (30) (JournalNew text area).
     static let uiInput = ShoTextStyle(
         fontName: FontName.gothicRegular, size: 19, lineHeight: 30, trackingPercent: 0, uppercased: false,
@@ -249,7 +257,7 @@ extension ShoTextStyle {
         ("UI/Caption Wide", .uiCaptionWide), ("UI/Body Medium", .uiBodyMedium),
         ("UI/Headline Bold", .uiHeadlineBold), ("UI/Body Bold", .uiBodyBold),
         ("JP/Sentence Small", .jpSentenceSmall), ("UI/Input", .uiInput), ("JP/Speech", .jpSpeech),
-        ("Number/Display", .numberDisplay),
+        ("Number/Display", .numberDisplay), ("UI/Cover Label", .uiCoverLabel), ("JP/Cover Label", .jpCoverLabel),
     ]
 }
 
@@ -301,6 +309,8 @@ struct ShoFonts: Sendable {
     let uiInput = ShoTextStyle.uiInput.font
     let jpSpeech = ShoTextStyle.jpSpeech.font
     let numberDisplay = ShoTextStyle.numberDisplay.font
+    let uiCoverLabel = ShoTextStyle.uiCoverLabel.font
+    let jpCoverLabel = ShoTextStyle.jpCoverLabel.font
 
     /// Chữ mẫu cỡ tuỳ ý (ô viết, con dấu) — vẫn đúng font của hệ thống.
     func kanji(size: CGFloat, semibold: Bool = true) -> Font {

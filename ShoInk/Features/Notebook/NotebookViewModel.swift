@@ -35,8 +35,10 @@ final class NotebookViewModel {
         let words: [NotebookWordItem]
         let characters: [CharacterItem]
         let phrases: [PhraseItem]
-        /// Số thẻ ôn đến hạn tính đến hết hôm nay (thẻ "Review" ở đầu màn).
+        /// Số thẻ ôn đến hạn tính đến hết hôm nay (ô "to review" trong grid).
         let dueCount: Int
+        /// Kệ "My notebooks" (sổ người dùng tự tạo).
+        let notebooks: [UserNotebook]
     }
 
     enum ViewState {
@@ -45,43 +47,24 @@ final class NotebookViewModel {
         case failed(AppError)
     }
 
-    enum SearchState: Equatable {
-        /// Ô tìm kiếm trống → hiện nội dung Notebook.
-        case idle
-        case searching
-        case results([NotebookWordItem])
-        case failed
-    }
-
-    /// Số kết quả tìm kiếm tối đa.
-    static let searchLimit = 30
-    /// Chờ người dùng ngừng gõ rồi mới tra.
-    static let searchDebounce: Duration = .milliseconds(200)
-
     private(set) var state: ViewState = .loading
-    private(set) var search: SearchState = .idle
     var section: Section = .words
-    var query = "" {
-        didSet {
-            guard query != oldValue else { return }
-            scheduleSearch()
-        }
-    }
 
     private let reviews: any ReviewRepository
     private let words: any WordRepository
     private let sessions: any SessionRepository
     private let phrases: any PhraseRepository
+    private let notebooks: any UserNotebookRepository
     private let router: Router
     private let now: () -> Date
     private var hasLoaded = false
-    private var searchTask: Task<Void, Never>?
 
     init(
         reviews: any ReviewRepository,
         words: any WordRepository,
         sessions: any SessionRepository,
         phrases: any PhraseRepository,
+        notebooks: any UserNotebookRepository,
         router: Router,
         now: @escaping () -> Date = { .now }
     ) {
@@ -89,6 +72,7 @@ final class NotebookViewModel {
         self.words = words
         self.sessions = sessions
         self.phrases = phrases
+        self.notebooks = notebooks
         self.router = router
         self.now = now
     }
@@ -125,7 +109,8 @@ final class NotebookViewModel {
                     words: savedWords,
                     characters: try await characterItems(cards: cards, wordsById: wordsById),
                     phrases: try await phraseItems(on: now),
-                    dueCount: dueCards.count))
+                    dueCount: dueCards.count,
+                    notebooks: try await notebooks.notebooks()))
         } catch {
             state = .failed(error as? AppError ?? .unknown)
         }
@@ -133,6 +118,27 @@ final class NotebookViewModel {
 
     func select(_ section: Section) {
         self.section = section
+    }
+
+    /// "See all ›" → lưới My notebooks (push trong stack Notebook).
+    func openAllNotebooks() {
+        router.push(.notebooks())
+    }
+
+    /// Ô "New notebook" cuối kệ → My notebooks, mở sẵn sheet tạo sổ.
+    func createNotebook() {
+        router.push(.notebooks(create: true))
+    }
+
+    /// Chỉ tải lại kệ sổ (đã tải xong màn) — khi quay về từ My notebooks.
+    func refreshNotebooks() async {
+        guard case .loaded = state, let shelf = try? await notebooks.notebooks() else { return }
+        // Đọc lại state sau `await` để không ghi đè lần tải mới hơn.
+        guard case .loaded(let content) = state else { return }
+        state = .loaded(
+            Content(
+                words: content.words, characters: content.characters, phrases: content.phrases,
+                dueCount: content.dueCount, notebooks: shelf))
     }
 
     /// Mở màn ôn tập trong stack Notebook (Review không còn là tab).
@@ -150,10 +156,6 @@ final class NotebookViewModel {
 
     func open(_ phrase: PhraseItem) {
         router.push(.phrase(id: phrase.id))
-    }
-
-    func clearSearch() {
-        query = ""
     }
 
     // MARK: - Private
@@ -202,36 +204,4 @@ final class NotebookViewModel {
             }
         }
     }
-
-    private func scheduleSearch() {
-        searchTask?.cancel()
-        let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else {
-            search = .idle
-            return
-        }
-        if case .results = search {} else { search = .searching }
-        searchTask = Task { [weak self] in
-            try? await Task.sleep(for: Self.searchDebounce)
-            guard !Task.isCancelled else { return }
-            await self?.runSearch(text)
-        }
-    }
-
-    private func runSearch(_ text: String) async {
-        do {
-            let found = try await words.search(text, limit: Self.searchLimit)
-            let cards = try await reviews.allCards()
-            guard !Task.isCancelled else { return }
-            let cardsByWord = Dictionary(cards.map { ($0.wordId, $0) }, uniquingKeysWith: { first, _ in first })
-            search = .results(
-                found.map { word in
-                    NotebookWordItem(word: word, status: cardsByWord[word.id].map(NotebookWordItem.Status.init(card:)))
-                })
-        } catch {
-            guard !Task.isCancelled else { return }
-            search = .failed
-        }
-    }
-
 }

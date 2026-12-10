@@ -16,6 +16,8 @@ final class AppContainer {
     let sessions: any SessionRepository
     /// Bài Daily Reading (TẠM mock 3 bài).
     let readings: any ReadingRepository
+    /// Sổ tay người dùng tự tạo (TẠM mock 4 sổ).
+    let notebooks: any UserNotebookRepository
     let journal: any JournalRepository
     let auth: any AuthRepository
     let settings: any SettingsRepository
@@ -29,7 +31,7 @@ final class AppContainer {
     init(
         router: Router, appState: AppState, words: any WordRepository, phrases: any PhraseRepository,
         reviews: any ReviewRepository, learn: any LearnRepository, sessions: any SessionRepository,
-        readings: any ReadingRepository, journal: any JournalRepository,
+        readings: any ReadingRepository, notebooks: any UserNotebookRepository, journal: any JournalRepository,
         auth: any AuthRepository, settings: any SettingsRepository, preferences: any AppPreferencesRepository,
         speech: any SpeechServicing,
         clock: AppClock = .system
@@ -42,6 +44,7 @@ final class AppContainer {
         self.learn = learn
         self.sessions = sessions
         self.readings = readings
+        self.notebooks = notebooks
         self.journal = journal
         self.auth = auth
         self.settings = settings
@@ -68,6 +71,7 @@ final class AppContainer {
             learn: MockLearnRepository(database: database),
             sessions: MockSessionRepository(database: database),
             readings: MockReadingRepository(),
+            notebooks: MockUserNotebookRepository(),
             journal: MockJournalRepository(database: database),
             auth: MockAuthRepository(database: database),
             settings: MockSettingsRepository(database: database),

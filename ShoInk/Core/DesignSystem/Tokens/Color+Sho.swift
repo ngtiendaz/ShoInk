@@ -33,6 +33,15 @@ private enum ShoPalette {
     static let divider = Color(hex: 0xEDE7DB)
     static let track = Color(hex: 0xEFE9DD)
     static let white = Color(hex: 0xFFFFFF)
+    // Bìa sổ da (Notebook, 2026-12-10): màu da + màu dây chun đậm hơn.
+    static let leatherIndigo = Color(hex: 0x3F6496)
+    static let leatherIndigoStrap = Color(hex: 0x2C4B78)
+    static let leatherOchre = Color(hex: 0xC0703A)
+    static let leatherOchreStrap = Color(hex: 0x9E5426)
+    static let leatherMoss = Color(hex: 0x6B6A4E)
+    static let leatherMossStrap = Color(hex: 0x56553C)
+    static let leatherCharcoal = Color(hex: 0x47474A)
+    static let leatherCharcoalStrap = Color(hex: 0x333336)
 }
 
 // MARK: - Semantic (dùng trong toàn app)
@@ -87,6 +96,18 @@ struct ShoColors {
     let motifSunOnBrand = ShoPalette.shuLight
     let motifPatternLight = ShoPalette.ai
     let motifPatternDark = ShoPalette.washi
+
+    // Notebook cover (sổ da) — dùng qua `notebookCover(_:)`.
+    let leatherIndigo = ShoPalette.leatherIndigo
+    let leatherIndigoStrap = ShoPalette.leatherIndigoStrap
+    let leatherOchre = ShoPalette.leatherOchre
+    let leatherOchreStrap = ShoPalette.leatherOchreStrap
+    let leatherMoss = ShoPalette.leatherMoss
+    let leatherMossStrap = ShoPalette.leatherMossStrap
+    let leatherCharcoal = ShoPalette.leatherCharcoal
+    let leatherCharcoalStrap = ShoPalette.leatherCharcoalStrap
+    /// Chỉ may, logo trên nền da.
+    let onLeather = ShoPalette.paper
 }
 
 extension Color {

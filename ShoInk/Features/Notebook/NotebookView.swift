@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// 5 · Notebook — gốc của tab Notebook: ô tra từ, ba thẻ số liệu làm bộ chọn mục (words / characters / phrases,
-/// thẻ đang chọn nền Ai), nội dung mục đang chọn. Chạm từ → chi tiết từ toàn màn hình (`Router.showWord`) → "Learn to write".
-/// Ôn tập nằm ở đây (2026-12-04): thẻ `ReviewDueCard` (số thẻ đến hạn) dưới bộ chọn mục → màn Review (push trong stack Notebook).
+/// 5 · Notebook — kiểu D (`design/screens/NotebookShelf.html`, chốt 2026-12-10): bỏ ô tra từ (tra ở tab Dictionary);
+/// grid 2×2 số liệu: words / characters / phrases (chọn mục, ô đang chọn nền Ai) + "to review" (nền Shu khi có thẻ
+/// đến hạn → màn Review, push trong stack Notebook); kệ "My notebooks" (sổ da cuộn ngang + ô New notebook);
+/// cuối là danh sách mục đang chọn. Chạm từ → chi tiết từ toàn màn hình (`Router.showWord`).
 struct NotebookView: View {
     @State private var viewModel: NotebookViewModel
 
@@ -16,6 +17,8 @@ struct NotebookView: View {
             .shoScreenBackground()
             // Các tab luôn nằm trong cây view nên `.onAppear` chỉ chạy một lần: tải lại khi tab được chọn.
             .task(id: viewModel.isTabSelected) { await viewModel.appear() }
+            // Pop về từ My notebooks: cập nhật kệ (có thể vừa tạo sổ).
+            .onAppear { Task { await viewModel.refreshNotebooks() } }
     }
 
     @ViewBuilder
@@ -37,17 +40,12 @@ struct NotebookView: View {
             VStack(alignment: .leading, spacing: Spacing.mdMinus) {
                 BrandHeader(japanese: "手帳", title: "Notebook", style: .plain)
                 VStack(spacing: Spacing.mdMinus) {
-                    ShoSearchField(text: $viewModel.query, placeholder: "Search in English, kana or kanji")
-                    if viewModel.search == .idle {
-                        sectionPicker(content)
-                        ReviewDueCard(dueCount: content.dueCount, action: viewModel.reviewNow)
-                        switch viewModel.section {
-                        case .words: wordsSection(content)
-                        case .characters: charactersSection(content.characters)
-                        case .phrases: phrasesSection(content.phrases)
-                        }
-                    } else {
-                        searchResults
+                    statGrid(content)
+                    shelf(content.notebooks)
+                    switch viewModel.section {
+                    case .words: wordsSection(content)
+                    case .characters: charactersSection(content.characters)
+                    case .phrases: phrasesSection(content.phrases)
                     }
                 }
                 .padding(.horizontal, Spacing.screen)
@@ -58,28 +56,76 @@ struct NotebookView: View {
         }
         .shoRefreshable { await viewModel.load() }
         .readsScreenSafeArea()
-        .scrollDismissesKeyboard(.immediately)
     }
 
-    // MARK: Bộ chọn mục
+    // MARK: Grid số liệu
 
-    private func sectionPicker(_ content: NotebookViewModel.Content) -> some View {
-        HStack(spacing: Spacing.xs) {
-            sectionCard(.words, value: content.words.count, label: "words")
-            sectionCard(.characters, value: content.characters.count, label: "characters")
-            sectionCard(.phrases, value: content.phrases.count, label: "phrases")
+    private func statGrid(_ content: NotebookViewModel.Content) -> some View {
+        LazyVGrid(columns: Metrics.statColumns, spacing: Spacing.xsPlus) {
+            sectionTile(.words, value: content.words.count, label: "words", glyph: "語")
+            sectionTile(.characters, value: content.characters.count, label: "characters", glyph: "字")
+            sectionTile(.phrases, value: content.phrases.count, label: "phrases", glyph: "句")
+            NotebookStatTile(
+                value: content.dueCount,
+                label: content.dueCount > 0
+                    ? LocalizedStringResource(
+                        "to review · ~\(max(1, (content.dueCount + 4) / 5)) min",
+                        comment: "Notebook stat tile: cards due, estimated minutes")
+                    : LocalizedStringResource("all reviewed", comment: "Notebook stat tile: nothing due"),
+                glyph: "復",
+                style: content.dueCount > 0 ? .accent : .surface,
+                action: viewModel.reviewNow)
         }
-        .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func sectionCard(_ section: NotebookViewModel.Section, value: Int, label: LocalizedStringKey) -> some View {
+    private func sectionTile(
+        _ section: NotebookViewModel.Section, value: Int, label: LocalizedStringResource, glyph: String
+    ) -> some View {
         let isSelected = viewModel.section == section
-        return StatCard(
-            value: value.formatted(), label: label, style: isSelected ? .brand : .surface, isSelected: isSelected
-        ) {
+        return NotebookStatTile(value: value, label: label, glyph: glyph, style: isSelected ? .selected : .surface) {
             withAnimation(.snappy(duration: Metrics.selectDuration)) { viewModel.select(section) }
         }
         .sensoryFeedback(.selection, trigger: isSelected)
+    }
+
+    // MARK: Kệ sổ tay
+
+    /// "My notebooks" + "See all ›" (→ lưới My notebooks): bìa sổ da cuộn ngang tràn mép màn + ô "New notebook"
+    /// (→ My notebooks, mở sẵn sheet tạo sổ). Chạm một cuốn: TẠM chưa có màn trong sổ.
+    private func shelf(_ notebooks: [UserNotebook]) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            SectionHeader("My notebooks") {
+                Button(action: viewModel.openAllNotebooks) {
+                    HStack(spacing: Spacing.xxxs) {
+                        Text("See all")
+                        ShoIconView(.forward, size: ShoSize.iconSmall)
+                    }
+                    .shoTextStyle(.uiCalloutBold)
+                    .foregroundStyle(Color.sho.textBrand)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(ShoPressableButtonStyle())
+            }
+            ScrollView(.horizontal) {
+                HStack(alignment: .top, spacing: Spacing.md) {
+                    ForEach(notebooks) { notebook in
+                        NotebookShelfItem(
+                            name: notebook.name, japaneseName: notebook.japaneseName, wordCount: notebook.wordCount,
+                            cover: notebook.cover)
+                    }
+                    Button(action: viewModel.createNotebook) {
+                        NewNotebookTile()
+                    }
+                    .buttonStyle(ShoPressableButtonStyle())
+                }
+            }
+            .scrollIndicators(.hidden)
+            .scrollClipDisabled()
+            .contentMargins(.horizontal, Spacing.screen, for: .scrollContent)
+            .padding(.horizontal, -Spacing.screen)
+        }
+        .padding(.top, Spacing.xs)
+        .padding(.bottom, Spacing.xs)
     }
 
     // MARK: Words
@@ -146,39 +192,6 @@ struct NotebookView: View {
         }
     }
 
-    // MARK: Search
-
-    @ViewBuilder
-    private var searchResults: some View {
-        switch viewModel.search {
-        case .idle:
-            EmptyView()
-        case .searching:
-            ShoLoadingView()
-                .frame(height: Metrics.searchPlaceholderHeight)
-        case .failed:
-            ErrorState(.unknown) { viewModel.clearSearch() }
-        case .results(let items) where items.isEmpty:
-            Text("No words match \u{201C}\(viewModel.query)\u{201D}.")
-                .shoTextStyle(.uiCallout)
-                .foregroundStyle(Color.sho.textSecondary)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-                .padding(.top, Spacing.xxl)
-        case .results(let items):
-            listCard(title: "Results · \(items.count)") {
-                ForEach(items) { item in
-                    WordRow(
-                        kanji: item.kanji, kana: item.kana, meaning: item.meaning,
-                        dueLabel: item.status.map { Text($0.title) }, showsChevron: true
-                    ) {
-                        viewModel.open(item)
-                    }
-                }
-            }
-        }
-    }
-
     // MARK: Helpers
 
     /// Thẻ phẳng: tiêu đề overline (+ phụ kiện bên phải) rồi các hàng.
@@ -223,9 +236,8 @@ struct NotebookView: View {
 }
 
 private enum Metrics {
-    /// Chỗ cho vòng quay khi đang tra (giữ layout không nhảy).
-    static let searchPlaceholderHeight: CGFloat = 120
     static let selectDuration: Double = 0.25
+    static let statColumns = Array(repeating: GridItem(.flexible(), spacing: Spacing.xsPlus), count: 2)
     static let characterColumns = Array(repeating: GridItem(.flexible(), spacing: Spacing.xs), count: 4)
 }
 

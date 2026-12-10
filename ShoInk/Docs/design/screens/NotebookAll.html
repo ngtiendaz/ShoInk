@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ShoInk — My notebooks + New notebook (draft)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Klee+One:wght@400;600&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --washi:#F5F1E8; --paper:#FFFDF8; --sumi:#1C1C1C; --stone:#6B665E; --muted:#8C8579;
+  --ai:#1E2B45; --aiTint:#E7EAF1; --mist:#C9CCD6; --shu:#B23A30; --shuDeep:#8E2C24; --shuTint:#F3E3DF; --sunTint:#EFD9D3;
+  --kin:#B08D57; --line:#E8E1D3; --lineStrong:#DDD5C6; --track:#EFE9DD;
+  --ui:'Zen Kaku Gothic New',sans-serif; --jp:'Shippori Mincho',serif; --hand:'Klee One',serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#DCD6CA;font-family:var(--ui);color:var(--sumi)}
+.board{padding:48px 56px 80px}
+.board>header h1{font-family:var(--jp);font-weight:800;font-size:34px;margin:0 0 6px}
+.board>header p{margin:0;color:var(--stone);font-size:15px;max-width:1100px;line-height:1.6}
+.row{display:flex;flex-wrap:wrap;gap:44px;margin-top:36px;align-items:flex-start}
+.col{width:390px}
+.col h3{font-family:var(--jp);font-weight:800;font-size:22px;margin:0 0 14px}
+.note{margin-top:16px;font-size:13px;line-height:1.6;color:#3E3A34}
+.note ul{margin:6px 0 0;padding-left:18px}
+
+.phone{width:390px;height:844px;border-radius:44px;overflow:hidden;position:relative;background:var(--washi);
+  box-shadow:0 24px 60px rgba(30,43,69,.22),0 0 0 10px #111,0 0 0 11px #333}
+.status{height:50px;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0 34px;font-weight:700;font-size:15px;position:relative;z-index:5}
+.status .isl{position:absolute;left:50%;top:11px;transform:translateX(-50%);width:120px;height:34px;border-radius:20px;background:#000}
+.home{width:134px;height:5px;border-radius:9px;background:var(--sumi);position:absolute;bottom:8px;left:50%;transform:translateX(-50%);z-index:30}
+.sunbg{position:absolute;width:220px;height:220px;border-radius:50%;background:var(--sunTint);right:-70px;top:-50px}
+.hrow{display:flex;align-items:flex-end;justify-content:space-between;padding:4px 22px 0 24px;position:relative;z-index:3}
+.title{display:flex;align-items:baseline;gap:10px}
+.title .jp{font-family:var(--jp);font-weight:800;font-size:40px;line-height:46px;letter-spacing:.06em}
+.title .en{font-size:17px;color:var(--stone)}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--paper);border:1px solid var(--line);margin-bottom:6px}
+.content{padding:0 20px;position:relative;z-index:3}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:12px 14px;height:76px;position:relative}
+.stat .n{font-weight:900;font-size:28px;line-height:30px;display:block}
+.stat .l{font-size:12px;color:var(--stone)}
+.stat .ic{position:absolute;right:12px;top:12px;width:30px;height:30px;border-radius:8px;background:var(--aiTint);display:flex;align-items:center;justify-content:center;font-family:var(--jp);font-weight:800;font-size:13px;color:var(--ai)}
+.stat.sel{background:var(--ai);border-color:var(--ai);color:var(--washi)} .stat.sel .l{color:var(--mist)} .stat.sel .ic{background:rgba(245,241,232,.14);color:var(--washi)}
+.stat.acc{background:var(--shu);border-color:var(--shu);color:var(--paper)} .stat.acc .l{color:rgba(255,253,248,.85)} .stat.acc .ic{background:rgba(255,253,248,.2);color:var(--paper)}
+.sec{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--stone);font-weight:700;margin:24px 4px 12px;display:flex;justify-content:space-between;align-items:center}
+.sec a{letter-spacing:0;text-transform:none;font-weight:700;color:var(--ai);font-size:13px;display:flex;align-items:center;gap:3px}
+.sec a.hi{outline:2px solid var(--shu);outline-offset:4px;border-radius:6px}
+.shelf{display:flex;gap:16px;overflow:hidden;margin:0 -20px;padding:4px 20px 10px;align-items:flex-start}
+
+/* notebook item */
+.nb{flex:none;width:124px}
+.nb .meta{margin-top:8px;padding-left:2px}
+.nb .meta b{display:block;font-size:15px;font-weight:500;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nb .meta span{font-size:12px;color:var(--stone)}
+.cover{width:124px;height:156px;position:relative;border-radius:6px 9px 9px 6px;overflow:hidden;
+  box-shadow:4px 10px 18px rgba(30,43,69,.22), inset 3px 0 0 rgba(0,0,0,.12)}
+.leather{position:absolute;inset:0;filter:url(#leather);opacity:.55;mix-blend-mode:multiply}
+.sheen{position:absolute;inset:0;background:radial-gradient(120% 80% at 20% 10%,rgba(255,255,255,.16),transparent 60%),radial-gradient(90% 70% at 90% 100%,rgba(0,0,0,.18),transparent 60%)}
+.stitch{position:absolute;inset:5px;border:1px dashed rgba(255,255,255,.24);border-radius:4px}
+.elastic{position:absolute;top:0;bottom:0;right:16px;width:7px;box-shadow:inset 1px 0 0 rgba(255,255,255,.2),1px 0 2px rgba(0,0,0,.25);z-index:3}
+.sleeve{position:absolute;left:0;right:0;bottom:22px;height:40px;background:var(--paper);z-index:2;padding:0 30px 0 12px;display:flex;gap:7px;align-items:center}
+.mark{display:flex;gap:2px;flex:none}.mark i{display:block;width:3px;height:18px}
+.txt{min-width:0}
+.txt b{display:block;font-size:10px;line-height:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.txt span{display:block;font-family:var(--jp);font-weight:500;font-size:9px;color:var(--stone);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logo{position:absolute;right:30px;bottom:72px;width:14px;height:14px;border-radius:50%;border:1px solid rgba(255,253,248,.55);font-family:var(--jp);font-size:8px;color:rgba(255,253,248,.8);display:flex;align-items:center;justify-content:center;z-index:3}
+.newtile{width:124px;height:156px;border:1.5px dashed var(--lineStrong);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--stone)}
+.plus{width:36px;height:36px;border-radius:50%;background:var(--paper);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--ai)}
+
+/* nav bar for pushed screen */
+.nav{display:flex;align-items:center;gap:10px;padding:6px 16px 0;position:relative;z-index:3}
+.back{width:40px;height:40px;border-radius:50%;background:var(--paper);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--sumi)}
+.nav .t{flex:1}
+.nav .t small{display:block;font-size:11px;letter-spacing:.14em;color:var(--kin);font-weight:500;text-transform:uppercase}
+.nav .t b{font-family:var(--jp);font-weight:800;font-size:24px}
+.sortrow{display:flex;justify-content:space-between;align-items:center;margin:18px 4px 14px;font-size:12px;color:var(--stone)}
+.chip{background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:5px 11px;font-size:12px;color:var(--sumi)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;row-gap:22px;padding-bottom:120px}
+.grid2 .nb{width:auto;zoom:1.3;justify-self:center}
+.fab{position:absolute;right:22px;bottom:40px;width:60px;height:60px;border-radius:50%;background:var(--shu);color:var(--paper);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:300;box-shadow:0 10px 22px rgba(178,58,48,.35);z-index:10}
+.fade{position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(rgba(245,241,232,0),var(--washi) 60%);z-index:7}
+
+/* tab bar */
+.tabbar{position:absolute;left:14px;right:14px;bottom:28px;height:68px;border-radius:99px;background:var(--paper);border:1px solid var(--line);box-shadow:0 10px 30px rgba(30,43,69,.14);display:flex;align-items:center;justify-content:space-around;padding:0 6px;z-index:8;font-size:10px;color:var(--stone)}
+.tabbar div{display:flex;flex-direction:column;align-items:center;gap:3px;width:62px}
+.tabbar i{width:46px;height:30px;border-radius:99px;display:block}
+.tabbar .on{color:var(--ai);font-weight:700}.tabbar .on i{background:var(--ai)}
+.tabbar .daru i{width:56px;height:56px;border-radius:50%;background:var(--ai);border:3px solid var(--paper);margin-top:-30px;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+.tabbar .daru img{width:44px;margin-bottom:-4px}
+
+/* sheet */
+.dim{position:absolute;inset:0;background:rgba(28,28,28,.38);z-index:20}
+.sheet{position:absolute;left:0;right:0;bottom:0;height:640px;background:var(--washi);border-radius:34px 34px 0 0;z-index:21;padding:10px 22px 0;box-shadow:0 -10px 30px rgba(0,0,0,.15)}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--lineStrong);margin:0 auto 12px}
+.shead{display:flex;justify-content:space-between;align-items:center}
+.shead b{font-family:var(--jp);font-weight:800;font-size:22px}
+.shead span{font-size:15px;color:var(--stone)}
+.preview{display:flex;justify-content:center;margin:20px 0 22px;position:relative}
+.preview .nb{zoom:1.25}
+.preview:before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:var(--sunTint);top:6px;left:50%;transform:translateX(-50%)}
+.field{margin-bottom:14px}
+.field label{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--stone);font-weight:700;margin:0 4px 6px}
+.field label em{font-style:normal;letter-spacing:0;text-transform:none;font-weight:500;color:var(--muted)}
+.input{height:50px;border-radius:16px;background:var(--paper);border:1px solid var(--line);display:flex;align-items:center;padding:0 16px;font-size:16px}
+.input.focus{border:1.5px solid var(--ai);box-shadow:0 0 0 4px rgba(30,43,69,.08)}
+.input .caret{width:1.5px;height:20px;background:var(--ai);margin-left:1px}
+.input.jp{font-family:var(--jp);font-weight:500}
+.input .ph{color:var(--muted)}
+.swatches{display:flex;gap:14px;margin:2px 4px 0}
+.sw{width:44px;height:44px;border-radius:50%;position:relative;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.sw.on:after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--sumi)}
+.sw.on:before{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--paper);font-weight:700;font-size:18px}
+.cta{position:absolute;left:22px;right:22px;bottom:38px;height:56px;border-radius:99px;background:var(--ai);color:var(--washi);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;box-shadow:0 10px 22px rgba(30,43,69,.25)}
+.cta.off{background:var(--lineStrong);color:var(--muted);box-shadow:none}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <filter id="leather" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".9 .55" numOctaves="3" seed="4" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 .55  0 0 0 0 .5  0 0 0 0 .45  0 0 0 -1.1 1.05"/>
+  </filter>
+</defs></svg>
+
+<div class="board">
+<header>
+  <h1>手帳 My notebooks — See all · danh sách · tạo sổ (bản nháp)</h1>
+  <p>① Màn Notebook: "See all ›" đối xứng với nhãn "MY NOTEBOOKS" (thay "Edit"). ② Chạm → push màn <b>My notebooks</b> trong stack Notebook: lưới dọc 2 sổ / hàng (bìa phóng to ~1.3×), tên + số từ dưới mỗi cuốn, <b>FAB Shu "+"</b> góc phải dưới (màn con nên ẩn tab bar). ③ Chạm FAB → <b>bottom sheet "New notebook"</b>: xem trước bìa trực tiếp, nhập tên (bắt buộc), tên Nhật (tuỳ chọn), chọn màu bìa; "Create notebook" sáng khi đã có tên.</p>
+</header>
+<div class="row" id="phones"></div>
+</div>
+
+<script>
+const C = {
+  indigo:['#3F6496','#2C4B78'], ochre:['#C0703A','#9E5426'], moss:['#6B6A4E','#56553C'], charcoal:['#47474A','#333336'],
+};
+const books = [
+  {en:'JLPT N5', jp:'日本語 N5', n:48, c:'indigo'},
+  {en:'Travel', jp:'旅行', n:21, c:'ochre'},
+  {en:'Anime lines', n:12, c:'moss'},
+  {en:'Cooking', jp:'料理', n:9, c:'charcoal'},
+  {en:'Kanji I keep forgetting', jp:'忘れる漢字', n:33, c:'ochre'},
+  {en:'Office small talk', n:17, c:'indigo'},
+];
+const cover = b => { const [l,s]=C[b.c]; return `<div class="cover" style="background:${l}"><div class="leather"></div><div class="sheen"></div><div class="stitch"></div>
+  <div class="sleeve"><span class="mark"><i style="background:${s}"></i><i style="background:var(--shu)"></i><i style="background:${l}"></i><i style="background:var(--ai)"></i></span>
+  <span class="txt"><b>${b.en||'&nbsp;'}</b>${b.jp?`<span>${b.jp}</span>`:''}</span></div><div class="logo">書</div><div class="elastic" style="background:${s}"></div></div>`; };
+const item = (b, meta=true) => `<div class="nb">${cover(b)}${meta?`<div class="meta"><b>${b.en}</b><span>${b.n} words</span></div>`:''}</div>`;
+const status = `<div class="status"><span>9:41</span><span class="isl"></span><span style="font-size:11px">●●● ▭</span></div>`;
+const tabbar = `<div class="tabbar"><div><i></i>Daily</div><div><i></i>Learn</div><div class="daru"><i><img src="../../brand/mascot/poses/daruma-front.png"></i>Daru</div><div><i></i>Dictionary</div><div class="on"><i></i>Notebook</div></div>`;
+
+const p1 = `<div class="phone"><div class="sunbg"></div>${status}
+  <div class="hrow"><div class="title"><span class="jp">手帳</span><span class="en">Notebook</span></div><div class="avatar"></div></div>
+  <div class="content">
+    <div class="grid4">
+      <div class="stat sel"><span class="ic">語</span><span class="n">86</span><span class="l">words</span></div>
+      <div class="stat"><span class="ic">字</span><span class="n">54</span><span class="l">characters</span></div>
+      <div class="stat"><span class="ic">句</span><span class="n">12</span><span class="l">phrases</span></div>
+      <div class="stat acc"><span class="ic">復</span><span class="n">18</span><span class="l">to review · ~4 min</span></div>
+    </div>
+    <div class="sec">My notebooks <a class="hi">See all ›</a></div>
+    <div class="shelf">${books.slice(0,4).map(b=>item(b)).join('')}<div class="nb"><div class="newtile"><span class="plus">+</span>New notebook</div></div></div>
+  </div>${tabbar}<div class="home"></div></div>`;
+
+const listBody = `${status}
+  <div class="nav"><div class="back">‹</div><div class="t"><small>手帳</small><b>My notebooks</b></div></div>
+  <div class="content">
+    <div class="sortrow"><span>${books.length} notebooks · ${books.reduce((a,b)=>a+b.n,0)} words</span><span class="chip">Recent ▾</span></div>
+    <div class="grid2">${books.map(b=>item(b)).join('')}</div>
+  </div>`;
+const p2 = `<div class="phone">${listBody}<div class="fade"></div><div class="fab">+</div><div class="home"></div></div>`;
+
+const draft = {en:'Kanji practice', jp:'漢字練習', n:0, c:'moss'};
+const p3 = `<div class="phone">${listBody}<div class="dim"></div>
+  <div class="sheet"><div class="grab"></div>
+    <div class="shead"><span>Cancel</span><b>New notebook</b><span style="visibility:hidden">Cancel</span></div>
+    <div class="preview">${item(draft,false)}</div>
+    <div class="field"><label>Name</label><div class="input focus">Kanji practice<span class="caret"></span></div></div>
+    <div class="field"><label>Japanese name <em>Optional</em></label><div class="input jp">漢字練習</div></div>
+    <div class="field"><label>Cover color</label>
+      <div class="swatches">${Object.entries(C).map(([k,[l]])=>`<span class="sw ${k==='moss'?'on':''}" style="background:${l}"></span>`).join('')}</div></div>
+    <div class="cta">Create notebook</div>
+  </div><div class="home"></div></div>`;
+
+const cols = [
+  ['① Notebook — "See all"', p1, `Nhãn <b>MY NOTEBOOKS</b> bên trái, <b>See all ›</b> (UI/Callout bold, màu Ai) bên phải cùng hàng. Kệ ngang giữ nguyên.`],
+  ['② My notebooks (lưới 2 cột)', p2, `<ul><li>Thanh điều hướng: nút back tròn + eyebrow 手帳 + tiêu đề Mincho "My notebooks".</li><li>Dòng tóm tắt "6 notebooks · 140 words" + chip sắp xếp (tuỳ chọn, có thể để sau).</li><li>Lưới 2 cột, bìa ~160×200, tên + số từ dưới bìa, dài thì "…". Chạm sổ → (sau) màn trong sổ.</li><li>FAB tròn Shu 60 góc phải dưới; màn con không hiện tab bar.</li></ul>`],
+  ['③ Bottom sheet — New notebook', p3, `<ul><li>Sheet cao ~3/4 màn, tay nắm, "Cancel" trái, tiêu đề giữa.</li><li><b>Xem trước bìa</b> cập nhật ngay khi gõ tên / chọn màu (trên nền mặt trời Sun tint).</li><li>Name (bắt buộc, tối đa ~40 ký tự) · Japanese name (tuỳ chọn) · Cover color: 4 màu da, ô đang chọn có vòng Sumi + ✓.</li><li>"Create notebook" (Ai) xám khi tên trống; tạo xong đóng sheet, sổ mới xuất hiện đầu lưới.</li></ul>`],
+];
+document.getElementById('phones').innerHTML = cols.map(([t,p,n])=>`<div class="col"><h3>${t}</h3>${p}<div class="note">${n}</div></div>`).join('');
+</script>
+</body>
+</html>

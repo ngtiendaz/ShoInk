@@ -187,3 +187,14 @@ Line icon 24, nét 1.8, đầu bo tròn (Figma: trang Assets, 19 icon). Trong co
 - **Bản tối** (nền Ai + shippo mờ, nét Washi): `shoink-*-dark-*`. Dùng làm app icon ở Dark Mode.
 - Cả hai đã gắn vào `Assets.xcassets/AppIcon.appiconset` (Any = sáng, Dark = tối). Tất cả nằm trong `docs/brand/logo/`.
 - Figma component `Logo` vẫn có 3 kiểu (App Icon tối, On Light, Mono); "On Light" là logo chính.
+
+### Notebook (kiểu D, `design/screens/NotebookShelf.html`, chốt 2026-12-10)
+- Bỏ ô tra từ (tra ở tab Dictionary).
+- **Notebook Stat Tile** (grid 2×2, khoảng cách 10): số Number/Display + nhãn UI/Caption, chữ Nhật JP/Caption đậm trong ô 30 bo `Radius.xs` (語 字 句 復). `.surface` Paper viền mảnh · `.selected` nền Ai (mục đang xem) · `.accent` nền Shu (ô "to review" khi có thẻ đến hạn → Review).
+- **Leather Notebook Cover** (124×156 ~4:5): màu da `leatherIndigo/Ochre/Moss/Charcoal` + vân `leather-grain` (texture xám tile, nhân `multiply`), sáng góc trên trái / tối góc dưới phải, gáy tối nhẹ, chỉ may gạch 3/2 Paper 24% cách mép 5, mép giấy lộ phải 3pt; dây chun 7pt màu `…Strap` cách mép phải 16; đai giấy Paper cao 40 cách đáy 22: 4 vạch 3×18 (strap · Shu · da · Ai) + tên **UI/Cover Label** (Gothic Bold 10) + tên Nhật **JP/Cover Label** (Mincho 9, chỉ khi người dùng đặt), dài thì "…"; bỏ logo 書 (2026-12-10). Bóng `.floating`. Tham số `scale` (lưới 1.3, sheet 1.2).
+- **Notebook Shelf Item**: bìa + dưới bìa tên sổ UI/Body strong + "48 words" UI/Caption, rộng bằng bìa, 1 dòng "…".
+- **New Notebook Tile**: cùng cỡ bìa, viền gạch 5/4 `borderStrong` 1.5, nút + tròn 36.
+- Kệ "My notebooks": cuộn ngang tràn mép màn, khoảng cách 16, `.scrollClipDisabled()` để bóng không bị cắt. TẠM 4 sổ mock (`MockUserNotebookRepository`), chưa mở / tạo sổ.
+- Kệ có "See all ›" (UI/Callout bold, Ai) bên phải nhãn → **My notebooks** (`design/screens/NotebookAll.html`): TopBar back + "手帳 My notebooks", dòng "N notebooks · N words", lưới 2 cột bìa 1.3× (khoảng cách 18 / 22), FAB tròn Shu 60 `.buttonAccent` góc phải dưới. Ô "New notebook" trên kệ → My notebooks mở sẵn sheet.
+- **Sheet "New notebook"**: sheet hệ thống `.large` (bàn phím tự đẩy), nền Washi, bo 28; Cancel + tiêu đề JP/Title; xem trước bìa 1.2× trên mặt trời Sun tint 180; ô nhập Paper cao 50 bo 18 (chỉ Name, bắt buộc ≤ 40 ký tự — bỏ tên Nhật); bàn phím đè lên nút Create (`.ignoresSafeArea(.keyboard)`), chạm ra ngoài ẩn bàn phím; 4 ô màu tròn 44, chọn = vòng Sumi 2 + ✓; nút "Create notebook" primary full width, mờ khi tên trống. TẠM lưu trong bộ nhớ (mock actor), tắt app là mất.
+
