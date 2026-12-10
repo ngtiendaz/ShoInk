@@ -42,7 +42,7 @@ Tên token SwiftUI gợi ý: `Color.sho.<camelCase>` (đã đặt sẵn trong co
 - `motif/` sun=shu · sunOnBrand=shuLight · patternLight=ai (7%) · patternDark=washi (7%)
 
 ## Typography
-3 font Google (SIL OFL — phải đóng gói vào app): **Shippori Mincho** (tiêu đề/câu Nhật), **Klee One** (chữ mẫu viết tay), **Zen Kaku Gothic New** (UI).
+3 font Google (SIL OFL — phải đóng gói vào app): **Shippori Mincho** (tiêu đề/câu Nhật), **Klee One** (chữ mẫu viết tay), **Zen Kaku Gothic New** (UI; thêm bản **Black** chỉ cho số lớn Number/Display — 2026-12-10).
 
 | Style | Font | Size/Line | Tracking |
 |---|---|---|---|
@@ -170,6 +170,9 @@ Line icon 24, nét 1.8, đầu bo tròn (Figma: trang Assets, 19 icon). Trong co
   - Icon mới `call` = `phone` (gọi thoại với Daru).
 - **Tab bar mới** (2026-12-10, pivot): Daily · Learn · **Daru** · Dictionary · Notebook. `FloatingTabBarItem(tab:title:mascot:)` = nút tròn Ai 56 có Daruma (front) cao 40 nằm trọn trong vòng, viền Paper 3 (đang chọn: viền Shu + phóng 1.06), bóng Button Brand, đáy trùng đáy ô icon nên nhô ~24 lên trên thanh; nhãn cùng hàng tab khác. Viền thanh vẽ ở nền để nút nổi không bị cắt. Icon mới `tabDictionary` = `text.magnifyingglass` (tra cứu — khác hẳn quyển sổ của Notebook).
 - **Avatar Button** (`AvatarButton`): tròn 40 Paper, viền Line, icon person 20, bóng Raised, vùng chạm 44 — góc trên phải màn gốc (cùng lúc hiện với tab bar) → Me.
+- **Daruma Sleeping** (`DarumaSleepingView`, Lottie `Resources/Animations/DarumaSleeping.json` 240×180, 30fps, 3s lặp): Daruma `sleeping` (đã xoá chữ z có sẵn trong ảnh, **thêm lông mày** lấy từ Daru thức, dáng thả lỏng theo mắt nhắm) đứng yên, 3 chữ "z" nét Ai bay chéo lên phải, to dần 55→110%, hiện/mờ, cách nhau 1s. Reduce Motion → khung 40. Sinh từ ảnh bằng script (vẽ z bằng path, không dùng font).
+- **Daruma Awake** (`DarumaAwakeView`, Lottie `Resources/Animations/DarumaAwake.json` 240×180 — cùng khung, cỡ, vị trí với Daruma Sleeping, 30fps, 4s lặp): tách từ ảnh `determined` + sách + sao thành lớp thân / lông mày / lòng đen (cắt theo lòng trắng bằng track matte) / sao. Thân đứng yên; mắt liếc trái → phải → lên (±3pt); lông mày nhướng 3pt + nghiêng ±3° theo ánh nhìn; sao nhấp nhô 7pt + phóng 96–112% (không lắc theo thân). Reduce Motion → khung 0.
+- **Streak Card** (Daily, trên Word of the day): `ShoCard` raised padding 18; trái = lửa 24 (Shu nếu hôm nay đã giữ chuỗi, Stone nếu chưa) + số ngày **Number/Display** (Zen Kaku Gothic New Black 40) + "day streak" UI/Callout Stone, cùng baseline, dưới là một dòng nhắc UI/Caption; phải = Daru 104×78 (ngủ / thức khi đã giữ chuỗi). Chiều cao cố định: dòng nhắc luôn chừa 2 dòng. Icon mới `streak` = `flame`.
 - **Mascot Empty State** (`MascotEmptyState`): bong bóng thoại + Daruma 150 + tiêu đề UI/Headline + mô tả UI/Body, căn giữa — tab tạm, danh sách trống, không có kết quả.
 
 ## Logo

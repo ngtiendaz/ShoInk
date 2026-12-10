@@ -46,6 +46,9 @@ final class DailyViewModel {
     /// Thẻ mù (2026-12-06): từ / câu của ngày úp cho tới khi chạm lật. Tự mở khi bước tương ứng đã bắt đầu.
     private(set) var isWordRevealed = false
     private(set) var isPhraseRevealed = false
+    /// TẠM (2026-12-10, demo): chạm thẻ streak → coi như đã giữ chuỗi hôm nay để xem Daru thức. Chưa lưu gì;
+    /// bỏ khi streak nối với phiên thật.
+    private(set) var isStreakKeptPreview = false
     /// TẠM tắt để test thẻ mù — bật lại (`true`) trước khi chốt.
     static let autoRevealsStartedSteps = false
 
@@ -119,6 +122,11 @@ final class DailyViewModel {
 
     func revealPhrase() {
         isPhraseRevealed = true
+    }
+
+    /// TẠM (demo): bật / tắt trạng thái "đã giữ chuỗi" của thẻ streak.
+    func toggleStreakKeptPreview() {
+        isStreakKeptPreview.toggle()
     }
 
     func learnWord() {

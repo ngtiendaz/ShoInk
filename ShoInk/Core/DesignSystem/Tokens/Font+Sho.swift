@@ -43,6 +43,8 @@ private enum FontName {
     static let gothicRegular = "ZenKakuGothicNew-Regular"
     static let gothicMedium = "ZenKakuGothicNew-Medium"
     static let gothicBold = "ZenKakuGothicNew-Bold"
+    /// Chỉ dùng cho số lớn (Number/Display) — thêm 2026-12-10.
+    static let gothicBlack = "ZenKakuGothicNew-Black"
 }
 
 extension ShoTextStyle {
@@ -217,6 +219,10 @@ extension ShoTextStyle {
     static let jpSpeech = ShoTextStyle(
         fontName: FontName.minchoBold, size: 16, lineHeight: 22, trackingPercent: 0, uppercased: false,
         relativeTo: .callout)
+    /// Số lớn nổi bật (số ngày streak ở Daily): Zen Kaku Gothic New Black 40 — nét số dày, chắc.
+    static let numberDisplay = ShoTextStyle(
+        fontName: FontName.gothicBlack, size: 40, lineHeight: 44, trackingPercent: -0.02, uppercased: false,
+        relativeTo: .largeTitle)
     /// Chữ gõ trong ô nhập lớn 19 Regular, line 1.6 (30) (JournalNew text area).
     static let uiInput = ShoTextStyle(
         fontName: FontName.gothicRegular, size: 19, lineHeight: 30, trackingPercent: 0, uppercased: false,
@@ -243,6 +249,7 @@ extension ShoTextStyle {
         ("UI/Caption Wide", .uiCaptionWide), ("UI/Body Medium", .uiBodyMedium),
         ("UI/Headline Bold", .uiHeadlineBold), ("UI/Body Bold", .uiBodyBold),
         ("JP/Sentence Small", .jpSentenceSmall), ("UI/Input", .uiInput), ("JP/Speech", .jpSpeech),
+        ("Number/Display", .numberDisplay),
     ]
 }
 
@@ -293,6 +300,7 @@ struct ShoFonts: Sendable {
     let jpSentenceSmall = ShoTextStyle.jpSentenceSmall.font
     let uiInput = ShoTextStyle.uiInput.font
     let jpSpeech = ShoTextStyle.jpSpeech.font
+    let numberDisplay = ShoTextStyle.numberDisplay.font
 
     /// Chữ mẫu cỡ tuỳ ý (ô viết, con dấu) — vẫn đúng font của hệ thống.
     func kanji(size: CGFloat, semibold: Bool = true) -> Font {

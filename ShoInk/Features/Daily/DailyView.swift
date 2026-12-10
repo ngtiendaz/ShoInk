@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 1 · Daily (Main.dc.html, trước gọi Today) — header Ai "毎日 Daily" + dòng phiên/streak (🔥 N) + tiến độ phiên 3 bước,
-/// thẻ từ + thẻ câu (thẻ mù: chạm lật, chạm lần nữa để mở), mục "Recent" (bộ Learn học gần đây; ẩn khi chưa có).
+/// thẻ streak (Daru ngủ, 2026-12-10), thẻ từ + thẻ câu (thẻ mù: chạm lật, chạm lần nữa để mở), mục "Recent" (bộ Learn học gần đây; ẩn khi chưa có).
 /// (2026-12-06: bỏ hàng Review — ôn ở Notebook; bỏ lịch con dấu; bỏ nút Continue — vào bước qua 2 thẻ.)
 struct DailyView: View {
     @State private var viewModel: DailyViewModel
@@ -31,6 +31,16 @@ struct DailyView: View {
             VStack(spacing: 0) {
                 header(content)
                 VStack(spacing: Spacing.sm) {
+                    // TẠM (demo): chạm thẻ → giữ chuỗi hôm nay (+1 ngày nếu chưa có), Daru thức dậy.
+                    let isKept = content.isStreakActiveToday || viewModel.isStreakKeptPreview
+                    StreakCard(
+                        days: content.streak + (viewModel.isStreakKeptPreview && !content.isStreakActiveToday ? 1 : 0),
+                        isActiveToday: isKept
+                    ) {
+                        withAnimation(.spring(response: 0.45, dampingFraction: 0.8)) {
+                            viewModel.toggleStreakKeptPreview()
+                        }
+                    }
                     WordOfTheDayCard(
                         written: content.word.written,
                         reading: content.word.reading,
