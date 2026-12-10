@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ShoInk — Daily with Daruma (draft)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Klee+One:wght@400;600&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --washi:#F5F1E8; --paper:#FFFDF8; --sumi:#1C1C1C; --stone:#6B665E; --muted:#8C8579;
+  --ai:#1E2B45; --aiTint:#E7EAF1; --mist:#C9CCD6; --shu:#B23A30; --shuLight:#D2574B; --shuDeep:#8E2C24; --shuTint:#F3E3DF; --sunTint:#EFD9D3;
+  --kin:#B08D57; --line:#E8E1D3; --lineStrong:#DDD5C6; --track:#EFE9DD;
+  --ui:'Zen Kaku Gothic New',sans-serif; --jp:'Shippori Mincho',serif; --hand:'Klee One',serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#DCD6CA;font-family:var(--ui);color:var(--sumi)}
+.board{padding:48px 56px 80px}
+.board>header h1{font-family:var(--jp);font-weight:800;font-size:34px;margin:0 0 6px}
+.board>header p{margin:0;color:var(--stone);font-size:15px;max-width:980px;line-height:1.6}
+.row{display:flex;flex-wrap:wrap;gap:44px;margin-top:36px;align-items:flex-start}
+.col{width:390px}
+.col h3{font-family:var(--jp);font-weight:800;font-size:22px;margin:0 0 14px}
+.col h3 small{font-family:var(--ui);font-weight:700;font-size:11px;letter-spacing:.08em;color:var(--shuDeep);background:var(--shuTint);border-radius:99px;padding:3px 9px;margin-left:8px;vertical-align:middle}
+.note{margin-top:16px;font-size:13px;line-height:1.6;color:#3E3A34}
+.note b{color:var(--sumi)}
+.note ul{margin:6px 0 0;padding-left:18px}
+
+/* ---------- phone ---------- */
+.phone{width:390px;height:844px;border-radius:44px;overflow:hidden;position:relative;background:var(--washi);
+  box-shadow:0 24px 60px rgba(30,43,69,.22),0 0 0 10px #111,0 0 0 11px #333}
+.scroll{position:absolute;inset:0;overflow:hidden}
+.status{height:50px;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0 34px;font-weight:700;font-size:15px;position:relative;z-index:5}
+.status .isl{position:absolute;left:50%;top:11px;transform:translateX(-50%);width:120px;height:34px;border-radius:20px;background:#000}
+.status .sys{display:flex;gap:6px;align-items:center}
+.status .bat{width:24px;height:12px;border:1.5px solid currentColor;border-radius:4px;position:relative}
+.status .bat:after{content:"";position:absolute;inset:1.5px;background:currentColor;border-radius:1.5px}
+.home{width:134px;height:5px;border-radius:9px;background:var(--sumi);position:absolute;bottom:8px;left:50%;transform:translateX(-50%);z-index:9}
+.shippo{position:absolute;inset:0;pointer-events:none}
+
+/* header (title row) */
+.hrow{display:flex;align-items:flex-end;justify-content:space-between;padding:4px 22px 0 24px;position:relative;z-index:3}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--kin);font-weight:500}
+.title{display:flex;align-items:baseline;gap:10px;margin-top:2px}
+.title .jp{font-family:var(--jp);font-weight:800;font-size:40px;line-height:46px;letter-spacing:.06em}
+.title .en{font-size:17px;color:var(--stone)}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--paper);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(30,43,69,.08);margin-bottom:6px}
+.avatar svg{width:20px;height:20px}
+
+/* shared cards */
+.content{padding:0 20px;display:flex;flex-direction:column;gap:12px;position:relative;z-index:3}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:22px;box-shadow:0 6px 16px rgba(30,43,69,.06)}
+.sec{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--stone);font-weight:700;margin:10px 4px -2px;display:flex;justify-content:space-between}
+.sec a{letter-spacing:0;text-transform:none;font-weight:500;color:var(--ai)}
+.continue{padding:14px 14px 14px 16px;display:flex;align-items:center;gap:14px}
+.continue .k{width:52px;height:52px;border-radius:16px;background:var(--aiTint);display:flex;align-items:center;justify-content:center;font-family:var(--hand);font-weight:600;font-size:26px;color:var(--ai);flex:none}
+.continue .t{flex:1;min-width:0}
+.continue .ov{font-size:11px;letter-spacing:.1em;color:var(--stone);font-weight:500}
+.continue b{display:block;font-size:16px;margin:2px 0 7px}
+.bar{height:6px;border-radius:9px;background:var(--track)}
+.bar i{display:block;height:100%;border-radius:9px;background:var(--ai)}
+.play{width:44px;height:44px;border-radius:50%;background:var(--shu);display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 6px 14px rgba(178,58,48,.3)}
+.play:after{content:"";border-left:13px solid var(--paper);border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:4px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mini{padding:14px;height:104px;display:flex;flex-direction:column;justify-content:space-between}
+.mini .n{font-weight:900;font-size:28px;line-height:30px}
+.mini .l{font-size:12px;color:var(--stone);line-height:16px}
+.mini .w{font-family:var(--jp);font-weight:800;font-size:26px}
+.mini.review .n{color:var(--shu)}
+.reads{display:flex;gap:12px;overflow:hidden}
+.read{min-width:250px;padding:14px;display:flex;gap:12px}
+.read .thumb{width:64px;height:64px;border-radius:14px;background:var(--sunTint);flex:none;display:flex;align-items:center;justify-content:center;font-family:var(--jp);font-weight:800;font-size:28px;color:var(--shuDeep)}
+.read .lv{display:inline-block;font-size:10px;font-weight:700;color:var(--ai);background:var(--aiTint);border-radius:99px;padding:2px 7px}
+.read b{display:block;font-family:var(--jp);font-size:16px;margin:4px 0 2px}
+.read span{font-size:12px;color:var(--stone)}
+
+/* tab bar */
+.tabbar{position:absolute;left:14px;right:14px;bottom:28px;height:68px;border-radius:99px;background:var(--paper);border:1px solid var(--line);box-shadow:0 10px 30px rgba(30,43,69,.14);display:flex;align-items:center;justify-content:space-around;padding:0 6px;z-index:8}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--stone);width:62px;position:relative}
+.tab i{width:46px;height:30px;border-radius:99px;display:flex;align-items:center;justify-content:center}
+.tab svg{width:20px;height:20px}
+.tab.on{color:var(--ai);font-weight:700}
+.tab.on i{background:var(--ai)}
+.tab.daru i{width:56px;height:56px;border-radius:50%;background:var(--ai);border:3px solid var(--paper);margin-top:-30px;overflow:hidden;box-shadow:0 8px 16px rgba(30,43,69,.28);align-items:flex-end}
+.tab.daru img{width:44px;margin-bottom:-4px}
+.fade{position:absolute;left:0;right:0;bottom:0;height:130px;background:linear-gradient(rgba(245,241,232,0),var(--washi) 55%);z-index:7}
+
+/* Daruma */
+.daru{position:absolute;filter:drop-shadow(0 10px 14px rgba(142,44,36,.2));z-index:2}
+.sun{position:absolute;border-radius:50%;background:var(--shu)}
+.bubble{position:absolute;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:8px 12px;font-size:12px;line-height:16px;box-shadow:0 6px 16px rgba(30,43,69,.1);z-index:4}
+.bubble .jp{font-family:var(--jp);font-weight:700;font-size:15px;display:block;color:var(--sumi)}
+.bubble small{color:var(--stone)}
+.bubble:after{content:"";position:absolute;width:12px;height:12px;background:var(--paper);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.bubble.br:after{right:22px;bottom:-7px;transform:rotate(45deg)}
+.bubble.bl:after{left:20px;bottom:-7px;transform:rotate(45deg)}
+.bubble.r:after{right:-7px;top:16px;transform:rotate(-45deg)}
+
+/* week strip */
+.week{display:flex;gap:6px}
+.day{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;font-weight:500}
+.day i{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--jp);font-weight:800;font-size:13px;font-style:normal}
+.day.done i{background:var(--shu);color:var(--paper)}
+.day.today i{border:2px dashed currentColor}
+.day.off i{border:1.5px solid currentColor;opacity:.35}
+
+/* ===== A: hero card ===== */
+.heroA{position:relative;height:208px;border-radius:26px;background:var(--ai);overflow:hidden;color:var(--washi);margin:14px 20px 0;box-shadow:0 14px 30px rgba(30,43,69,.25)}
+.heroA .info{position:absolute;left:20px;top:18px;z-index:3}
+.heroA .ov{font-size:11px;letter-spacing:.14em;color:var(--kin);font-weight:500;text-transform:uppercase}
+.streakA{display:flex;align-items:baseline;gap:8px;margin-top:4px}
+.streakA .num{font-weight:900;font-size:56px;line-height:58px}
+.streakA .lbl{font-size:14px;color:var(--mist)}
+.heroA .week{position:absolute;left:20px;bottom:18px;z-index:3;color:var(--mist);gap:5px}
+.heroA .day i{width:24px;height:24px;font-size:11px}
+.heroA .day.today i{color:var(--washi)}
+
+/* ===== B: horizon ===== */
+.headB{position:relative;background:var(--ai);color:var(--washi);border-radius:0 0 34px 34px;padding-bottom:22px;overflow:hidden}
+.headB .eyebrow{color:var(--kin)}
+.headB .title .en{color:var(--mist)}
+.headB .avatar{border-color:transparent}
+.goalB{display:flex;align-items:center;gap:14px;padding:16px 24px 0;position:relative;z-index:3}
+.ring{width:64px;height:64px;border-radius:50%;background:conic-gradient(var(--kin) 0 60%,rgba(245,241,232,.14) 60% 100%);display:flex;align-items:center;justify-content:center;flex:none}
+.ring b{width:50px;height:50px;border-radius:50%;background:var(--ai);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;line-height:16px}
+.ring b small{font-size:9px;font-weight:500;color:var(--mist)}
+.goalB .t{font-size:13px;color:var(--mist);line-height:19px;max-width:170px}
+.goalB .t b{display:block;color:var(--washi);font-size:15px}
+.pill{display:inline-flex;align-items:center;gap:5px;background:rgba(245,241,232,.12);border-radius:99px;padding:3px 10px;font-weight:700;font-size:13px;margin-top:6px}
+
+/* ===== C: minimal ===== */
+.greetC{position:relative;height:150px;margin:6px 20px 0}
+.weekC{padding:14px 16px;display:flex;align-items:center;justify-content:space-between}
+.weekC .s{display:flex;flex-direction:column}
+.weekC .s .num{font-weight:900;font-size:34px;line-height:36px}
+.weekC .s span{font-size:11px;color:var(--stone)}
+.weekC .week{color:var(--stone)}
+.weekC .day i{width:26px;height:26px;font-size:11px}
+
+/* system notes */
+.sys-h{font-family:var(--jp);font-weight:800;font-size:28px;margin:84px 0 4px}
+.sys-p{color:var(--stone);margin:0 0 20px;font-size:15px;max-width:980px;line-height:1.6}
+.tbl{border-collapse:collapse;background:var(--paper);border-radius:16px;overflow:hidden;font-size:13px;max-width:1100px}
+.tbl td,.tbl th{padding:10px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.5}
+.tbl th{background:var(--track);font-size:12px;letter-spacing:.04em}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <pattern id="shippo" width="32" height="32" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="#1E2B45" stroke-opacity=".05" stroke-width="1"><circle cx="16" cy="0" r="16"/><circle cx="0" cy="16" r="16"/><circle cx="32" cy="16" r="16"/><circle cx="16" cy="32" r="16"/></g>
+    </pattern>
+    <pattern id="shippoDark" width="32" height="32" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="#F5F1E8" stroke-opacity=".07" stroke-width="1"><circle cx="16" cy="0" r="16"/><circle cx="0" cy="16" r="16"/><circle cx="32" cy="16" r="16"/><circle cx="16" cy="32" r="16"/></g>
+    </pattern>
+    <symbol id="i-person" viewBox="0 0 24 24"><g fill="none" stroke="#1C1C1C" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></g></symbol>
+    <symbol id="i-daily" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="currentColor"/></g></symbol>
+    <symbol id="i-learn" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="6" y="7" width="12" height="14" rx="2"/><path d="M8 4h8"/></g></symbol>
+    <symbol id="i-dict" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h9M4 12h6M4 17h5"/><circle cx="16" cy="14" r="4"/><path d="M19 17l3 3"/></g></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h11a1 1 0 0 1 1 1v17l-6-3-6 3z"/></g></symbol>
+  </defs>
+</svg>
+
+<div class="board">
+<header>
+  <h1>毎日 Daily — header mới có Daru (bản nháp)</h1>
+  <p>Vấn đề hiện tại: khối Ai + mặt trời + "毎日 Daily" + thanh 3 bước là concept <b>trước</b> khi có Daruma, rồi thẻ streak có Daru lại nằm riêng bên dưới → hai nơi nói về streak, Daru lạc lõng. Ba hướng dưới đây gom <b>streak + Daru</b> thành phần mở đầu của Daily, tiêu đề "毎日 Daily" thống nhất với các tab khác (Learn / Notebook: chữ Mincho 40 trên nền Washi), phần dưới bám <code>PIVOT_PLAN.md</code> §5.1: Continue lesson · từ cần ôn · từ của ngày · Daily Reading. Tab bar mới giữ nguyên.</p>
+</header>
+
+<div class="row">
+
+<!-- ============ A ============ -->
+<div class="col">
+  <h3>A · Thẻ Daru buổi sáng <small>ĐỀ XUẤT</small></h3>
+  <div class="phone">
+    <svg class="shippo"><rect width="100%" height="100%" fill="url(#shippo)"/></svg>
+    <div class="scroll">
+      <div class="status"><span>9:41</span><span class="isl"></span><span class="sys"><span style="letter-spacing:1px;font-size:11px">●●●</span> <span class="bat"></span></span></div>
+      <div class="hrow">
+        <div><div class="eyebrow">Thursday 10 December</div><div class="title"><span class="jp">毎日</span><span class="en">Daily</span></div></div>
+        <div class="avatar"><svg><use href="#i-person"/></svg></div>
+      </div>
+      <div class="heroA">
+        <svg class="shippo"><rect width="100%" height="100%" fill="url(#shippoDark)"/></svg>
+        <div class="sun" style="width:170px;height:170px;right:-36px;top:-40px"></div>
+        <img class="daru" src="../../brand/mascot/poses/daruma-determined.png" style="height:132px;right:4px;bottom:-6px">
+        <div class="info">
+          <div class="ov">Streak</div>
+          <div class="streakA"><span class="num">12</span><span class="lbl">days 🔥</span></div>
+        </div>
+        <div class="week">
+          <div class="day done"><i>完</i>M</div><div class="day done"><i>完</i>T</div><div class="day done"><i>完</i>W</div>
+          <div class="day today"><i></i>T</div><div class="day off"><i></i>F</div><div class="day off"><i></i>S</div><div class="day off"><i></i>S</div>
+        </div>
+      </div>
+      <div class="content" style="margin-top:14px">
+        <div class="card continue">
+          <div class="k">家</div>
+          <div class="t"><div class="ov">N5 · UNIT 2 · LESSON 3</div><b>Family members</b><div class="bar"><i style="width:40%"></i></div></div>
+          <div class="play"></div>
+        </div>
+        <div class="duo">
+          <div class="card mini review"><div class="n">18</div><div class="l">words to review<br>~4 min</div></div>
+          <div class="card mini"><div class="w">木漏れ日</div><div class="l">Word of the day · N1</div></div>
+        </div>
+        <div class="sec">Daily reading <a>See all</a></div>
+        <div class="reads">
+          <div class="card read"><div class="thumb">朝</div><div><span class="lv">N5</span><b>朝ごはん</b><span>My breakfast · 6 sentences</span></div></div>
+          <div class="card read"><div class="thumb">駅</div><div><span class="lv">N5</span><b>駅まで</b><span>To the station</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="fade"></div>
+    <div class="tabbar">
+      <div class="tab on"><i><svg style="color:#FFFDF8"><use href="#i-daily"/></svg></i>Daily</div>
+      <div class="tab"><i><svg><use href="#i-learn"/></svg></i>Learn</div>
+      <div class="tab daru"><i><img src="../../brand/mascot/poses/daruma-front.png"></i>Daru</div>
+      <div class="tab"><i><svg><use href="#i-dict"/></svg></i>Dictionary</div>
+      <div class="tab"><i><svg><use href="#i-note"/></svg></i>Notebook</div>
+    </div>
+    <div class="home"></div>
+  </div>
+  <div class="note">
+    <b>Ý tưởng:</b> header về dạng Washi giống mọi tab; phần "nhân vật" của Daily là <b>một thẻ Ai lớn</b>: Daru đứng trước mặt trời Shu (như splash / app icon), số streak lớn (Zen Kaku Black) + dải 7 ngày con dấu 完.
+    <ul>
+      <li>Chưa học hôm nay → Daru <b>ngủ</b> (Lottie z z z), dòng nhắc "10 min keeps your streak"; xong → Daru <b>thức</b> (Lottie mắt/lông mày/sao).</li>
+      <li>Thay thế cả thanh 3 bước cũ lẫn thẻ streak riêng → chỉ 1 nơi nói về streak.</li>
+      <li>Dưới: Continue lesson (nút Shu) · 2 ô nhỏ (từ cần ôn / từ của ngày) · Daily Reading cuộn ngang.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============ B ============ -->
+<div class="col">
+  <h3>B · Daru mọc như mặt trời</h3>
+  <div class="phone">
+    <div class="scroll">
+      <div class="headB">
+        <svg class="shippo"><rect width="100%" height="100%" fill="url(#shippoDark)"/></svg>
+        <div class="sun" style="width:150px;height:150px;right:-40px;top:150px"></div>
+        <img class="daru" src="../../brand/mascot/poses/daruma-happy.png" style="height:112px;right:6px;top:176px">
+        <div class="status" style="color:#F5F1E8"><span>9:41</span><span class="isl"></span><span class="sys"><span style="letter-spacing:1px;font-size:11px">●●●</span> <span class="bat"></span></span></div>
+        <div class="hrow">
+          <div><div class="eyebrow">Thursday 10 December</div><div class="title"><span class="jp" style="font-size:42px">毎日</span><span class="en">Daily</span></div></div>
+          <div class="avatar"><svg><use href="#i-person"/></svg></div>
+        </div>
+        <div class="goalB">
+          <div class="ring"><b>6<small>/10 min</small></b></div>
+          <div class="t"><b>Today's goal</b>4 more minutes to earn today's seal<br><span class="pill">🔥 12 days</span></div>
+        </div>
+        <div class="bubble br" style="right:96px;top:118px"><span class="jp">あと少し！</span><small>Almost there.</small></div>
+        <div style="height:62px"></div>
+      </div>
+      <div class="content" style="margin-top:16px">
+        <div class="card continue">
+          <div class="k">家</div>
+          <div class="t"><div class="ov">N5 · UNIT 2 · LESSON 3</div><b>Family members</b><div class="bar"><i style="width:40%"></i></div></div>
+          <div class="play"></div>
+        </div>
+        <div class="duo">
+          <div class="card mini review"><div class="n">18</div><div class="l">words to review<br>~4 min</div></div>
+          <div class="card mini"><div class="w">木漏れ日</div><div class="l">Word of the day · N1</div></div>
+        </div>
+        <div class="sec">Daily reading <a>See all</a></div>
+        <div class="reads">
+          <div class="card read"><div class="thumb">朝</div><div><span class="lv">N5</span><b>朝ごはん</b><span>My breakfast · 6 sentences</span></div></div>
+          <div class="card read"><div class="thumb">駅</div><div><span class="lv">N5</span><b>駅まで</b><span>To the station</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="fade"></div>
+    <div class="tabbar">
+      <div class="tab on"><i><svg style="color:#FFFDF8"><use href="#i-daily"/></svg></i>Daily</div>
+      <div class="tab"><i><svg><use href="#i-learn"/></svg></i>Learn</div>
+      <div class="tab daru"><i><img src="../../brand/mascot/poses/daruma-front.png"></i>Daru</div>
+      <div class="tab"><i><svg><use href="#i-dict"/></svg></i>Dictionary</div>
+      <div class="tab"><i><svg><use href="#i-note"/></svg></i>Notebook</div>
+    </div>
+    <div class="home"></div>
+  </div>
+  <div class="note">
+    <b>Ý tưởng:</b> giữ khối Ai đặc trưng của Daily hiện tại, nhưng mặt trời Shu hạ xuống thành "đường chân trời" và <b>Daru đứng trong mặt trời</b> ở mép dưới header, nói 1 câu theo tiến độ.
+    <ul>
+      <li>Thanh 3 bước → <b>vòng mục tiêu ngày</b> (phút hoặc lesson — chốt §12 #4) + chip streak.</li>
+      <li>Gần với bản hiện tại nhất → sửa ít; nhưng header cao (~330pt), nội dung bị đẩy xuống.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============ C ============ -->
+<div class="col">
+  <h3>C · Tối giản, Daru chào</h3>
+  <div class="phone">
+    <svg class="shippo"><rect width="100%" height="100%" fill="url(#shippo)"/></svg>
+    <div class="scroll">
+      <div class="status"><span>9:41</span><span class="isl"></span><span class="sys"><span style="letter-spacing:1px;font-size:11px">●●●</span> <span class="bat"></span></span></div>
+      <div class="hrow">
+        <div><div class="eyebrow">Thursday 10 December</div><div class="title"><span class="jp">毎日</span><span class="en">Daily</span></div></div>
+        <div class="avatar"><svg><use href="#i-person"/></svg></div>
+      </div>
+      <div class="greetC">
+        <div class="sun" style="width:120px;height:120px;left:-6px;top:22px;background:var(--sunTint)"></div>
+        <img class="daru" src="../../brand/mascot/poses/daruma-normal.png" style="height:118px;left:8px;top:28px">
+        <div class="bubble bl" style="left:136px;top:26px;width:214px;padding:12px 14px;font-size:13px;line-height:18px">
+          <span class="jp">おはよう！</span>18 words are waiting, then Lesson 3 · Family.
+        </div>
+      </div>
+      <div class="content">
+        <div class="card weekC">
+          <div class="s"><span class="num">12 🔥</span><span>day streak</span></div>
+          <div class="week">
+            <div class="day done"><i>完</i>M</div><div class="day done"><i>完</i>T</div><div class="day done"><i>完</i>W</div>
+            <div class="day today" style="color:var(--shu)"><i></i>T</div><div class="day off"><i></i>F</div><div class="day off"><i></i>S</div><div class="day off"><i></i>S</div>
+          </div>
+        </div>
+        <div class="card continue">
+          <div class="k">家</div>
+          <div class="t"><div class="ov">N5 · UNIT 2 · LESSON 3</div><b>Family members</b><div class="bar"><i style="width:40%"></i></div></div>
+          <div class="play"></div>
+        </div>
+        <div class="duo">
+          <div class="card mini review"><div class="n">18</div><div class="l">words to review<br>~4 min</div></div>
+          <div class="card mini"><div class="w">木漏れ日</div><div class="l">Word of the day · N1</div></div>
+        </div>
+        <div class="sec">Daily reading <a>See all</a></div>
+        <div class="reads">
+          <div class="card read"><div class="thumb">朝</div><div><span class="lv">N5</span><b>朝ごはん</b><span>My breakfast · 6 sentences</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="fade"></div>
+    <div class="tabbar">
+      <div class="tab on"><i><svg style="color:#FFFDF8"><use href="#i-daily"/></svg></i>Daily</div>
+      <div class="tab"><i><svg><use href="#i-learn"/></svg></i>Learn</div>
+      <div class="tab daru"><i><img src="../../brand/mascot/poses/daruma-front.png"></i>Daru</div>
+      <div class="tab"><i><svg><use href="#i-dict"/></svg></i>Dictionary</div>
+      <div class="tab"><i><svg><use href="#i-note"/></svg></i>Notebook</div>
+    </div>
+    <div class="home"></div>
+  </div>
+  <div class="note">
+    <b>Ý tưởng:</b> không còn khối màu lớn; Daru nhỏ đứng cạnh mặt trời Sun tint, <b>bong bóng thoại là "lời chào + việc nên làm hôm nay"</b> (đổi theo trạng thái). Streak thành thẻ phẳng có dải 7 ngày.
+    <ul>
+      <li>Nhẹ, đồng bộ nhất với Learn / Notebook; nội dung lên cao.</li>
+      <li>Kém "điểm nhấn" thương hiệu hơn A; Daru nhỏ nên Lottie ngủ/thức khó thấy.</li>
+    </ul>
+  </div>
+</div>
+
+</div>
+
+<h2 class="sys-h">Trạng thái của Daru trên Daily (áp cho cả 3 hướng)</h2>
+<p class="sys-p">Một Daru duy nhất trên màn, biểu cảm theo tiến độ hôm nay. Thứ tự nội dung bám PIVOT_PLAN §5.1; phiên 3 bước cũ (Word → Write → Copy) bỏ khỏi header — "từ của ngày" thu lại thành ô nhỏ (câu hỏi mở §12 #1).</p>
+<table class="tbl">
+  <tr><th>Trạng thái</th><th>Daru</th><th>Câu nói (bong bóng / dòng nhắc)</th><th>Màu streak</th></tr>
+  <tr><td>Chưa học hôm nay, buổi sáng</td><td>normal / determined</td><td>おはよう！ · "Lesson 3 is next."</td><td>Số Sumi, ô hôm nay viền gạch</td></tr>
+  <tr><td>Chưa học, buổi tối (sắp mất chuỗi)</td><td>sleeping (Lottie z z z)</td><td>まだ？ · "10 minutes keeps your streak."</td><td>Lửa Stone</td></tr>
+  <tr><td>Đang học dở (đạt một phần mục tiêu)</td><td>determined</td><td>あと少し！ · "4 more minutes."</td><td>Vòng mục tiêu Kin</td></tr>
+  <tr><td>Đã đạt mục tiêu / giữ chuỗi</td><td>awake Lottie (mắt, lông mày, sao)</td><td>やった！ · "Streak kept. See you tomorrow."</td><td>Số + lửa Shu, ô hôm nay đóng dấu 完</td></tr>
+  <tr><td>Mất chuỗi hôm qua</td><td>sad</td><td>大丈夫 · "Start a new streak today."</td><td>Số 0, không trách móc</td></tr>
+</table>
+</div>
+</body>
+</html>

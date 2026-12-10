@@ -9,6 +9,8 @@ extension ScreenFactory {
                 phrases: container.phrases,
                 sessions: container.sessions,
                 learn: container.learn,
+                reviews: container.reviews,
+                readings: container.readings,
                 settings: container.settings,
                 router: container.router,
                 now: container.clock.now))

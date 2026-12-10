@@ -59,26 +59,53 @@ struct DarumaSpeechBubble: View {
     let japanese: String
     let english: LocalizedStringResource?
     let tail: Tail
+    /// `true` → dòng tiếng Anh xuống dòng theo bề rộng được cấp (vd. lời chào ở Daily); `false` → ôm vừa chữ.
+    let wraps: Bool
+    /// Hiệu ứng gõ chữ: số ký tự đã hiện (câu Nhật trước, rồi dòng tiếng Anh). `nil` → hiện hết.
+    /// Bong bóng luôn đo theo câu đầy đủ (ký tự chưa gõ trong suốt) nên khung không đổi cỡ khi chữ chạy.
+    let typedCount: Int?
 
-    init(_ japanese: String, english: LocalizedStringResource? = nil, tail: Tail = .bottomLeading) {
+    init(
+        _ japanese: String, english: LocalizedStringResource? = nil, tail: Tail = .bottomLeading, wraps: Bool = false,
+        typedCount: Int? = nil
+    ) {
         self.japanese = japanese
         self.english = english
         self.tail = tail
+        self.wraps = wraps
+        self.typedCount = typedCount
+    }
+
+    /// Tổng số ký tự cần gõ (câu Nhật + dòng dịch đã bản địa hoá).
+    static func typingLength(japanese: String, english: LocalizedStringResource?) -> Int {
+        japanese.count + (english.map { String(localized: $0).count } ?? 0)
     }
 
     var body: some View {
         let shape = SpeechBubbleShape(tail: tail, tailLength: Metrics.tailLength, cornerRadius: Radius.md)
         VStack(alignment: .leading, spacing: Spacing.xxxs) {
-            Text(verbatim: japanese)
-                .shoTextStyle(.jpSpeech)
-                .foregroundStyle(Color.sho.textPrimary)
-            if let english {
-                Text(english)
-                    .shoTextStyle(.uiCaption)
-                    .foregroundStyle(Color.sho.textSecondary)
+            if let typedCount {
+                Text(Self.typed(japanese, visible: typedCount))
+                    .shoTextStyle(.jpSpeech)
+                    .foregroundStyle(Color.sho.textPrimary)
+                if let english {
+                    Text(Self.typed(String(localized: english), visible: typedCount - japanese.count))
+                        .shoTextStyle(.uiCaption)
+                        .foregroundStyle(Color.sho.textSecondary)
+                }
+            } else {
+                Text(verbatim: japanese)
+                    .shoTextStyle(.jpSpeech)
+                    .foregroundStyle(Color.sho.textPrimary)
+                if let english {
+                    Text(english)
+                        .shoTextStyle(.uiCaption)
+                        .foregroundStyle(Color.sho.textSecondary)
+                }
             }
         }
-        .fixedSize()
+        .frame(maxWidth: wraps ? .infinity : nil, alignment: .leading)
+        .fixedSize(horizontal: !wraps, vertical: true)
         .padding(.horizontal, Spacing.mdMinus)
         .padding(.vertical, Spacing.smMinus)
         .padding(tail == .leading ? .leading : .bottom, Metrics.tailLength)
@@ -88,6 +115,16 @@ struct DarumaSpeechBubble: View {
         }
         .shoShadow(.raised)
         .accessibilityElement(children: .combine)
+    }
+
+    /// Ký tự từ `visible` trở đi trong suốt (vẫn chiếm chỗ) → chữ "được gõ" mà dòng không nhảy.
+    private static func typed(_ text: String, visible: Int) -> AttributedString {
+        var attributed = AttributedString(text)
+        let shown = max(0, min(visible, text.count))
+        guard shown < text.count else { return attributed }
+        let start = attributed.index(attributed.startIndex, offsetByCharacters: shown)
+        attributed[start..<attributed.endIndex].foregroundColor = .clear
+        return attributed
     }
 
     private enum Metrics {

@@ -21,7 +21,9 @@ struct SessionFlowViewModelTests {
     private func dailyViewModel() -> DailyViewModel {
         DailyViewModel(
             words: container.words, phrases: container.phrases,
-            sessions: container.sessions, learn: container.learn, settings: container.settings, router: router)
+            sessions: container.sessions, learn: container.learn, reviews: container.reviews,
+            readings: container.readings, settings: container.settings,
+            router: router)
     }
 
     @Test func dailyWordCardOpensWordInDailyStack() async throws {
@@ -41,13 +43,51 @@ struct SessionFlowViewModelTests {
         #expect(router.path(for: .daily).wrappedValue == [.phrase(id: phraseId)])
     }
 
-    @Test func dailyCardsStayHiddenUntilTheirStepStarts() async throws {
-        // Đưa bước Copy về "chưa làm": thẻ câu úp; New word đã xong → thẻ từ mở sẵn
-        // (khi tạm tắt tự mở — `autoRevealsStartedSteps = false` — cả hai thẻ đều úp).
+    @Test func dailyReviewTilePushesReviewInDailyStack() async throws {
+        let viewModel = dailyViewModel()
+        await viewModel.load()
+        viewModel.openReview()
+        #expect(router.selectedTab == .daily)
+        #expect(router.path(for: .daily).wrappedValue == [.review])
+    }
+
+    @Test func dailyStreakPreviewWakesDaruAndSealsToday() async throws {
+        let viewModel = dailyViewModel()
+        await viewModel.load()
+        let wasKept = viewModel.isStreakKept
+        let days = viewModel.streakDays
+        #expect(viewModel.week.count == 7)
+        #expect(viewModel.week.filter(\.isToday).count == 1)
+        viewModel.toggleStreakKeptPreview()
+        #expect(viewModel.isStreakKept)
+        #expect(viewModel.week.first(where: \.isToday)?.isSealed == true)
+        #expect(viewModel.streakDays == (wasKept ? days : days + 1))
+        #expect(viewModel.greeting.japanese == "やった！")
+    }
+
+    @Test func dailyLoadsThreeMockReadings() async throws {
+        let viewModel = dailyViewModel()
+        await viewModel.load()
+        guard case .loaded(let content) = viewModel.state else {
+            Issue.record("Daily did not load")
+            return
+        }
+        #expect(content.readings.count == 3)
+        #expect(content.readings.allSatisfy { !$0.subtitle.isEmpty })
+    }
+
+    @Test func dailyTimeGreetingFollowsHour() {
+        #expect(DailyViewModel.timeGreeting(hour: 7) == "おはよう！")
+        #expect(DailyViewModel.timeGreeting(hour: 14) == "こんにちは！")
+        #expect(DailyViewModel.timeGreeting(hour: 21) == "こんばんは！")
+        #expect(DailyViewModel.timeGreeting(hour: 2) == "こんばんは！")
+    }
+
+    @Test func dailyPhraseCardStaysHiddenUntilTapped() async throws {
+        // Đưa bước Copy về "chưa làm": thẻ câu úp cho tới khi chạm lật.
         try await container.sessions.updateStep(.copy, status: .notStarted, progress: nil, on: .now)
         let viewModel = dailyViewModel()
         await viewModel.load()
-        #expect(viewModel.isWordRevealed == DailyViewModel.autoRevealsStartedSteps)
         #expect(!viewModel.isPhraseRevealed)
         viewModel.revealPhrase()
         #expect(viewModel.isPhraseRevealed)

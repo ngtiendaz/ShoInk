@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// 1 · Daily (Main.dc.html, trước gọi Today) — header Ai "毎日 Daily" + dòng phiên/streak (🔥 N) + tiến độ phiên 3 bước,
-/// thẻ streak (Daru ngủ, 2026-12-10), thẻ từ + thẻ câu (thẻ mù: chạm lật, chạm lần nữa để mở), mục "Recent" (bộ Learn học gần đây; ẩn khi chưa có).
-/// (2026-12-06: bỏ hàng Review — ôn ở Notebook; bỏ lịch con dấu; bỏ nút Continue — vào bước qua 2 thẻ.)
+/// 1 · Daily — phương án C (`DailyDaruma.html`, chốt 2026-12-10): header Washi "毎日 Daily" (avatar Me nổi ở MainTabView),
+/// Daru chào (ngủ / thức theo streak hôm nay) + bong bóng, thẻ streak 7 ngày, "Continue" bộ từ gần nhất,
+/// 2 ô: từ cần ôn · từ của ngày, thẻ câu của ngày, cuối cùng mục Daily reading.
+/// Mọi chạm push trong stack Daily.
 struct DailyView: View {
     @State private var viewModel: DailyViewModel
 
@@ -28,29 +29,37 @@ struct DailyView: View {
 
     private func loaded(_ content: DailyViewModel.Content) -> some View {
         ScrollView {
-            VStack(spacing: 0) {
-                header(content)
+            VStack(alignment: .leading, spacing: Spacing.sm) {
+                BrandHeader(
+                    japanese: "毎日",
+                    title: "Daily",
+                    eyebrow: content.date.formatted(.dateTime.weekday(.wide).month(.wide).day()),
+                    style: .plain)
                 VStack(spacing: Spacing.sm) {
-                    // TẠM (demo): chạm thẻ → giữ chuỗi hôm nay (+1 ngày nếu chưa có), Daru thức dậy.
-                    let isKept = content.isStreakActiveToday || viewModel.isStreakKeptPreview
-                    StreakCard(
-                        days: content.streak + (viewModel.isStreakKeptPreview && !content.isStreakActiveToday ? 1 : 0),
-                        isActiveToday: isKept
+                    let greeting = viewModel.greeting
+                    DarumaGreeting(
+                        japanese: greeting.japanese, message: greeting.message, isAwake: viewModel.isStreakKept,
+                        isActive: viewModel.isCurrentTab
                     ) {
+                        // TẠM (demo): chạm Daru → giữ chuỗi hôm nay (+1 ngày nếu chưa có), Daru thức dậy.
                         withAnimation(.spring(response: 0.45, dampingFraction: 0.8)) {
                             viewModel.toggleStreakKeptPreview()
                         }
                     }
-                    WordOfTheDayCard(
-                        written: content.word.written,
-                        reading: content.word.reading,
-                        level: content.word.jlpt.label,
-                        meaning: content.wordMeaning,
-                        characterCount: content.characterCount,
-                        strokeTotal: content.strokeTotal,
-                        isRevealed: viewModel.isWordRevealed,
-                        onReveal: { withAnimation(Self.flip) { viewModel.revealWord() } },
-                        onLearn: viewModel.learnWord)
+                    StreakWeekCard(days: viewModel.streakDays, isActiveToday: viewModel.isStreakKept, week: viewModel.week)
+                    if let deck = content.recent.first {
+                        ContinueDeckCard(
+                            japanese: deck.japanese, title: deck.title, level: deck.level,
+                            knownCount: deck.item.knownCount, wordCount: deck.item.wordCount,
+                            progress: deck.item.progress
+                        ) {
+                            viewModel.openDeck(deck)
+                        }
+                    }
+                    HStack(spacing: Spacing.sm) {
+                        reviewTile(content)
+                        wordTile(content)
+                    }
                     PhraseOfTheDayCard(
                         text: content.phrase.text,
                         meaning: content.phraseMeaning,
@@ -60,54 +69,70 @@ struct DailyView: View {
                         isRevealed: viewModel.isPhraseRevealed,
                         onReveal: { withAnimation(Self.flip) { viewModel.revealPhrase() } },
                         onCopy: viewModel.copyPhrase)
-                    if !content.recent.isEmpty {
-                        recent(content.recent)
-                            .padding(.top, Spacing.md)
+                    if !content.readings.isEmpty {
+                        readings(content.readings)
                     }
                 }
                 .padding(.horizontal, Spacing.screen)
-                .padding(.top, Spacing.lg)
             }
             .padding(.bottom, ShoSize.tabBarContentInset)
         }
         .scrollIndicators(.hidden)
-        .shoRefreshable(tone: .onBrand) { await viewModel.load() }
-        .readsScreenSafeArea()
+        .shoRefreshable { await viewModel.load() }
+    }
+
+    /// Mục "Daily reading": cuộn ngang tràn mép màn, thẻ đầu thẳng lề nội dung.
+    private func readings(_ readings: [DailyViewModel.Reading]) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            SectionHeader("Daily reading")
+            ScrollView(.horizontal) {
+                HStack(spacing: Spacing.sm) {
+                    ForEach(readings) { reading in
+                        DailyReadingCard(
+                            title: reading.title, glyph: reading.glyph, level: reading.level,
+                            subtitle: reading.subtitle, sentenceCount: reading.sentenceCount)
+                    }
+                }
+            }
+            .scrollIndicators(.hidden)
+            // Không cắt nội dung theo khung ScrollView: bóng của thẻ tràn ra tự nhiên, không lộ dải nền chữ nhật.
+            .scrollClipDisabled()
+            .contentMargins(.horizontal, Spacing.screen, for: .scrollContent)
+            .padding(.horizontal, -Spacing.screen)
+        }
+        .padding(.top, Spacing.xs)
     }
 
     /// Lật thẻ mù.
     private static let flip = Animation.spring(response: 0.6, dampingFraction: 0.8)
 
-    private func recent(_ decks: [DailyViewModel.RecentDeck]) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
-            SectionHeader("Recent")
-            ForEach(decks) { deck in
-                RecentDeckRow(
-                    japanese: deck.japanese, title: deck.title, level: deck.level,
-                    knownCount: deck.item.knownCount, wordCount: deck.item.wordCount, progress: deck.item.progress
-                ) {
-                    viewModel.openDeck(deck)
-                }
-            }
+    private func reviewTile(_ content: DailyViewModel.Content) -> some View {
+        let due = content.reviewDueCount
+        return DailyTile(
+            caption: due > 0 ? "words to review" : "Nothing to review",
+            detail: due > 0 ? Text("~\(viewModel.reviewMinutes) min") : Text("You're all caught up"),
+            hint: "Opens review",
+            action: viewModel.openReview
+        ) {
+            Text(due, format: .number)
+                .shoTextStyle(.numberDisplay)
+                .monospacedDigit()
+                .foregroundStyle(due > 0 ? Color.sho.textAccent : Color.sho.textMuted)
         }
     }
 
-    private func header(_ content: DailyViewModel.Content) -> some View {
-        BrandHeader(
-            japanese: "毎日",
-            title: "Daily",
-            eyebrow: content.date.formatted(.dateTime.weekday(.wide).month(.wide).day()),
-            style: .brand
+    private func wordTile(_ content: DailyViewModel.Content) -> some View {
+        DailyTile(
+            caption: "Word of the day · \(content.word.jlpt.label)",
+            detail: Text(verbatim: content.wordMeaning),
+            hint: "Opens the word",
+            action: viewModel.learnWord
         ) {
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                HStack(spacing: Spacing.xs) {
-                    Text("Daily session · \(content.sessionMinutes) min")
-                        .foregroundStyle(Color.sho.textOnBrandSecondary)
-                    StreakBadge(days: content.streak, isActiveToday: content.isStreakActiveToday)
-                }
-                .shoTextStyle(.uiCaption)
-                SessionProgress(titles: ["New word", "Write", "Copy"], states: content.stepStates)
-            }
+            Text(verbatim: content.word.written)
+                .shoTextStyle(.jpTitle)
+                .foregroundStyle(Color.sho.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
         }
     }
 }
