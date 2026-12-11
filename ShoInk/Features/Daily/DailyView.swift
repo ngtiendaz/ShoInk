@@ -108,7 +108,7 @@ struct DailyView: View {
 
     private func reviewTile(_ content: DailyViewModel.Content) -> some View {
         let due = content.reviewDueCount
-        return DailyTile(
+        return StatTile(
             caption: due > 0 ? "words to review" : "Nothing to review",
             detail: due > 0 ? Text("~\(viewModel.reviewMinutes) min") : Text("You're all caught up"),
             hint: "Opens review",
@@ -122,7 +122,7 @@ struct DailyView: View {
     }
 
     private func wordTile(_ content: DailyViewModel.Content) -> some View {
-        DailyTile(
+        StatTile(
             caption: "Word of the day · \(content.word.jlpt.label)",
             detail: Text(verbatim: content.wordMeaning),
             hint: "Opens the word",

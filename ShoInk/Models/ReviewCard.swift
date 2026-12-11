@@ -23,6 +23,8 @@ struct ReviewCard: Identifiable, Hashable, Sendable {
     var lastRating: ReviewRating?
     /// 0…1
     var lastStrokeAccuracy: Double?
+    /// Số lần quên (bấm Again). Từ chưa thuộc có `lapses ≥ WordMasteryRules.trickyLapses` → nhóm "Tricky" ở Notebook.
+    var lapses: Int = 0
 
     /// Khoảng ôn từ ngưỡng này trở lên → coi là "đã thuộc" (Notebook › Known), dưới ngưỡng → "đang học".
     static let knownIntervalDays = 21

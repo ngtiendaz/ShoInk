@@ -22,6 +22,7 @@ Tên token SwiftUI gợi ý: `Color.sho.<camelCase>` (đã đặt sẵn trong co
 | muted | `#8C8579` | Disabled / chữ lớn mờ (không dùng cho chữ nhỏ — tương phản thấp) |
 | ai | `#1E2B45` | Thương hiệu: header, trạng thái chọn |
 | aiTint | `#E7EAF1` | Chip cấp độ, ghi chú |
+| aiSoft | `#8E98B0` | Nhóm "Learning" trên thanh chồng Notebook (2026-12-11) |
 | mist | `#C9CCD6` | Chữ phụ trên nền Ai |
 | shu | `#B23A30` | Nhấn: con dấu, nút Next, gợi ý nét |
 | shuDeep | `#8E2C24` | Chữ đỏ trên nền tint, destructive |
@@ -36,9 +37,10 @@ Tên token SwiftUI gợi ý: `Color.sho.<camelCase>` (đã đặt sẵn trong co
 
 ### Semantic (alias về primitives)
 - `bg/` app=washi · surface=paper · surfaceWarm=paperWarm · brand=ai · accent=shu · inverse=sumi · track · brandTint=aiTint · accentTint=shuTint · sunTint · inactive=lineStrong
-- `text/` primary=sumi · secondary=stone · muted · soft=inkSoft · onBrand=washi · onBrandSecondary=mist · gold=kin · brand=ai · accent=shu · accentDeep=shuDeep · onAccent=paper
+- `text/` primary=sumi · secondary=stone · muted · soft=inkSoft · onBrand=washi · onBrandSecondary=mist · gold=kin · brand=ai · accent=shu · accentDeep=shuDeep · onAccent=paper · watermark=lineStrong (chữ Nhật mờ góc ô)
 - `border/` default=line · subtle=lineStrong · divider · strong=sumi · brand=ai · gold=kin · accent=shu · onBrand=washi
 - `icon/` primary=sumi · secondary=stone · onBrand=washi · accent=shu
+- `data/` known=ai · learning=aiSoft · tricky=shu · savedOnly=lineStrong (mức nhớ của từ — Notebook, 2026-12-11)
 - `motif/` sun=shu · sunOnBrand=shuLight · patternLight=ai (7%) · patternDark=washi (7%)
 
 ## Typography
@@ -176,7 +178,7 @@ Line icon 24, nét 1.8, đầu bo tròn (Figma: trang Assets, 19 icon). Trong co
   - **Daruma Greeting**: Daru Lottie 160×120 (ngủ khi chưa giữ chuỗi / thức khi đã giữ) trước mặt trời Sun tint 112, bong bóng `DarumaSpeechBubble(wraps: true)` đuôi trái — câu Nhật theo giờ (おはよう／こんにちは／こんばんは, やった！ khi đã giữ) + một dòng việc nên làm. Mỗi lần màn / tab Daily hiện ra: khung bong bóng **bật ra** từ phía Daru (scale 0.6→1 + mờ, spring 0.38/0.62, sau 150ms), chờ 320ms rồi lời nói **gõ từng chữ** (Nhật 60ms/chữ, Anh 18ms/chữ); khung đã đủ cỡ (`DarumaSpeechBubble(typedCount:)` — ký tự chưa gõ trong suốt). Reduce Motion → hiện hết.
   - **Streak Week Card** (padding 12): lửa 34 (Shu / Stone) bên trái + số ngày Number/Display bên phải, "day streak" UI/Caption sát dưới (spacing −6), khối căn giữa, đệm ngang 8; phải = tuần lịch S M T W T F S (luôn bắt đầu Chủ nhật), 7 ô tròn 26: ngày đã xong = tròn Shu chữ 完 Paper, hôm nay viền gạch Shu 1.5, ngày khác viền Strong 1.
   - **Continue Deck Card**: ô chữ Nhật 52 nền Ai tint + overline "Continue · N5 · x / y known" + tên bộ + `ShoProgressBar`, nút tròn Shu ▶ 44.
-  - **Daily Tile** (2 ô/hàng, phần trên cao 44 + 2 dòng chú thích 1 dòng, cắt "…"): số từ cần ôn (Number/Display Shu) · từ của ngày (JP/Title).
+  - **Stat Tile** (`StatTile`, trước là Daily Tile — chuyển vào DesignSystem 2026-12-11 vì Notebook dùng chung): 2 ô/hàng, phần trên cao 44 + 2 dòng chú thích 1 dòng, cắt "…"; tuỳ chọn `marker` (chấm vuông 8 bo 2 trước caption), `glyph` (chữ Nhật JP/Caption heavy màu watermark góc trên phải), `action` (không có → chỉ hiển thị). Daily: số từ cần ôn (Number/Display Shu) · từ của ngày (JP/Title).
   - **Daily Reading Card** (mục "Daily reading", cuộn ngang tràn mép, thẻ rộng 260): ô chữ đại diện 64 nền Sun tint chữ Shu deep JP/Title, chip cấp, tiêu đề JP/Sentence small, "My breakfast · 6 sentences" UI/Caption. TẠM 3 bài mock (`MockReadingRepository`), chưa có màn đọc.
   - Icon `streak` = `flame`.
 - **Mascot Empty State** (`MascotEmptyState`): bong bóng thoại + Daruma 150 + tiêu đề UI/Headline + mô tả UI/Body, căn giữa — tab tạm, danh sách trống, không có kết quả.
@@ -188,9 +190,13 @@ Line icon 24, nét 1.8, đầu bo tròn (Figma: trang Assets, 19 icon). Trong co
 - Cả hai đã gắn vào `Assets.xcassets/AppIcon.appiconset` (Any = sáng, Dark = tối). Tất cả nằm trong `docs/brand/logo/`.
 - Figma component `Logo` vẫn có 3 kiểu (App Icon tối, On Light, Mono); "On Light" là logo chính.
 
-### Notebook (kiểu D, `design/screens/NotebookShelf.html`, chốt 2026-12-10)
-- Bỏ ô tra từ (tra ở tab Dictionary).
-- **Notebook Stat Tile** (grid 2×2, khoảng cách 10): số Number/Display + nhãn UI/Caption, chữ Nhật JP/Caption đậm trong ô 30 bo `Radius.xs` (語 字 句 復). `.surface` Paper viền mảnh · `.selected` nền Ai (mục đang xem) · `.accent` nền Shu (ô "to review" khi có thẻ đến hạn → Review).
+### Notebook (dashboard, `design/screens/NotebookDashboard.html`, phương án B chốt 2026-12-11 — thay kiểu D)
+- Thứ tự: header `.plain` "手帳 Notebook" (không eyebrow) → **thẻ tổng quan** → **hàng 4 ô mức nhớ** → kệ "My notebooks" → **By topic** → **By JLPT level**. Bỏ grid words/characters/phrases, danh sách All words, ô "to review" (ôn tập mở từ Daily), Phrases, Characters. Chủ đề + JLPT nằm ở Notebook vì Learn chuyển sang lộ trình (Chương → Bài).
+- **Thẻ tổng quan**: `ShoCard` padding 16 — tổng số từ Number/Display + "words" UI/Caption Stone, phải "+N this week" (thẻ thêm trong 7 ngày, ẩn khi 0); dưới là **Stacked Bar**.
+- **Stacked Bar** (`ShoStackedBar`): capsule cao 8 nền Track, các đoạn cách nhau 2, đoạn 0 bị bỏ; màu `data/`; ẩn VoiceOver.
+- **Mastery Count Tile** (`Features/Notebook/Components/MasteryCountTile`): 4 ô một hàng, khoảng cách 8, cao tối thiểu 66, bo 18, padding 10, Paper viền Line + bóng Raised — số UI/Headline (Tricky > 0 → Shu) + chấm vuông 8 màu `data/` + nhãn UI/Caption (Known · Learning · Tricky · Saved). **Chỉ để xem.** Phân nhóm: `Logic/WordMastery` — Known = khoảng ôn ≥ 21 ngày; Tricky = chưa thuộc và `lapses` ≥ 3; còn lại Learning; Saved = từ trong sổ chưa có thẻ ôn (TẠM luôn 0 — sổ chưa lưu danh sách từ).
+- **Topic Card** (mục "By topic", cuộn ngang tràn mép như Daily reading, khoảng cách 12): thẻ rộng 240 padding 12 — ô chữ đầu vuông 72 (= chiều cao cột chữ, thanh tiến độ thẳng cạnh dưới ô) nền Sun tint chữ Shu deep JP/Title, tên Nhật JP/Sentence small, tên Anh UI/Caption, "N words · x / y known" UI/Caption Muted, `ShoProgressBar`. Chạm → màn bộ từ (push trong stack Notebook). Nguồn: Learn decks (mock 4 bộ); "known" theo `WordMastery`. Nhãn mục có "See all ›" → màn **All topics** (`Route.topics`): TopBar back + "語彙 By topic", danh sách dọc TopicCard giãn hết chiều ngang (`fillsWidth`), khoảng cách 12.
+- **Level Card** (mục "By JLPT level", **danh sách dọc cố định** N5 → N1, khoảng cách 8 — không cuộn ngang): thẻ ngang giãn hết chiều ngang, bo 22, padding 12 — trái ô mã cấp 52 bo 12 (JP/Title Ai trên Ai tint), phải "x / y known" UI/Caption + `ShoProgressBar` (đã thuộc / số từ của cấp trong kho từ). Cấp đang học (cấp thấp nhất còn từ chưa thuộc, `WordMasteryRules.learningLevel`): nền Ai, ô mã cấp Washi 12% chữ Washi, chữ phụ Mist, thanh `.onBrand` (Kin). Cấp khó hơn cấp đang học: ổ khoá `lock.fill` 16 Muted bên phải, mã cấp Muted. Chỉ để xem.
 - **Leather Notebook Cover** (124×156 ~4:5): màu da `leatherIndigo/Ochre/Moss/Charcoal` + vân `leather-grain` (texture xám tile, nhân `multiply`), sáng góc trên trái / tối góc dưới phải, gáy tối nhẹ, chỉ may gạch 3/2 Paper 24% cách mép 5, mép giấy lộ phải 3pt; dây chun 7pt màu `…Strap` cách mép phải 16; đai giấy Paper cao 40 cách đáy 22: 4 vạch 3×18 (strap · Shu · da · Ai) + tên **UI/Cover Label** (Gothic Bold 10) + tên Nhật **JP/Cover Label** (Mincho 9, chỉ khi người dùng đặt), dài thì "…"; bỏ logo 書 (2026-12-10). Bóng `.floating`. Tham số `scale` (lưới 1.3, sheet 1.2).
 - **Notebook Shelf Item**: bìa + dưới bìa tên sổ UI/Body strong + "48 words" UI/Caption, rộng bằng bìa, 1 dòng "…".
 - **New Notebook Tile**: cùng cỡ bìa, viền gạch 5/4 `borderStrong` 1.5, nút + tròn 36.

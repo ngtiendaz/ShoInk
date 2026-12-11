@@ -70,61 +70,9 @@ struct ContinueDeckCard: View {
     }
 }
 
-/// Daily › ô vuông nhỏ (2 ô một hàng): phần trên tuỳ ý (số / chữ Nhật), 2 dòng chú thích dưới. Chạm → `action`.
-struct DailyTile<Top: View>: View {
-    let caption: LocalizedStringResource
-    let detail: Text?
-    let hint: LocalizedStringKey
-    let action: () -> Void
-    @ViewBuilder let top: () -> Top
-
-    var body: some View {
-        Button(action: action) {
-            ShoCard(padding: Spacing.mdMinus) {
-                // Phần trên cao cố định → 2 ô cạnh nhau luôn bằng nhau, chú thích thẳng hàng, không tràn thẻ.
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    top()
-                        .frame(height: DailyTileMetrics.topHeight, alignment: .leading)
-                    VStack(alignment: .leading, spacing: Spacing.xxxs) {
-                        Text(caption)
-                            .shoTextStyle(.uiCaption)
-                            .foregroundStyle(Color.sho.textSecondary)
-                        (detail ?? Text(verbatim: " "))
-                            .shoTextStyle(.uiCaption)
-                            .foregroundStyle(Color.sho.textMuted)
-                    }
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-        .buttonStyle(ShoPressableButtonStyle())
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityHint(Text(hint))
-    }
-}
-
-/// Tách khỏi `DailyTile` vì kiểu generic không chứa được static stored property.
-private enum DailyTileMetrics {
-    /// Bằng line height của Number/Display (44).
-    static let topHeight: CGFloat = 44
-}
-
 #Preview {
-    VStack(spacing: Spacing.sm) {
-        ContinueDeckCard(
-            japanese: "家族", title: "Family members", level: "N5", knownCount: 2, wordCount: 5, progress: 0.4) {}
-        HStack(spacing: Spacing.sm) {
-            DailyTile(caption: "words to review", detail: Text("~4 min"), hint: "Opens review", action: {}) {
-                Text(verbatim: "18").shoTextStyle(.numberDisplay).foregroundStyle(Color.sho.textAccent)
-            }
-            DailyTile(caption: "Word of the day · N1", detail: nil, hint: "Opens the word", action: {}) {
-                Text(verbatim: "木漏れ日").shoTextStyle(.jpTitle).foregroundStyle(Color.sho.textPrimary)
-            }
-        }
-    }
+    ContinueDeckCard(
+        japanese: "家族", title: "Family members", level: "N5", knownCount: 2, wordCount: 5, progress: 0.4) {}
     .padding(Spacing.screen)
     .shoScreenBackground()
 }

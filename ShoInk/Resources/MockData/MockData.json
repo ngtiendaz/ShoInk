@@ -2344,6 +2344,7 @@
         "dueAt": "2026-11-30T00:00:00Z",
         "lastReviewedAt": "2026-11-28T20:15:00Z",
         "lastRating": "hard",
+        "lapses": 1,
         "lastStrokeAccuracy": 0.76
       },
       {
@@ -2370,6 +2371,7 @@
         "dueAt": "2026-12-01T00:00:00Z",
         "lastReviewedAt": "2026-11-27T20:15:00Z",
         "lastRating": "again",
+        "lapses": 5,
         "lastStrokeAccuracy": 0.88
       },
       {
@@ -2396,6 +2398,7 @@
         "dueAt": "2026-12-01T00:00:00Z",
         "lastReviewedAt": "2026-11-29T20:15:00Z",
         "lastRating": "hard",
+        "lapses": 1,
         "lastStrokeAccuracy": 0.7
       },
       {
@@ -2422,6 +2425,7 @@
         "dueAt": "2026-12-01T00:00:00Z",
         "lastReviewedAt": "2026-11-27T20:15:00Z",
         "lastRating": "again",
+        "lapses": 4,
         "lastStrokeAccuracy": 0.82
       },
       {
@@ -2448,6 +2452,7 @@
         "dueAt": "2026-12-01T00:00:00Z",
         "lastReviewedAt": "2026-11-29T20:15:00Z",
         "lastRating": "hard",
+        "lapses": 2,
         "lastStrokeAccuracy": 0.94
       },
       {
@@ -2474,6 +2479,7 @@
         "dueAt": "2026-12-01T00:00:00Z",
         "lastReviewedAt": "2026-11-27T20:15:00Z",
         "lastRating": "again",
+        "lapses": 3,
         "lastStrokeAccuracy": 0.76
       },
       {

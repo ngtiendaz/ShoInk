@@ -1,44 +1,42 @@
 import Foundation
 import Observation
 
-/// 5 · Notebook — tra từ (gõ tiếng Anh → từ tiếng Nhật) và ba mục chọn bằng thẻ số liệu:
-/// từ đã lưu (mọi từ, chip learning/known), ký tự đã gặp, câu đã chép.
-/// Chạm từ / ký tự → bottom sheet chi tiết; chạm câu → màn chép câu. Lịch con dấu đã chuyển sang Daily (2026-12-04).
-/// Ôn tập (Review) mở từ đây — `reviewNow`.
+/// 5 · Notebook — dashboard mức nhớ (`design/screens/NotebookDashboard.html`, phương án B chốt 2026-12-11):
+/// tổng số từ + thanh chồng, hàng 4 ô Known · Learning · Tricky · Saved (chỉ để xem), kệ "My notebooks",
+/// "By topic" (bộ từ theo chủ đề, cuộn ngang) và "By JLPT level" (N5 → N1, cuộn ngang).
+/// Phân nhóm theo `WordMasteryRules` (một định nghĩa dùng chung).
 @Observable
 @MainActor
 final class NotebookViewModel {
-    enum Section: Hashable, CaseIterable {
-        case words, characters, phrases
+    /// Một bộ từ theo chủ đề (Learn deck) — "x / y known" theo `WordMasteryRules`.
+    struct TopicItem: Identifiable, Hashable {
+        let id: Deck.ID
+        /// Tên Nhật (自然) — dữ liệu, không dịch.
+        let japanese: String
+        let title: String
+        let wordCount: Int
+        let knownCount: Int
     }
 
-    struct CharacterItem: Identifiable, Hashable {
-        var id: String { character }
-        let character: String
-        /// Nghĩa ngắn ("tree", "kana").
-        let meaning: String
-        let strokeCount: Int
-        /// Từ mới nhất có chứa ký tự này — mở khi chạm vào ô.
-        let wordId: Word.ID
-    }
-
-    struct PhraseItem: Identifiable {
-        let id: Phrase.ID
-        let text: String
-        let reading: String
-        let meaning: String
-        let kind: LocalizedStringResource
+    /// Một cấp JLPT: số từ của cấp trong kho từ + số đã thuộc.
+    struct LevelItem: Identifiable, Hashable {
+        var id: JLPTLevel { level }
+        let level: JLPTLevel
+        let wordCount: Int
+        let knownCount: Int
+        /// Cấp đang học theo lộ trình (`WordMasteryRules.learningLevel`).
+        let isCurrent: Bool
+        /// Khó hơn cấp hiện tại → hiện ổ khoá (chưa mở).
+        let isLocked: Bool
     }
 
     struct Content {
-        /// Mọi từ đã lưu, mới thêm trước.
-        let words: [NotebookWordItem]
-        let characters: [CharacterItem]
-        let phrases: [PhraseItem]
-        /// Số thẻ ôn đến hạn tính đến hết hôm nay (ô "to review" trong grid).
-        let dueCount: Int
+        let summary: WordMasteryRules.Summary
         /// Kệ "My notebooks" (sổ người dùng tự tạo).
         let notebooks: [UserNotebook]
+        let topics: [TopicItem]
+        /// Đủ N5 → N1.
+        let levels: [LevelItem]
     }
 
     enum ViewState {
@@ -48,13 +46,11 @@ final class NotebookViewModel {
     }
 
     private(set) var state: ViewState = .loading
-    var section: Section = .words
 
     private let reviews: any ReviewRepository
     private let words: any WordRepository
-    private let sessions: any SessionRepository
-    private let phrases: any PhraseRepository
     private let notebooks: any UserNotebookRepository
+    private let learn: any LearnRepository
     private let router: Router
     private let now: () -> Date
     private var hasLoaded = false
@@ -62,17 +58,15 @@ final class NotebookViewModel {
     init(
         reviews: any ReviewRepository,
         words: any WordRepository,
-        sessions: any SessionRepository,
-        phrases: any PhraseRepository,
         notebooks: any UserNotebookRepository,
+        learn: any LearnRepository,
         router: Router,
         now: @escaping () -> Date = { .now }
     ) {
         self.reviews = reviews
         self.words = words
-        self.sessions = sessions
-        self.phrases = phrases
         self.notebooks = notebooks
+        self.learn = learn
         self.router = router
         self.now = now
     }
@@ -81,7 +75,7 @@ final class NotebookViewModel {
 
     // MARK: - Actions
 
-    /// Tải lần đầu và mỗi khi tab Notebook được chọn lại (số liệu đổi sau phiên học).
+    /// Tải lần đầu và mỗi khi tab Notebook được chọn lại (số liệu đổi sau khi học / ôn).
     func appear() async {
         guard !hasLoaded || isTabSelected else { return }
         await load()
@@ -91,33 +85,26 @@ final class NotebookViewModel {
         hasLoaded = true
         if case .failed = state { state = .loading }
         do {
-            let now = now()
-            // Mới thêm trước.
-            let cards = try await reviews.allCards().sorted { $0.addedAt > $1.addedAt }
-            let dueCards = try await reviews.dueCards(on: now)
-
-            let wordIds = Array(Set(cards.map(\.wordId)).union(dueCards.map(\.wordId)))
-            let cardWords = try await words.words(ids: wordIds)
-            let wordsById = Dictionary(cardWords.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-
-            let savedWords = cards.compactMap { card in
-                wordsById[card.wordId].map { NotebookWordItem(word: $0, status: NotebookWordItem.Status(card: card)) }
+            let cards = try await reviews.allCards()
+            // TẠM: sổ chưa lưu danh sách từ (Phase 2) → chưa biết từ nào "chỉ lưu, chưa ôn" → Saved = 0.
+            let summary = WordMasteryRules.summarize(cards: cards, savedWordIds: [], now: now())
+            let known = WordMasteryRules.knownWordIds(cards: cards)
+            let topics = Self.topics(from: try await learn.decks(), knownWordIds: known)
+            let progress = WordMasteryRules.levelProgress(words: try await words.allWords(), knownWordIds: known)
+            let currentLevel = WordMasteryRules.learningLevel(progress: progress)
+            let levels = JLPTLevel.allCases.map { level in
+                LevelItem(
+                    level: level, wordCount: progress[level]?.total ?? 0, knownCount: progress[level]?.known ?? 0,
+                    isCurrent: level == currentLevel,
+                    isLocked: level.isHarder(than: currentLevel))
             }
 
             state = .loaded(
                 Content(
-                    words: savedWords,
-                    characters: try await characterItems(cards: cards, wordsById: wordsById),
-                    phrases: try await phraseItems(on: now),
-                    dueCount: dueCards.count,
-                    notebooks: try await notebooks.notebooks()))
+                    summary: summary, notebooks: try await notebooks.notebooks(), topics: topics, levels: levels))
         } catch {
             state = .failed(error as? AppError ?? .unknown)
         }
-    }
-
-    func select(_ section: Section) {
-        self.section = section
     }
 
     /// "See all ›" → lưới My notebooks (push trong stack Notebook).
@@ -130,78 +117,31 @@ final class NotebookViewModel {
         router.push(.notebooks(create: true))
     }
 
+    /// "See all ›" của By topic → danh sách mọi chủ đề (push trong stack Notebook).
+    func openAllTopics() {
+        router.push(.topics)
+    }
+
+    /// Chạm thẻ chủ đề → màn bộ từ (push trong stack Notebook, không nhảy tab).
+    func open(_ topic: TopicItem) {
+        router.push(.deck(id: topic.id))
+    }
+
+    /// Bộ từ → thẻ chủ đề, "known" theo `WordMasteryRules` (dùng chung với màn All topics).
+    static func topics(from decks: [Deck], knownWordIds: Set<Word.ID>) -> [TopicItem] {
+        decks.map { deck in
+            TopicItem(
+                id: deck.id, japanese: deck.japanese, title: deck.title.current ?? "",
+                wordCount: deck.wordIds.count, knownCount: Set(deck.wordIds).intersection(knownWordIds).count)
+        }
+    }
+
     /// Chỉ tải lại kệ sổ (đã tải xong màn) — khi quay về từ My notebooks.
     func refreshNotebooks() async {
         guard case .loaded = state, let shelf = try? await notebooks.notebooks() else { return }
         // Đọc lại state sau `await` để không ghi đè lần tải mới hơn.
         guard case .loaded(let content) = state else { return }
         state = .loaded(
-            Content(
-                words: content.words, characters: content.characters, phrases: content.phrases,
-                dueCount: content.dueCount, notebooks: shelf))
-    }
-
-    /// Mở màn ôn tập trong stack Notebook (Review không còn là tab).
-    func reviewNow() {
-        router.push(.review)
-    }
-
-    func open(_ item: NotebookWordItem) {
-        router.showWord(item.id)
-    }
-
-    func open(_ character: CharacterItem) {
-        router.showWord(character.wordId)
-    }
-
-    func open(_ phrase: PhraseItem) {
-        router.push(.phrase(id: phrase.id))
-    }
-
-    // MARK: - Private
-
-    /// Các ký tự (không trùng) của những từ đã lưu, theo thứ tự từ mới thêm trước.
-    private func characterItems(cards: [ReviewCard], wordsById: [Word.ID: Word]) async throws -> [CharacterItem] {
-        var wordIdByCharacter: [String: Word.ID] = [:]
-        var ordered: [String] = []
-        for card in cards {
-            guard let word = wordsById[card.wordId] else { continue }
-            for character in word.characters where wordIdByCharacter[character] == nil {
-                wordIdByCharacter[character] = word.id
-                ordered.append(character)
-            }
-        }
-        let kanji = try await words.characters(ordered)
-        return zip(ordered, kanji).map { character, info in
-            let meaning: String
-            switch info.kind {
-            case .hiragana, .katakana:
-                meaning = String(localized: "kana", comment: "Character tile caption for a hiragana/katakana character")
-            case .kanji:
-                meaning = info.meanings?.current?.first ?? ""
-            }
-            return CharacterItem(
-                character: character, meaning: meaning, strokeCount: info.strokeCount,
-                wordId: wordIdByCharacter[character] ?? "")
-        }
-    }
-
-    /// Câu đã chép: câu hôm nay (nếu đã chép xong) rồi tới các ngày có con dấu, mới nhất trước, không trùng.
-    private func phraseItems(on date: Date) async throws -> [PhraseItem] {
-        let session = try await sessions.session(on: date)
-        let history = try await sessions.history()
-        var ids: [Phrase.ID] = []
-        if session.step(.copy)?.status == .done { ids.append(session.phraseId) }
-        for record in history where record.sealEarned && !ids.contains(record.phraseId) {
-            ids.append(record.phraseId)
-        }
-        let byId = Dictionary(
-            try await phrases.phrases().map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        return ids.compactMap { id in
-            byId[id].map {
-                PhraseItem(
-                    id: $0.id, text: $0.text, reading: $0.reading, meaning: $0.meanings.joined, kind: $0.kind.title)
-            }
-        }
+            Content(summary: content.summary, notebooks: shelf, topics: content.topics, levels: content.levels))
     }
 }

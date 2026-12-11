@@ -34,6 +34,7 @@ final class MockReviewRepository: ReviewRepository {
         card.dueAt = date.addingTimeInterval(interval)
         card.intervalDays = max(0, Int(interval / 86_400))
         card.repetitions = rating == .again ? 0 : card.repetitions + 1
+        if rating == .again { card.lapses += 1 }
         card.lastRating = rating
         card.lastReviewedAt = date
         card.lastStrokeAccuracy = strokeAccuracy

@@ -18,6 +18,8 @@ enum Route: Hashable {
     case journalCopy(entryId: JournalEntry.ID)
     /// Notebook › My notebooks (lưới sổ tay 2 cột + FAB tạo sổ). `create` → mở sẵn sheet "New notebook".
     case notebooks(create: Bool = false)
+    /// Notebook › By topic › See all (mọi chủ đề, danh sách dọc)
+    case topics
     /// Learn › Deck detail (bộ từ)
     case deck(id: Deck.ID)
     /// Learn › Flashcards của một bộ

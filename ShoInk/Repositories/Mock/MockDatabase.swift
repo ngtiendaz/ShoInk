@@ -207,7 +207,7 @@ private struct MockMapper {
             intervalDays: dto.intervalDays, dueAt: shift.instant(dto.dueAt),
             lastReviewedAt: dto.lastReviewedAt.map(shift.instant),
             lastRating: dto.lastRating.flatMap(ReviewRating.init(rawValue:)),
-            lastStrokeAccuracy: dto.lastStrokeAccuracy
+            lastStrokeAccuracy: dto.lastStrokeAccuracy, lapses: dto.lapses ?? 0
         )
     }
 

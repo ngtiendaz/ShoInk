@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// 5 · Notebook — kiểu D (`design/screens/NotebookShelf.html`, chốt 2026-12-10): bỏ ô tra từ (tra ở tab Dictionary);
-/// grid 2×2 số liệu: words / characters / phrases (chọn mục, ô đang chọn nền Ai) + "to review" (nền Shu khi có thẻ
-/// đến hạn → màn Review, push trong stack Notebook); kệ "My notebooks" (sổ da cuộn ngang + ô New notebook);
-/// cuối là danh sách mục đang chọn. Chạm từ → chi tiết từ toàn màn hình (`Router.showWord`).
+/// 5 · Notebook — dashboard (`design/screens/NotebookDashboard.html`, phương án B chốt 2026-12-11), cùng ngôn ngữ
+/// với Daily: thẻ tổng quan (số từ + "+N this week" + thanh chồng 4 màu), hàng 4 ô nhỏ Known · Learning · Tricky ·
+/// Saved (chỉ để xem), kệ "My notebooks" (sổ da cuộn ngang + ô New notebook), "By topic" (cuộn ngang, chạm → bộ từ)
+/// và "By JLPT level" (N5 → N1, danh sách dọc cố định, chỉ để xem).
 struct NotebookView: View {
     @State private var viewModel: NotebookViewModel
 
@@ -37,55 +37,66 @@ struct NotebookView: View {
 
     private func loaded(_ content: NotebookViewModel.Content) -> some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.mdMinus) {
+            VStack(alignment: .leading, spacing: Spacing.sm) {
                 BrandHeader(japanese: "手帳", title: "Notebook", style: .plain)
-                VStack(spacing: Spacing.mdMinus) {
-                    statGrid(content)
+                VStack(spacing: Spacing.sm) {
+                    overview(content.summary)
+                    masteryTiles(content.summary)
                     shelf(content.notebooks)
-                    switch viewModel.section {
-                    case .words: wordsSection(content)
-                    case .characters: charactersSection(content.characters)
-                    case .phrases: phrasesSection(content.phrases)
-                    }
+                    topics(content.topics)
+                    levels(content.levels)
                 }
                 .padding(.horizontal, Spacing.screen)
             }
-            .padding(.top, Spacing.xs)
             .padding(.bottom, ShoSize.tabBarContentInset)
             .screenSun(.onLight)
         }
+        .scrollIndicators(.hidden)
         .shoRefreshable { await viewModel.load() }
         .readsScreenSafeArea()
     }
 
-    // MARK: Grid số liệu
+    // MARK: Tổng quan
 
-    private func statGrid(_ content: NotebookViewModel.Content) -> some View {
-        LazyVGrid(columns: Metrics.statColumns, spacing: Spacing.xsPlus) {
-            sectionTile(.words, value: content.words.count, label: "words", glyph: "語")
-            sectionTile(.characters, value: content.characters.count, label: "characters", glyph: "字")
-            sectionTile(.phrases, value: content.phrases.count, label: "phrases", glyph: "句")
-            NotebookStatTile(
-                value: content.dueCount,
-                label: content.dueCount > 0
-                    ? LocalizedStringResource(
-                        "to review · ~\(max(1, (content.dueCount + 4) / 5)) min",
-                        comment: "Notebook stat tile: cards due, estimated minutes")
-                    : LocalizedStringResource("all reviewed", comment: "Notebook stat tile: nothing due"),
-                glyph: "復",
-                style: content.dueCount > 0 ? .accent : .surface,
-                action: viewModel.reviewNow)
+    private func overview(_ summary: WordMasteryRules.Summary) -> some View {
+        ShoCard(padding: Spacing.md) {
+            VStack(alignment: .leading, spacing: Spacing.sm) {
+                HStack(alignment: .lastTextBaseline, spacing: Spacing.xsPlus) {
+                    Text(summary.total, format: .number)
+                        .shoTextStyle(.numberDisplay)
+                        .monospacedDigit()
+                        .foregroundStyle(Color.sho.textPrimary)
+                        .contentTransition(.numericText())
+                    Text("words", comment: "Notebook overview: unit after the total word count")
+                        .shoTextStyle(.uiCaption)
+                        .foregroundStyle(Color.sho.textSecondary)
+                    Spacer(minLength: Spacing.xs)
+                    if summary.addedRecently > 0 {
+                        Text(
+                            "+\(summary.addedRecently) this week",
+                            comment: "Notebook overview: words added in the last 7 days")
+                            .shoTextStyle(.uiCaption)
+                            .foregroundStyle(Color.sho.textSecondary)
+                    }
+                }
+                ShoStackedBar(segments: WordMastery.allCases.map { mastery in
+                    .init(id: mastery.rawValue, value: summary.count(mastery), color: mastery.color)
+                })
+            }
         }
+        .accessibilityElement(children: .combine)
     }
 
-    private func sectionTile(
-        _ section: NotebookViewModel.Section, value: Int, label: LocalizedStringResource, glyph: String
-    ) -> some View {
-        let isSelected = viewModel.section == section
-        return NotebookStatTile(value: value, label: label, glyph: glyph, style: isSelected ? .selected : .surface) {
-            withAnimation(.snappy(duration: Metrics.selectDuration)) { viewModel.select(section) }
+    // MARK: 4 ô mức nhớ
+
+    private func masteryTiles(_ summary: WordMasteryRules.Summary) -> some View {
+        HStack(spacing: Spacing.xs) {
+            ForEach(WordMastery.allCases, id: \.self) { mastery in
+                MasteryCountTile(
+                    value: summary.count(mastery), label: mastery.title, marker: mastery.color,
+                    isEmphasized: mastery == .tricky)
+            }
         }
-        .sensoryFeedback(.selection, trigger: isSelected)
     }
 
     // MARK: Kệ sổ tay
@@ -95,16 +106,7 @@ struct NotebookView: View {
     private func shelf(_ notebooks: [UserNotebook]) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             SectionHeader("My notebooks") {
-                Button(action: viewModel.openAllNotebooks) {
-                    HStack(spacing: Spacing.xxxs) {
-                        Text("See all")
-                        ShoIconView(.forward, size: ShoSize.iconSmall)
-                    }
-                    .shoTextStyle(.uiCalloutBold)
-                    .foregroundStyle(Color.sho.textBrand)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(ShoPressableButtonStyle())
+                seeAllButton(action: viewModel.openAllNotebooks)
             }
             ScrollView(.horizontal) {
                 HStack(alignment: .top, spacing: Spacing.md) {
@@ -127,118 +129,99 @@ struct NotebookView: View {
         .padding(.top, Spacing.xs)
         .padding(.bottom, Spacing.xs)
     }
+}
 
-    // MARK: Words
+// MARK: - Theo chủ đề · theo JLPT
 
+private extension NotebookView {
     @ViewBuilder
-    private func wordsSection(_ content: NotebookViewModel.Content) -> some View {
-        listCard(title: "All words · \(content.words.count)") {
-            if content.words.isEmpty {
-                emptyText("Save a word to see it here.")
-            } else {
-                ForEach(content.words) { item in
-                    WordRow(
-                        kanji: item.kanji, kana: item.kana, meaning: item.meaning,
-                        dueLabel: item.status.map { Text($0.title) }
+    func topics(_ topics: [NotebookViewModel.TopicItem]) -> some View {
+        if !topics.isEmpty {
+            horizontalSection("By topic", onSeeAll: viewModel.openAllTopics) {
+                ForEach(topics) { topic in
+                    TopicCard(
+                        japanese: topic.japanese, title: topic.title, wordCount: topic.wordCount,
+                        knownCount: topic.knownCount
                     ) {
-                        viewModel.open(item)
+                        viewModel.open(topic)
                     }
                 }
             }
         }
     }
 
-    // MARK: Characters
-
-    private func charactersSection(_ characters: [NotebookViewModel.CharacterItem]) -> some View {
-        listCard(title: "Characters · \(characters.count)") {
-            if characters.isEmpty {
-                emptyText("Characters from your saved words will show up here.")
-            } else {
-                LazyVGrid(columns: Metrics.characterColumns, spacing: Spacing.xs) {
-                    ForEach(characters) { item in
-                        Button {
-                            viewModel.open(item)
-                        } label: {
-                            CharacterTile(character: item.character, meaning: item.meaning, strokeCount: item.strokeCount)
-                        }
-                        .buttonStyle(ShoPressableButtonStyle())
-                    }
-                }
-                .padding(.bottom, Spacing.sm)
-            }
-        }
-    }
-
-    // MARK: Phrases
-
-    @ViewBuilder
-    private func phrasesSection(_ phrases: [NotebookViewModel.PhraseItem]) -> some View {
-        if phrases.isEmpty {
-            listCard(title: "Phrases · 0") {
-                emptyText("Phrases you copy by hand will show up here.")
-            }
-        } else {
+    /// Danh sách dọc cố định N5 → N1 (không cuộn ngang), mỗi cấp một thẻ ngang giãn hết chiều ngang.
+    func levels(_ levels: [NotebookViewModel.LevelItem]) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            SectionHeader("By JLPT level")
             VStack(spacing: Spacing.xs) {
-                ForEach(phrases) { item in
-                    Button {
-                        viewModel.open(item)
-                    } label: {
-                        NotebookPhraseRow(text: item.text, reading: item.reading, kind: item.kind, meaning: item.meaning)
-                    }
-                    .buttonStyle(ShoPressableButtonStyle())
+                ForEach(levels) { item in
+                    LevelCard(
+                        level: item.level, wordCount: item.wordCount, knownCount: item.knownCount,
+                        isCurrent: item.isCurrent, isLocked: item.isLocked)
                 }
             }
         }
+        .padding(.top, Spacing.xs)
     }
 
-    // MARK: Helpers
-
-    /// Thẻ phẳng: tiêu đề overline (+ phụ kiện bên phải) rồi các hàng.
-    private func listCard<Rows: View>(
-        title: LocalizedStringKey, @ViewBuilder rows: () -> Rows
-    ) -> some View {
-        listCard(title: title, rows: rows) { EmptyView() }
-    }
-
-    private func listCard<Rows: View, Accessory: View>(
-        title: LocalizedStringKey, @ViewBuilder rows: () -> Rows, @ViewBuilder accessory: () -> Accessory
-    ) -> some View {
-        ShoCard(elevation: .flat, padding: 0) {
-            VStack(spacing: 0) {
-                HStack {
-                    Text(title)
-                        .shoTextStyle(.uiOverline)
-                        .foregroundStyle(Color.sho.textSecondary)
-                        .accessibilityAddTraits(.isHeader)
-                    Spacer(minLength: Spacing.xs)
-                    accessory()
-                }
-                .frame(minHeight: ShoSize.buttonExtraSmall)
-                .padding(.horizontal, Spacing.xxxs)
-                .padding(.vertical, Spacing.xsPlus)
-                rows()
+    /// "See all ›" (UI/Callout bold, Ai) bên phải nhãn mục.
+    func seeAllButton(action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: Spacing.xxxs) {
+                Text("See all")
+                ShoIconView(.forward, size: ShoSize.iconSmall)
             }
-            .padding(.horizontal, Spacing.mdMinus)
-            .padding(.top, Spacing.xsPlus)
-            .padding(.bottom, Spacing.xxs)
+            .shoTextStyle(.uiCalloutBold)
+            .foregroundStyle(Color.sho.textBrand)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(ShoPressableButtonStyle())
     }
 
-    private func emptyText(_ text: LocalizedStringKey) -> some View {
-        Text(text)
-            .shoTextStyle(.uiCallout)
-            .foregroundStyle(Color.sho.textSecondary)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, Spacing.xxxs)
-            .padding(.bottom, Spacing.sm)
+    /// Nhãn mục + dải cuộn ngang tràn mép màn, thẻ đầu thẳng lề nội dung (giống "Daily reading").
+    /// Có `onSeeAll` → "See all ›" bên phải nhãn (giống kệ My notebooks).
+    func horizontalSection<Cards: View>(
+        _ title: LocalizedStringKey, onSeeAll: (() -> Void)? = nil, @ViewBuilder cards: () -> Cards
+    ) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            SectionHeader(title) {
+                if let onSeeAll { seeAllButton(action: onSeeAll) }
+            }
+            ScrollView(.horizontal) {
+                HStack(alignment: .top, spacing: Spacing.sm) {
+                    cards()
+                }
+            }
+            .scrollIndicators(.hidden)
+            .scrollClipDisabled()
+            .contentMargins(.horizontal, Spacing.screen, for: .scrollContent)
+            .padding(.horizontal, -Spacing.screen)
+        }
+        .padding(.top, Spacing.xs)
     }
 }
 
-private enum Metrics {
-    static let selectDuration: Double = 0.25
-    static let statColumns = Array(repeating: GridItem(.flexible(), spacing: Spacing.xsPlus), count: 2)
-    static let characterColumns = Array(repeating: GridItem(.flexible(), spacing: Spacing.xs), count: 4)
+// MARK: - Mức nhớ → UI (màu, nhãn)
+
+private extension WordMastery {
+    var color: Color {
+        switch self {
+        case .known: Color.sho.dataKnown
+        case .learning: Color.sho.dataLearning
+        case .tricky: Color.sho.dataTricky
+        case .savedOnly: Color.sho.dataSavedOnly
+        }
+    }
+
+    var title: LocalizedStringResource {
+        switch self {
+        case .known: LocalizedStringResource("Known", comment: "Notebook mastery group: well remembered words")
+        case .learning: LocalizedStringResource("Learning", comment: "Notebook mastery group: words in reviews")
+        case .tricky: LocalizedStringResource("Tricky", comment: "Notebook mastery group: often forgotten words")
+        case .savedOnly: LocalizedStringResource("Saved", comment: "Notebook mastery group: saved, not in reviews yet")
+        }
+    }
 }
 
 #Preview {

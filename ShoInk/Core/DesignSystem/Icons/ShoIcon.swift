@@ -24,6 +24,7 @@ enum ShoIcon: String, CaseIterable, Sendable {
     case quiz          // checklist (Learn › Quiz, 2026-12-06)
     case call          // phone (gọi thoại với Daru — AI, 2026-12-10)
     case streak        // flame (thẻ streak ở Daily, 2026-12-10)
+    case lock          // lock.fill (cấp JLPT chưa mở ở Notebook, 2026-12-11)
 
     // Tab bar
     case tabDaily
@@ -55,6 +56,7 @@ enum ShoIcon: String, CaseIterable, Sendable {
         case .quiz: "checklist"
         case .call: "phone"
         case .streak: "flame"
+        case .lock: "lock.fill"
         case .tabDaily: "smallcircle.filled.circle"
         case .tabLearn: "square.stack"
         case .tabDictionary: "text.magnifyingglass"

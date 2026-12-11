@@ -12,6 +12,12 @@ enum JLPTLevel: String, CaseIterable, Codable, Hashable, Sendable, Identifiable 
 
     /// Nhãn hiển thị ("N5"…"N1") — giống nhau ở mọi ngôn ngữ, không cần dịch.
     var label: String { rawValue }
+
+    /// Khó hơn `other` (N5 dễ nhất → N1 khó nhất, theo thứ tự `allCases`).
+    func isHarder(than other: JLPTLevel) -> Bool {
+        let order = Self.allCases
+        return order.firstIndex(of: self)! > order.firstIndex(of: other)!
+    }
 }
 
 extension JLPTLevel {

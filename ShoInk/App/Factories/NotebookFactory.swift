@@ -1,12 +1,12 @@
 import SwiftUI
 
-// Owner: B7 (Notebook), B11 (chọn mục words/characters/phrases, chi tiết từ), kệ sổ tay (2026-12-10).
+// Owner: B7 (Notebook), kệ sổ tay (2026-12-10), dashboard mức nhớ (2026-12-11).
 extension ScreenFactory {
     static func notebook(container: AppContainer) -> some View {
         NotebookView(
             viewModel: NotebookViewModel(
-                reviews: container.reviews, words: container.words, sessions: container.sessions,
-                phrases: container.phrases, notebooks: container.notebooks, router: container.router,
+                reviews: container.reviews, words: container.words, notebooks: container.notebooks,
+                learn: container.learn, router: container.router,
                 now: container.clock.now))
     }
 
@@ -15,6 +15,13 @@ extension ScreenFactory {
         NotebookListView(
             viewModel: NotebookListViewModel(
                 notebooks: container.notebooks, router: container.router, startsCreating: startsCreating))
+    }
+
+    /// Notebook › By topic › See all.
+    static func topics(container: AppContainer) -> some View {
+        TopicListView(
+            viewModel: TopicListViewModel(
+                reviews: container.reviews, learn: container.learn, router: container.router))
     }
 
     /// Chi tiết từ toàn màn hình (Router.presentedWord) — dùng chung mọi tab.

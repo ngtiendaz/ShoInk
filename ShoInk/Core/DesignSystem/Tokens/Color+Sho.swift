@@ -21,6 +21,8 @@ private enum ShoPalette {
     static let muted = Color(hex: 0x8C8579)
     static let ai = Color(hex: 0x1E2B45)
     static let aiTint = Color(hex: 0xE7EAF1)
+    /// Ai nhạt — nhóm "Learning" trên thanh tiến độ Notebook (giữa Ai và Line strong).
+    static let aiSoft = Color(hex: 0x8E98B0)
     static let mist = Color(hex: 0xC9CCD6)
     static let shu = Color(hex: 0xB23A30)
     static let shuDeep = Color(hex: 0x8E2C24)
@@ -74,6 +76,8 @@ struct ShoColors {
     let textAccent = ShoPalette.shu
     let textAccentDeep = ShoPalette.shuDeep
     let textOnAccent = ShoPalette.paper
+    /// Chữ trang trí rất nhạt (chữ Nhật mờ góc ô số liệu).
+    let textWatermark = ShoPalette.lineStrong
 
     // Border
     let borderDefault = ShoPalette.line
@@ -90,6 +94,12 @@ struct ShoColors {
     let iconSecondary = ShoPalette.stone
     let iconOnBrand = ShoPalette.washi
     let iconAccent = ShoPalette.shu
+
+    // Data — mức nhớ của từ (thanh chồng + chấm chú thích ở Notebook)
+    let dataKnown = ShoPalette.ai
+    let dataLearning = ShoPalette.aiSoft
+    let dataTricky = ShoPalette.shu
+    let dataSavedOnly = ShoPalette.lineStrong
 
     // Motif (độ mờ của hoạ tiết đặt ở chỗ dùng, vd. .opacity(0.07))
     let motifSun = ShoPalette.shu

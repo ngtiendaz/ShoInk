@@ -143,6 +143,8 @@ struct MockDataDTO: Decodable {
         let dueAt: String
         let lastReviewedAt: String?
         let lastRating: String?
+        /// Tuỳ chọn trong JSON (mặc định 0).
+        let lapses: Int?
         let lastStrokeAccuracy: Double?
     }
 
