@@ -23,7 +23,7 @@ enum DebugLaunch {
             container.appState.didSignOut()
             return
         }
-        // Màn trong app: vào thẳng trạng thái đã đăng nhập (bỏ qua `AppState.forcesOnboarding`).
+        // Màn trong app: vào thẳng trạng thái đã đăng nhập.
         container.appState.didSignIn()
         let session = try? await container.sessions.session(on: .now)
         let firstEntry = try? await container.journal.entries().first

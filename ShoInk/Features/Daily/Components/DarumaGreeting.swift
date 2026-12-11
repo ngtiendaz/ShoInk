@@ -40,6 +40,8 @@ struct DarumaGreeting: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text(isAwake ? "Daru is awake" : "Daru is asleep"))
+            // Daru ngủ: z z z bay đè lên bong bóng (khung Lottie nằm trên lớp bong bóng).
+            .zIndex(isAwake ? 0 : 1)
 
             DarumaSpeechBubble(
                 japanese, english: message, tail: .leading, wraps: true, typedCount: reduceMotion ? nil : typedCount)

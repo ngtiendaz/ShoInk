@@ -10,19 +10,8 @@ final class AppState {
 
     private(set) var phase: Phase = .launching
 
-    #if DEBUG
-        /// TẠM (2026-12-04): luôn mở Onboarding mỗi lần chạy app để chủ dự án kiểm tra. Đặt `false` / xoá khi xong.
-        static let forcesOnboarding = true
-    #endif
-
     /// Đã đăng nhập → vào app (bỏ qua onboarding); chưa: lần đầu → Onboarding, còn lại → Sign in.
     func restore(using auth: any AuthRepository, preferences: any AppPreferencesRepository) async {
-        #if DEBUG
-            if Self.forcesOnboarding {
-                phase = .onboarding
-                return
-            }
-        #endif
         if (try? await auth.currentProfile()) != nil {
             phase = .signedIn
         } else if await preferences.hasCompletedOnboarding() {

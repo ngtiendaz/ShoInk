@@ -5,7 +5,7 @@ import SwiftUI
 /// Mỗi tab: icon 26 ở trên, nhãn ở dưới. Tab đang chọn (2026-12-04): một viên nhỏ nền Ai chỉ ôm icon
 /// (icon bản đặc, màu Washi), nhãn đổi sang chữ Ai Medium — viên trượt giữa các tab, icon nảy nhẹ khi chọn.
 /// Tab chưa chọn: icon nét + nhãn màu Stone.
-/// Mục `.mascot` (tab AI "Daru", 2026-12-10): nút tròn nền Ai có mặt Daruma, **nổi lên trên** thanh, viền Paper
+/// Mục `.mascot` (tab AI "Daru", 2026-12-10): nút tròn nền Ai có mặt Daruma (`.front` = Lottie nhìn quanh), **nổi lên trên** thanh, viền Paper
 /// tách khỏi thanh, bóng Button Brand; đang chọn → viền Shu + Daruma nảy nhẹ. Nhãn vẫn nằm cùng hàng với tab khác.
 ///
 /// Đặt ở đáy màn, tràn qua safe area dưới để đo 28 từ mép màn:
@@ -89,7 +89,7 @@ private struct MascotTabButton: View {
     let isSelected: Bool
 
     var body: some View {
-        DarumaView(mood, height: MascotMetrics.darumaHeight)
+        daruma
             .offset(y: MascotMetrics.darumaDrop)
             .frame(width: MascotMetrics.diameter, height: MascotMetrics.diameter)
             .background(Circle().fill(Color.sho.bgBrand))
@@ -101,6 +101,15 @@ private struct MascotTabButton: View {
             .scaleEffect(isSelected ? MascotMetrics.selectedScale : 1, anchor: .bottom)
             .animation(.spring(response: 0.35, dampingFraction: 0.55), value: isSelected)
             .frame(height: Metrics.indicatorHeight, alignment: .bottom)
+    }
+
+    /// Mặt Daru nhìn thẳng (`.front`) → Lottie nhìn quanh, chớp mắt, lông mày động (chậm); biểu cảm khác → ảnh tĩnh.
+    @ViewBuilder private var daruma: some View {
+        if mood == .front {
+            DarumaLookAroundView(height: MascotMetrics.darumaHeight)
+        } else {
+            DarumaView(mood, height: MascotMetrics.darumaHeight)
+        }
     }
 }
 
