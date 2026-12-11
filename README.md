@@ -1,4 +1,4 @@
-# ShoInk
+# MyDaru
 A Japanese vocabulary learning app focused on handwriting practice and visual memory.
 
 - Project context: [CLAUDE.md](CLAUDE.md)

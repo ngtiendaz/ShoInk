@@ -20,8 +20,8 @@ import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SRC = ROOT / "ShoInk/Resources/Assets.xcassets/Daruma/daruma-front.imageset/daruma-front.png"
-DST = ROOT / "ShoInk/Resources/Animations/DarumaLookAround.json"
+SRC = ROOT / "MyDaru/Resources/Assets.xcassets/Daruma/daruma-front.imageset/daruma-front.png"
+DST = ROOT / "MyDaru/Resources/Animations/DarumaLookAround.json"
 
 FPS = 30
 END = 600  # 20 s — phần lớn thời gian chỉ chớp mắt, cuối vòng mới liếc quanh một lượt

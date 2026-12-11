@@ -1,6 +1,6 @@
-"""Generate ShoInk MockData.json (Phase 1 fixture) and validate it.
+"""Generate MyDaru MockData.json (Phase 1 fixture) and validate it.
 
-Usage: python3 tools/dev/gen_mock.py ShoInk/Resources/MockData/MockData.json
+Usage: python3 tools/dev/gen_mock.py MyDaru/Resources/MockData/MockData.json
 """
 import json
 import sys

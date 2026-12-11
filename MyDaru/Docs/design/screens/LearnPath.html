@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MyDaru — Learn path (2026-12-11)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Klee+One:wght@400;600&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* Token + khung lấy nguyên từ DailyDaruma.html (phương án C đã chốt) để hai màn đồng bộ. */
+:root{
+  --washi:#F5F1E8; --paper:#FFFDF8; --sumi:#1C1C1C; --stone:#6B665E; --muted:#8C8579;
+  --ai:#1E2B45; --aiTint:#E7EAF1; --aiSoft:#8E98B0; --mist:#C9CCD6; --shu:#B23A30; --shuDeep:#8E2C24; --shuTint:#F3E3DF; --sunTint:#EFD9D3;
+  --kin:#B08D57; --line:#E8E1D3; --lineStrong:#DDD5C6; --track:#EFE9DD;
+  --ui:'Zen Kaku Gothic New',sans-serif; --jp:'Shippori Mincho',serif; --hand:'Klee One',serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#DCD6CA;font-family:var(--ui);color:var(--sumi)}
+.board{padding:48px 56px 80px}
+.board>header h1{font-family:var(--jp);font-weight:800;font-size:34px;margin:0 0 6px}
+.board>header p{margin:0;color:var(--stone);font-size:15px;max-width:1040px;line-height:1.6}
+.row{display:flex;flex-wrap:wrap;gap:44px;margin-top:36px;align-items:flex-start}
+.col{width:390px}
+.col h3{font-family:var(--jp);font-weight:800;font-size:22px;margin:0 0 14px}
+.col h3 small{font-family:var(--ui);font-weight:700;font-size:11px;letter-spacing:.08em;color:var(--shuDeep);background:var(--shuTint);border-radius:99px;padding:3px 9px;margin-left:8px;vertical-align:middle}
+.note{margin-top:16px;font-size:13px;line-height:1.6;color:#3E3A34}
+.note b{color:var(--sumi)}
+.note ul{margin:6px 0 0;padding-left:18px}
+
+/* phone */
+.phone{width:390px;height:844px;border-radius:44px;overflow:hidden;position:relative;background:var(--washi);
+  box-shadow:0 24px 60px rgba(30,43,69,.22),0 0 0 10px #111,0 0 0 11px #333}
+.status{height:50px;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0 34px;font-weight:700;font-size:15px;position:relative;z-index:5}
+.status .isl{position:absolute;left:50%;top:11px;transform:translateX(-50%);width:120px;height:34px;border-radius:20px;background:#000}
+.home{width:134px;height:5px;border-radius:9px;background:var(--sumi);position:absolute;bottom:8px;left:50%;transform:translateX(-50%);z-index:9}
+.sunbg{position:absolute;width:220px;height:220px;border-radius:50%;background:var(--sunTint);right:-70px;top:-50px}
+
+/* BrandHeader */
+.hrow{display:flex;align-items:flex-end;justify-content:space-between;padding:4px 22px 0 24px;position:relative;z-index:3}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--kin);font-weight:500}
+.title{display:flex;align-items:baseline;gap:10px;margin-top:2px}
+.title .jp{font-family:var(--jp);font-weight:800;font-size:40px;line-height:46px;letter-spacing:.06em}
+.title .en{font-size:17px;color:var(--stone)}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--paper);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(30,43,69,.08);margin-bottom:6px}
+.avatar svg{width:20px;height:20px;color:var(--stone)}
+
+/* ShoCard + content (giống Daily) */
+.content{padding:14px 20px 0;display:flex;flex-direction:column;gap:12px;position:relative;z-index:3}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:22px;box-shadow:0 6px 16px rgba(30,43,69,.06)}
+.sec{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--stone);font-weight:700;margin:10px 4px -2px;display:flex;justify-content:space-between}
+.sec a{letter-spacing:0;text-transform:none;font-weight:500;color:var(--ai)}
+
+/* ContinueDeckCard → dùng lại cho "Review" */
+.continue{padding:14px 14px 14px 16px;display:flex;align-items:center;gap:14px}
+.continue .k{width:52px;height:52px;border-radius:16px;background:var(--aiTint);display:flex;align-items:center;justify-content:center;font-family:var(--jp);font-weight:800;font-size:24px;color:var(--ai);flex:none}
+.continue .k.muted{background:var(--track);color:var(--muted)}
+.continue .t{flex:1;min-width:0;height:52px;display:flex;flex-direction:column;justify-content:center}
+.continue .ov{font-size:11px;letter-spacing:.1em;color:var(--stone);font-weight:500;text-transform:uppercase}
+.continue b{display:block;font-size:16px;margin:3px 0 0}
+.bar{height:6px;border-radius:9px;background:var(--track);display:flex;overflow:hidden;gap:2px}
+.bar i{display:block;height:100%}
+.play{width:44px;height:44px;border-radius:50%;background:var(--shu);display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 6px 14px rgba(178,58,48,.3)}
+.play:after{content:"";border-left:13px solid var(--paper);border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:4px}
+
+/* "weekC"-style overview: số lớn trái + thanh chồng */
+.overview{padding:14px 16px}
+.overview .top{display:flex;align-items:flex-end;justify-content:space-between}
+.overview .num{font-weight:900;font-size:34px;line-height:36px}
+.overview .num small{font-size:12px;font-weight:500;color:var(--stone);margin-left:6px}
+.overview .delta{font-size:12px;color:var(--stone)}
+.overview .bar{height:8px;margin-top:12px}
+
+/* DailyTile 2×2 */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mini{padding:14px;height:104px;display:flex;flex-direction:column;justify-content:space-between;position:relative}
+.mini .n{font-weight:900;font-size:28px;line-height:30px}
+.mini .l{font-size:12px;color:var(--stone);line-height:16px;display:flex;align-items:center;gap:6px}
+.mini .d{font-size:12px;color:var(--muted);line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .d i{font-style:normal;font-family:var(--jp);font-weight:700;color:var(--sumi)}
+.mini .g{position:absolute;right:14px;top:14px;font-family:var(--jp);font-weight:800;font-size:18px;color:var(--lineStrong)}
+.mini.tricky .n{color:var(--shu)}
+.dot{width:8px;height:8px;border-radius:2px;flex:none;display:inline-block}
+
+/* shelf */
+.shelf{display:flex;gap:16px;overflow:hidden;margin:0 -20px;padding:4px 20px 10px}
+.nb{flex:none;width:104px}
+.nb .meta{margin-top:10px;padding-left:2px}
+.nb .meta b{display:block;font-size:13px;line-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nb .meta span{font-size:11px;color:var(--stone)}
+.cover{width:104px;height:130px;position:relative;border-radius:6px 9px 9px 6px;overflow:hidden;
+  box-shadow:0 1px 0 rgba(0,0,0,.1),4px 10px 18px rgba(30,43,69,.25), inset 3px 0 0 rgba(0,0,0,.12)}
+.cover .stitch{position:absolute;inset:5px;border:1px dashed rgba(255,255,255,.22);border-radius:4px}
+.cover .sheen{position:absolute;inset:0;background:radial-gradient(120% 80% at 20% 10%,rgba(255,255,255,.18),transparent 60%),radial-gradient(90% 70% at 90% 100%,rgba(0,0,0,.18),transparent 60%)}
+.cover .elastic{position:absolute;top:0;bottom:0;right:13px;width:6px;z-index:3}
+.cover .sleeve{position:absolute;left:0;right:0;bottom:18px;height:42px;background:var(--paper);z-index:2;padding:7px 0 0 10px}
+.cover .sleeve b{display:block;font-size:10px;font-weight:900;white-space:nowrap;overflow:hidden;max-width:64px}
+.cover .sleeve span{display:block;font-family:var(--jp);font-weight:700;font-size:9px;color:var(--stone)}
+.new .cover{background:transparent;border:1.5px dashed var(--lineStrong);box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--stone);font-size:12px}
+.new .plus{width:34px;height:34px;border-radius:50%;background:var(--paper);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--ai)}
+.autotag{position:absolute;left:8px;top:8px;z-index:3;font-size:8px;font-weight:700;letter-spacing:.1em;color:var(--paper);background:rgba(0,0,0,.25);border-radius:99px;padding:2px 6px}
+
+/* ListRow */
+.lrow{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.lrow .ic{width:36px;height:36px;border-radius:12px;background:var(--shuTint);color:var(--shuDeep);display:flex;align-items:center;justify-content:center;font-family:var(--jp);font-weight:800;font-size:17px}
+.lrow b{flex:1;font-size:15px;font-weight:500}
+.lrow span{font-size:13px;color:var(--stone)}
+.chev{color:var(--muted);font-size:18px;margin-left:4px}
+
+/* tab bar (Daily) */
+.tabbar{position:absolute;left:14px;right:14px;bottom:28px;height:68px;border-radius:99px;background:var(--paper);border:1px solid var(--line);box-shadow:0 10px 30px rgba(30,43,69,.14);display:flex;align-items:center;justify-content:space-around;padding:0 6px;z-index:8}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--stone);width:62px}
+.tab i{width:46px;height:30px;border-radius:99px;display:flex;align-items:center;justify-content:center}
+.tab i:after{content:"";width:16px;height:16px;border:1.8px solid currentColor;border-radius:4px}
+.tab.on{color:var(--ai);font-weight:700}
+.tab.on i{background:var(--ai);color:var(--paper)}
+.tab.daru i{width:56px;height:56px;border-radius:50%;background:var(--ai);border:3px solid var(--paper);margin-top:-30px;overflow:hidden;box-shadow:0 8px 16px rgba(30,43,69,.28);align-items:flex-end}
+.tab.daru i:after{display:none}
+.tab.daru img{width:44px;margin-bottom:-4px}
+.fade{position:absolute;left:0;right:0;bottom:0;height:130px;background:linear-gradient(rgba(245,241,232,0),var(--washi) 55%);z-index:7}
+
+/* push list */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:6px 18px 0}
+.round{width:40px;height:40px;border-radius:50%;background:var(--paper);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--ai)}
+.topbar .tt{font-weight:700;font-size:16px}
+.seg{display:flex;gap:4px;background:var(--track);border-radius:99px;padding:4px}
+.seg div{flex:1;text-align:center;font-size:12px;font-weight:700;padding:8px 0;border-radius:99px;color:var(--stone);display:flex;align-items:center;justify-content:center;gap:5px}
+.seg .on{background:var(--paper);color:var(--sumi);box-shadow:0 2px 6px rgba(30,43,69,.1)}
+.list{overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+.li .k{font-family:var(--jp);font-weight:800;font-size:20px;min-width:58px;white-space:nowrap}
+.li .m{flex:1;font-size:12px;color:var(--stone)}
+.li .m b{display:block;font-size:14px;color:var(--sumi);font-weight:500}
+.miss{display:flex;gap:4px}
+.miss i{width:8px;height:8px;border-radius:50%;background:var(--lineStrong)}
+.miss i.x{background:var(--shu)}
+.lead{font-size:13px;color:var(--stone);line-height:1.5;margin:0 4px}
+.dock{position:absolute;left:20px;right:20px;bottom:40px;z-index:8}
+.btn{height:52px;border-radius:99px;background:var(--shu);color:var(--paper);font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(178,58,48,.28)}
+.empty{padding:22px 18px;text-align:center}
+.empty .k{width:52px;height:52px;border-radius:16px;background:var(--track);color:var(--muted);display:flex;align-items:center;justify-content:center;font-family:var(--jp);font-weight:800;font-size:24px;margin:0 auto 10px}
+.empty b{font-size:16px}
+.empty p{margin:6px 0 0;font-size:13px;color:var(--stone);line-height:1.5}
+
+/* bảng component */
+.sys-h{font-family:var(--jp);font-weight:800;font-size:28px;margin:84px 0 4px}
+.sys-p{color:var(--stone);margin:0 0 20px;font-size:15px;max-width:1040px;line-height:1.6}
+.tbl{border-collapse:collapse;background:var(--paper);border-radius:16px;overflow:hidden;font-size:13px;max-width:1100px}
+.tbl td,.tbl th{padding:10px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.5}
+.tbl th{background:var(--track);font-size:12px;letter-spacing:.04em}
+.tbl code{font-size:12px;background:var(--track);border-radius:4px;padding:1px 5px}
+
+
+/* ---- Learn path (2026-12-11) ---- */
+.lvrow{display:flex;align-items:center;justify-content:space-between;margin:2px 4px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:99px;background:var(--paper);border:1px solid var(--line);font-size:13px;font-weight:700;box-shadow:0 3px 8px rgba(30,43,69,.05)}
+.chip .lv{font-family:var(--jp);font-weight:800;color:var(--ai)}
+.chip .cv{color:var(--muted);font-size:11px}
+.lvrow .sum{font-size:12px;color:var(--stone)}
+/* thẻ chương */
+.chap{border-radius:22px;padding:14px 16px;position:relative;overflow:hidden}
+.chap.on{background:var(--ai);color:var(--paper);box-shadow:0 10px 24px rgba(30,43,69,.22)}
+.chap .ov{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--kin)}
+.chap .tt{display:flex;align-items:baseline;gap:8px;margin-top:4px}
+.chap .tt b{font-size:18px}
+.chap .tt span{font-family:var(--jp);font-weight:700;font-size:14px;opacity:.75}
+.chap .meta{display:flex;justify-content:space-between;font-size:12px;margin-top:10px;opacity:.85}
+.chap .pb{height:6px;border-radius:9px;background:rgba(255,253,248,.18);margin-top:6px;overflow:hidden}
+.chap .pb i{display:block;height:100%;background:var(--kin);border-radius:9px}
+.chap .wm{position:absolute;right:-6px;bottom:-22px;font-family:var(--jp);font-weight:800;font-size:92px;color:rgba(255,253,248,.07);line-height:1}
+.chap.off{background:var(--paper);border:1px solid var(--line)}
+.chap.off .wm{display:none} .chap.off .ov{color:var(--muted)} .chap.off .tt b{color:var(--stone)} .chap.off .wm{color:var(--track)}
+.chap.done{background:var(--paper);border:1px solid var(--line)}
+.chap.done .ov{color:var(--kin)}
+.lockic{position:absolute;right:16px;top:16px;width:28px;height:28px;border-radius:50%;background:var(--track);display:flex;align-items:center;justify-content:center}
+.lockic svg{width:14px;height:14px;color:var(--muted)}
+.doneic{position:absolute;right:16px;top:16px;width:28px;height:28px;border-radius:50%;background:var(--ai);color:var(--paper);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900}
+/* đường + nút bài */
+.path{position:relative;margin:0 -20px}
+.path svg.trail{position:absolute;left:0;top:0;overflow:visible}
+.node{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center}
+.node .c{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--jp);font-weight:800;font-size:24px;position:relative}
+.node.done .c{background:var(--ai);color:var(--paper);box-shadow:0 6px 14px rgba(30,43,69,.22)}
+.node.done .c:after{content:"✓";position:absolute;right:-3px;bottom:-1px;width:20px;height:20px;border-radius:50%;background:var(--kin);color:var(--paper);font-family:var(--ui);font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid var(--washi)}
+.node.cur .c{width:66px;height:66px;background:var(--shu);color:var(--paper);font-size:28px;box-shadow:0 0 0 9px var(--shuTint),0 10px 22px rgba(178,58,48,.35)}
+.node.lock .c{background:var(--track);color:var(--muted);border:1.5px solid var(--lineStrong)}
+.node.cp .c{border-radius:16px;background:var(--paper);color:var(--kin);border:2px solid var(--kin)}
+.node.cp.lock .c{border-color:var(--lineStrong);color:var(--muted);background:var(--track)}
+.node.test .c{width:64px;height:64px;border-radius:18px;background:var(--paper);color:var(--kin);border:2px solid var(--kin);box-shadow:0 0 0 5px rgba(176,141,87,.15)}
+.node.test.lock .c{border-color:var(--lineStrong);color:var(--muted);background:var(--track);box-shadow:none}
+.node .lbl{background:var(--washi);border-radius:99px;padding:1px 6px;margin-top:6px;font-size:11px;color:var(--stone);white-space:nowrap;text-align:center;line-height:14px}
+.node.cur .lbl{color:var(--shuDeep);font-weight:700;margin-top:12px}
+.node .mini-lock{position:absolute;right:-4px;bottom:-2px;width:20px;height:20px;border-radius:50%;background:var(--paper);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.node .mini-lock svg{width:10px;height:10px;color:var(--muted)}
+.start{position:absolute;transform:translate(-50%,-100%);background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:8px 12px;box-shadow:0 8px 18px rgba(30,43,69,.12);white-space:nowrap;text-align:center}
+.start b{display:block;font-size:13px}
+.start span{font-size:11px;color:var(--stone)}
+.start:after{content:"";position:absolute;left:50%;bottom:-7px;width:12px;height:12px;background:var(--paper);border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:translateX(-50%) rotate(45deg)}
+.daru{position:absolute;height:70px;transform:translate(-50%,-50%)}
+/* sheet bài học */
+.dim{position:absolute;inset:0;background:rgba(28,28,28,.35);z-index:10}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--washi);border-radius:32px 32px 0 0;z-index:11;padding:10px 20px 40px}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--lineStrong);margin:0 auto 14px}
+.sheet .ov{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--kin)}
+.sheet h2{margin:4px 0 2px;font-size:22px}
+.sheet .jp{font-family:var(--jp);font-weight:700;font-size:15px;color:var(--stone)}
+.steps{margin:16px 0 18px;display:flex;flex-direction:column}
+.step{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:0}
+.step .si{width:32px;height:32px;border-radius:10px;background:var(--aiTint);color:var(--ai);display:flex;align-items:center;justify-content:center;font-family:var(--jp);font-weight:800;font-size:15px}
+.step b{flex:1;font-size:14px;font-weight:500}
+.step span{font-size:12px;color:var(--muted)}
+.words{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.words i{font-style:normal;font-family:var(--jp);font-weight:700;font-size:14px;background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:4px 10px}
+.btn2{height:52px;border-radius:99px;border:1px solid var(--line);background:var(--paper);color:var(--ai);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;margin-top:10px}
+/* B: danh sách chương */
+.clist{display:flex;flex-direction:column;gap:12px}
+.chap .rows{margin-top:12px;border-top:1px solid rgba(255,253,248,.14);padding-top:4px}
+.lrow2{display:flex;align-items:center;gap:12px;padding:8px 0}
+.lrow2 .n{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--jp);font-weight:800;font-size:15px;flex:none}
+.lrow2 b{flex:1;font-size:14px;font-weight:500}
+.lrow2 span{font-size:11px;opacity:.7}
+.vline{width:2px;height:10px;margin-left:16px;background-image:linear-gradient(var(--mist) 50%,transparent 0);background-size:2px 5px;opacity:.5}
+</style>
+
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol></svg>
+<div class="board">
+  <header>
+    <h1>Learn 学ぶ — lộ trình chương → bài</h1>
+    <p>Learn chuyển sang <b>học theo lộ trình</b> (PIVOT_PLAN §3): cấp (N5) → <b>chương</b> (thẻ lớn) → <b>các bài</b> nối bằng <b>đường chấm uốn lượn</b> giống cảnh 2 của onboarding: bài xong nền Ai + dấu ✓ Kin, bài kế Shu có quầng, bài sau khoá (xám), checkpoint <b>関</b> và bài kiểm tra chương <b>試</b> viền Kin. Bài sau chỉ mở khi xong bài trước. Cùng token / thẻ / tab bar với Daily và Notebook. Daru chỉ xuất hiện 1 lần, cạnh bài kế (quy tắc "lộ trình" = <i>determined</i>). Nội dung mock: N5 · 4 chương.</p>
+  </header>
+  <div class="row" id="row"></div>
+  <h2 class="sys-h">Component</h2>
+  <p class="sys-p">Dùng lại token + component đã có; mới thêm 3 component cho Learn.</p>
+  <table class="tbl" id="tbl"></table>
+</div>
+<script>
+const LOCK = `<svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><rect x="5" y="11" width="14" height="10" rx="2.5" fill="currentColor"/></svg>`;
+const tabbar = `<div class="fade"></div><div class="tabbar"><div class="tab"><i></i>Daily</div><div class="tab on"><i></i>Learn</div><div class="tab daru"><i><img src="../../brand/mascot/poses/daruma-front.png" alt=""></i>Daru</div><div class="tab"><i></i>Dictionary</div><div class="tab"><i></i>Notebook</div></div><div class="home"></div>`;
+const statusBar = `<div class="status"><span>9:41</span><span class="isl"></span><span>●●●</span></div>`;
+const head = `${statusBar}<div class="sunbg"></div>
+  <div class="hrow"><div><div class="title"><span class="jp">学ぶ</span><span class="en">Learn</span></div></div><div class="avatar"><svg><use href="#i-person"/></svg></div></div>`;
+const lvrow = `<div class="lvrow"><span class="chip"><span class="lv">N5</span>Beginner<span class="cv">▾</span></span><span class="sum">7 / 24 lessons</span></div>`;
+
+const chapters = [
+  {n:1, jp:'基本の会話', en:'Basic conversation', wm:'話', state:'on', lessons:[
+    ['一','Greetings','done'],['二','Introducing yourself','done'],['三','Numbers 1–10','done'],
+    ['関','Checkpoint','cp done'],['四','Time & days','cur'],['五','Shopping','lock'],['六','Asking the way','lock'],['試','Chapter test','test lock']]},
+  {n:2, jp:'毎日の生活', en:'Daily life', wm:'生', state:'off', lessons:[
+    ['一','My morning','lock'],['二','At school','lock'],['関','Checkpoint','cp lock'],['三','After work','lock']]},
+  {n:3, jp:'食べ物', en:'Food & drink', wm:'食', state:'off'},
+  {n:4, jp:'町と旅行', en:'Town & travel', wm:'旅', state:'off'},
+];
+
+// Vẽ đường: các nút uốn lượn trái ↔ phải
+const XS=[195,288,195,102]; const STEP=104;
+function pathBlock(ch, opt={}){
+  let yy=56; const pts = ch.lessons.map((l,i)=>{ if(i && l[2].includes('cur') && !opt.noStart) yy+=40; const p={x:XS[i%4], y:yy, l}; yy+=STEP; return p;});
+  const H = pts[pts.length-1].y+70;
+  const seg=(a,b)=>{const my=(a.y+b.y)/2; return `C ${a.x} ${my}, ${b.x} ${my}, ${b.x} ${b.y}`};
+  let dDone=`M ${pts[0].x} ${pts[0].y}`, dRest='', curI=pts.findIndex(p=>p.l[2].includes('cur'));
+  pts.slice(1).forEach((p,i)=>{ if(i+1<=curI) dDone+=' '+seg(pts[i],p); else { if(!dRest) dRest=`M ${pts[i].x} ${pts[i].y}`; dRest+=' '+seg(pts[i],p);} });
+  const svg=`<svg class="trail" width="390" height="${H}"><path d="${dRest}" fill="none" stroke="var(--lineStrong)" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 11"/><path d="${dDone}" fill="none" stroke="var(--ai)" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 11" opacity=".55"/></svg>`;
+  const nodes=pts.map(p=>{const [g,t,s]=p.l; const locked=s.includes('lock');
+    return `<div class="node ${s}" style="left:${p.x}px;top:${p.y}px"><div class="c">${g}${locked&&!s.includes('cp')&&!s.includes('test')?'':''}${locked&&(s.includes('cp')||s.includes('test'))?`<span class="mini-lock">${LOCK}</span>`:''}</div><div class="lbl">${t}</div></div>`}).join('');
+  let extra='';
+  if(curI>=0 && !opt.noStart){const p=pts[curI];
+    extra+=`<div class="start" style="left:${p.x}px;top:${p.y-50}px"><b>Start · Lesson 4</b><span>6 steps · about 8 min</span></div>`;
+    const dx = p.x>195 ? -120 : 120;
+    extra+=`<img class="daru" src="../../brand/mascot/poses/daruma-determined.png" style="left:${p.x+dx}px;top:${p.y+4}px">`;}
+  return `<div class="path" style="height:${H}px">${svg}${nodes}${extra}</div>`;
+}
+const chapCard = (ch, opt={}) => {
+  const tot = ch.lessons? ch.lessons.length : 6; const done = ch.lessons? ch.lessons.filter(l=>l[2].includes('done')).length : 0;
+  if(ch.state==='on') return `<div class="chap on"><div class="wm">${ch.wm}</div><div class="ov">Chapter ${ch.n} · N5</div><div class="tt"><b>${ch.en}</b><span>${ch.jp}</span></div>
+    <div class="meta"><span>${done} / ${tot} done</span><span>Lesson 4 next</span></div><div class="pb"><i style="width:${done/tot*100}%"></i></div>${opt.inner||''}</div>`;
+  return `<div class="chap off"><div class="wm">${ch.wm}</div><span class="lockic">${LOCK}</span><div class="ov">Chapter ${ch.n} · N5</div><div class="tt"><b>${ch.en}</b><span>${ch.jp}</span></div>
+    <div class="meta" style="color:var(--muted)"><span>${tot} lessons</span><span>Finish chapter ${ch.n-1} to unlock</span></div></div>`;
+};
+
+// A: một đường dài, thẻ chương chen giữa
+const screenA = `${head}<div class="content">${lvrow}${chapCard(chapters[0])}${pathBlock(chapters[0])}${chapCard(chapters[1])}${pathBlock(chapters[1])}${chapCard(chapters[2])}</div>${tabbar}`;
+
+// B: danh sách chương, chương đang học mở ra dạng danh sách dọc có đường chấm
+const rowsB = chapters[0].lessons.map(([g,t,s],i)=>{
+  const st = s.includes('done')? 'background:var(--paper);color:var(--ai)' : s.includes('cur')? 'background:var(--shu);color:var(--paper);box-shadow:0 0 0 5px rgba(178,58,48,.35)' : 'background:rgba(255,253,248,.1);color:var(--mist)';
+  const shape = (s.includes('cp')||s.includes('test'))? 'border-radius:10px;border:1.5px solid var(--kin);'+(s.includes('lock')?'background:transparent;color:var(--mist);border-color:rgba(255,253,248,.25)':'background:transparent;color:var(--kin)') : st;
+  return `${i?'<div class="vline"></div>':''}<div class="lrow2"><span class="n" style="${shape}">${g}</span><b style="${s.includes('lock')?'opacity:.6':''}">${t}</b><span>${s.includes('done')?'✓':s.includes('cur')?'<span style="opacity:1;color:var(--kin);font-weight:700">Start ›</span>':''}</span></div>`}).join('');
+const screenB = `${head}<div class="content">${lvrow}<div class="clist">${chapCard(chapters[0],{inner:`<div class="rows">${rowsB}</div>`})}${chapCard(chapters[1])}${chapCard(chapters[2])}${chapCard(chapters[3])}</div></div>${tabbar}`;
+
+// C: chạm bài → sheet
+const steps=[['札','New words','5 words'],['文','Grammar','〜は〜です'],['筆','Writing','時 · 日 · 月'],['問','Quiz','8 questions'],['聞','Listen & write','4 sentences'],['話','Speaking','3 phrases']];
+const screenC = `${head}<div class="content">${lvrow}${chapCard(chapters[0])}${pathBlock(chapters[0],{noStart:true})}</div>${tabbar}
+ <div class="dim"></div><div class="sheet"><div class="grab"></div><div class="ov">Chapter 1 · Lesson 4</div><h2>Time & days</h2><div class="jp">時間と曜日</div>
+ <div class="words"><i>時</i><i>今</i><i>午前</i><i>午後</i><i>月曜日</i></div>
+ <div class="card steps">${steps.map(([g,t,d])=>`<div class="step"><span class="si">${g}</span><b>${t}</b><span>${d}</span></div>`).join('')}</div>
+ <div class="btn">Start lesson · about 8 min</div></div>`;
+
+const screens = [
+  ['A · Một đường dài', 'đề xuất', screenA, 1640,
+   `<ul><li>Dưới header: chip cấp <b>N5 Beginner ▾</b> (đổi cấp / làm test xếp lớp) + "7 / 24 lessons".</li>
+   <li><b>Thẻ chương</b> nền Ai (chương đang học): "Chapter 1 · N5", tên Anh + Nhật, chữ Nhật mờ lớn ở góc, thanh tiến độ Kin. Chương chưa mở: thẻ giấy + ổ khoá.</li>
+   <li><b>Đường chấm</b> uốn lượn nối các bài (đoạn đã đi màu Ai nhạt, đoạn sau màu Line). Nút bài: xong = Ai + ✓ Kin; <b>bài kế = Shu có quầng</b> + bóng chú thích "Start · Lesson 4 / 6 steps · about 8 min"; chưa mở = xám.</li>
+   <li><b>関 Checkpoint</b> (ô vuông viền Kin) chen giữa, <b>試 Chapter test</b> cuối chương — chưa mở có ổ khoá nhỏ.</li>
+   <li>Daru (determined) đứng cạnh bài kế — Daru duy nhất trên màn. Mở tab → tự cuộn tới bài kế; thẻ chương dính đầu màn khi cuộn.</li></ul>`],
+  ['B · Danh sách chương', 'phương án', screenB, 1020,
+   `Mỗi chương 1 thẻ; chương đang học mở ra danh sách bài dọc (nối chấm thẳng), chương khác thu gọn + khoá. Gọn, dễ quét, nhưng mất cảm giác "con đường" của onboarding.`],
+  ['C · Chạm một bài', 'trạng thái', screenC, 1000,
+   `Chạm nút bài → sheet: "Chapter 1 · Lesson 4", tên bài + tên Nhật, các từ mới (chip), 6 bước của bài (từ mới → ngữ pháp → luyện viết → quiz → nghe viết → nói, theo PIVOT_PLAN §3.2), nút Shu "Start lesson". Bài khoá: sheet có nút "Jump here" (test ngắn để bỏ qua).`],
+];
+document.getElementById('row').innerHTML = screens.map(([t,tag,html,h,note])=>`
+  <div class="col"><h3>${t}<small>${tag}</small></h3>
+  <div class="phone" style="height:${h}px">${html}</div><div class="note">${note}</div></div>`).join('');
+
+document.getElementById('tbl').innerHTML = `<tr><th>Phần</th><th>Component</th><th>Ghi chú</th></tr>
+<tr><td>Header</td><td><code>BrandHeader("学ぶ","Learn",.plain)</code></td><td>giống Daily / Notebook</td></tr>
+<tr><td>Chip cấp</td><td><code>ShoChip</code> (có ▾)</td><td>mở sheet chọn cấp / test xếp lớp</td></tr>
+<tr><td>Thẻ chương</td><td><b>ChapterCard</b> (mới)</td><td>Ai + thanh <code>.onBrand</code>; khoá = Paper + <code>lock</code></td></tr>
+<tr><td>Nút bài</td><td><b>LessonNode</b> (mới)</td><td>done / current / locked · lesson / checkpoint 関 / test 試 — lấy từ <code>OnboardingPathScene.lessonNode</code></td></tr>
+<tr><td>Đường chấm</td><td><b>LessonTrail</b> (mới, <code>Path</code> + dash [1,11])</td><td>như <code>OnboardingPathScene.trail</code></td></tr>
+<tr><td>Daru</td><td><code>DarumaView(.determined)</code></td><td>chỉ cạnh bài kế</td></tr>
+<tr><td>Sheet bài</td><td><code>ShoCard</code> + <code>ListRow</code> + <code>ShoButton</code></td><td>bước bài + Start</td></tr>`;
+</script>
+</body>
+</html>

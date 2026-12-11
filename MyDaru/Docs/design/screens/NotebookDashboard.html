@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MyDaru — Notebook dashboard (2026-12-11)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Klee+One:wght@400;600&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* Token + khung lấy nguyên từ DailyDaruma.html (phương án C đã chốt) để hai màn đồng bộ. */
+:root{
+  --washi:#F5F1E8; --paper:#FFFDF8; --sumi:#1C1C1C; --stone:#6B665E; --muted:#8C8579;
+  --ai:#1E2B45; --aiTint:#E7EAF1; --aiSoft:#8E98B0; --mist:#C9CCD6; --shu:#B23A30; --shuDeep:#8E2C24; --shuTint:#F3E3DF; --sunTint:#EFD9D3;
+  --kin:#B08D57; --line:#E8E1D3; --lineStrong:#DDD5C6; --track:#EFE9DD;
+  --ui:'Zen Kaku Gothic New',sans-serif; --jp:'Shippori Mincho',serif; --hand:'Klee One',serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#DCD6CA;font-family:var(--ui);color:var(--sumi)}
+.board{padding:48px 56px 80px}
+.board>header h1{font-family:var(--jp);font-weight:800;font-size:34px;margin:0 0 6px}
+.board>header p{margin:0;color:var(--stone);font-size:15px;max-width:1040px;line-height:1.6}
+.row{display:flex;flex-wrap:wrap;gap:44px;margin-top:36px;align-items:flex-start}
+.col{width:390px}
+.col h3{font-family:var(--jp);font-weight:800;font-size:22px;margin:0 0 14px}
+.col h3 small{font-family:var(--ui);font-weight:700;font-size:11px;letter-spacing:.08em;color:var(--shuDeep);background:var(--shuTint);border-radius:99px;padding:3px 9px;margin-left:8px;vertical-align:middle}
+.note{margin-top:16px;font-size:13px;line-height:1.6;color:#3E3A34}
+.note b{color:var(--sumi)}
+.note ul{margin:6px 0 0;padding-left:18px}
+
+/* phone */
+.phone{width:390px;height:844px;border-radius:44px;overflow:hidden;position:relative;background:var(--washi);
+  box-shadow:0 24px 60px rgba(30,43,69,.22),0 0 0 10px #111,0 0 0 11px #333}
+.status{height:50px;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0 34px;font-weight:700;font-size:15px;position:relative;z-index:5}
+.status .isl{position:absolute;left:50%;top:11px;transform:translateX(-50%);width:120px;height:34px;border-radius:20px;background:#000}
+.home{width:134px;height:5px;border-radius:9px;background:var(--sumi);position:absolute;bottom:8px;left:50%;transform:translateX(-50%);z-index:9}
+.sunbg{position:absolute;width:220px;height:220px;border-radius:50%;background:var(--sunTint);right:-70px;top:-50px}
+
+/* BrandHeader */
+.hrow{display:flex;align-items:flex-end;justify-content:space-between;padding:4px 22px 0 24px;position:relative;z-index:3}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--kin);font-weight:500}
+.title{display:flex;align-items:baseline;gap:10px;margin-top:2px}
+.title .jp{font-family:var(--jp);font-weight:800;font-size:40px;line-height:46px;letter-spacing:.06em}
+.title .en{font-size:17px;color:var(--stone)}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--paper);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(30,43,69,.08);margin-bottom:6px}
+.avatar svg{width:20px;height:20px;color:var(--stone)}
+
+/* ShoCard + content (giống Daily) */
+.content{padding:14px 20px 0;display:flex;flex-direction:column;gap:12px;position:relative;z-index:3}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:22px;box-shadow:0 6px 16px rgba(30,43,69,.06)}
+.sec{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--stone);font-weight:700;margin:10px 4px -2px;display:flex;justify-content:space-between}
+.sec a{letter-spacing:0;text-transform:none;font-weight:500;color:var(--ai)}
+
+/* ContinueDeckCard → dùng lại cho "Review" */
+.continue{padding:14px 14px 14px 16px;display:flex;align-items:center;gap:14px}
+.continue .k{width:52px;height:52px;border-radius:16px;background:var(--aiTint);display:flex;align-items:center;justify-content:center;font-family:var(--jp);font-weight:800;font-size:24px;color:var(--ai);flex:none}
+.continue .k.muted{background:var(--track);color:var(--muted)}
+.continue .t{flex:1;min-width:0;height:52px;display:flex;flex-direction:column;justify-content:center}
+.continue .ov{font-size:11px;letter-spacing:.1em;color:var(--stone);font-weight:500;text-transform:uppercase}
+.continue b{display:block;font-size:16px;margin:3px 0 0}
+.bar{height:6px;border-radius:9px;background:var(--track);display:flex;overflow:hidden;gap:2px}
+.bar i{display:block;height:100%}
+.play{width:44px;height:44px;border-radius:50%;background:var(--shu);display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 6px 14px rgba(178,58,48,.3)}
+.play:after{content:"";border-left:13px solid var(--paper);border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:4px}
+
+/* "weekC"-style overview: số lớn trái + thanh chồng */
+.overview{padding:14px 16px}
+.overview .top{display:flex;align-items:flex-end;justify-content:space-between}
+.overview .num{font-weight:900;font-size:34px;line-height:36px}
+.overview .num small{font-size:12px;font-weight:500;color:var(--stone);margin-left:6px}
+.overview .delta{font-size:12px;color:var(--stone)}
+.overview .bar{height:8px;margin-top:12px}
+
+/* DailyTile 2×2 */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mini{padding:14px;height:104px;display:flex;flex-direction:column;justify-content:space-between;position:relative}
+.mini .n{font-weight:900;font-size:28px;line-height:30px}
+.mini .l{font-size:12px;color:var(--stone);line-height:16px;display:flex;align-items:center;gap:6px}
+.mini .d{font-size:12px;color:var(--muted);line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .d i{font-style:normal;font-family:var(--jp);font-weight:700;color:var(--sumi)}
+.mini .g{position:absolute;right:14px;top:14px;font-family:var(--jp);font-weight:800;font-size:18px;color:var(--lineStrong)}
+.mini.tricky .n{color:var(--shu)}
+.dot{width:8px;height:8px;border-radius:2px;flex:none;display:inline-block}
+
+/* shelf */
+.shelf{display:flex;gap:16px;overflow:hidden;margin:0 -20px;padding:4px 20px 10px}
+.nb{flex:none;width:104px}
+.nb .meta{margin-top:10px;padding-left:2px}
+.nb .meta b{display:block;font-size:13px;line-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nb .meta span{font-size:11px;color:var(--stone)}
+.cover{width:104px;height:130px;position:relative;border-radius:6px 9px 9px 6px;overflow:hidden;
+  box-shadow:0 1px 0 rgba(0,0,0,.1),4px 10px 18px rgba(30,43,69,.25), inset 3px 0 0 rgba(0,0,0,.12)}
+.cover .stitch{position:absolute;inset:5px;border:1px dashed rgba(255,255,255,.22);border-radius:4px}
+.cover .sheen{position:absolute;inset:0;background:radial-gradient(120% 80% at 20% 10%,rgba(255,255,255,.18),transparent 60%),radial-gradient(90% 70% at 90% 100%,rgba(0,0,0,.18),transparent 60%)}
+.cover .elastic{position:absolute;top:0;bottom:0;right:13px;width:6px;z-index:3}
+.cover .sleeve{position:absolute;left:0;right:0;bottom:18px;height:42px;background:var(--paper);z-index:2;padding:7px 0 0 10px}
+.cover .sleeve b{display:block;font-size:10px;font-weight:900;white-space:nowrap;overflow:hidden;max-width:64px}
+.cover .sleeve span{display:block;font-family:var(--jp);font-weight:700;font-size:9px;color:var(--stone)}
+.new .cover{background:transparent;border:1.5px dashed var(--lineStrong);box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--stone);font-size:12px}
+.new .plus{width:34px;height:34px;border-radius:50%;background:var(--paper);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--ai)}
+.autotag{position:absolute;left:8px;top:8px;z-index:3;font-size:8px;font-weight:700;letter-spacing:.1em;color:var(--paper);background:rgba(0,0,0,.25);border-radius:99px;padding:2px 6px}
+
+/* ListRow */
+.lrow{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.lrow .ic{width:36px;height:36px;border-radius:12px;background:var(--shuTint);color:var(--shuDeep);display:flex;align-items:center;justify-content:center;font-family:var(--jp);font-weight:800;font-size:17px}
+.lrow b{flex:1;font-size:15px;font-weight:500}
+.lrow span{font-size:13px;color:var(--stone)}
+.chev{color:var(--muted);font-size:18px;margin-left:4px}
+
+/* tab bar (Daily) */
+.tabbar{position:absolute;left:14px;right:14px;bottom:28px;height:68px;border-radius:99px;background:var(--paper);border:1px solid var(--line);box-shadow:0 10px 30px rgba(30,43,69,.14);display:flex;align-items:center;justify-content:space-around;padding:0 6px;z-index:8}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--stone);width:62px}
+.tab i{width:46px;height:30px;border-radius:99px;display:flex;align-items:center;justify-content:center}
+.tab i:after{content:"";width:16px;height:16px;border:1.8px solid currentColor;border-radius:4px}
+.tab.on{color:var(--ai);font-weight:700}
+.tab.on i{background:var(--ai);color:var(--paper)}
+.tab.daru i{width:56px;height:56px;border-radius:50%;background:var(--ai);border:3px solid var(--paper);margin-top:-30px;overflow:hidden;box-shadow:0 8px 16px rgba(30,43,69,.28);align-items:flex-end}
+.tab.daru i:after{display:none}
+.tab.daru img{width:44px;margin-bottom:-4px}
+.fade{position:absolute;left:0;right:0;bottom:0;height:130px;background:linear-gradient(rgba(245,241,232,0),var(--washi) 55%);z-index:7}
+
+/* push list */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:6px 18px 0}
+.round{width:40px;height:40px;border-radius:50%;background:var(--paper);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--ai)}
+.topbar .tt{font-weight:700;font-size:16px}
+.seg{display:flex;gap:4px;background:var(--track);border-radius:99px;padding:4px}
+.seg div{flex:1;text-align:center;font-size:12px;font-weight:700;padding:8px 0;border-radius:99px;color:var(--stone);display:flex;align-items:center;justify-content:center;gap:5px}
+.seg .on{background:var(--paper);color:var(--sumi);box-shadow:0 2px 6px rgba(30,43,69,.1)}
+.list{overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+.li .k{font-family:var(--jp);font-weight:800;font-size:20px;min-width:58px;white-space:nowrap}
+.li .m{flex:1;font-size:12px;color:var(--stone)}
+.li .m b{display:block;font-size:14px;color:var(--sumi);font-weight:500}
+.miss{display:flex;gap:4px}
+.miss i{width:8px;height:8px;border-radius:50%;background:var(--lineStrong)}
+.miss i.x{background:var(--shu)}
+.lead{font-size:13px;color:var(--stone);line-height:1.5;margin:0 4px}
+.dock{position:absolute;left:20px;right:20px;bottom:40px;z-index:8}
+.btn{height:52px;border-radius:99px;background:var(--shu);color:var(--paper);font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(178,58,48,.28)}
+.empty{padding:22px 18px;text-align:center}
+.empty .k{width:52px;height:52px;border-radius:16px;background:var(--track);color:var(--muted);display:flex;align-items:center;justify-content:center;font-family:var(--jp);font-weight:800;font-size:24px;margin:0 auto 10px}
+.empty b{font-size:16px}
+.empty p{margin:6px 0 0;font-size:13px;color:var(--stone);line-height:1.5}
+
+/* bảng component */
+.sys-h{font-family:var(--jp);font-weight:800;font-size:28px;margin:84px 0 4px}
+.sys-p{color:var(--stone);margin:0 0 20px;font-size:15px;max-width:1040px;line-height:1.6}
+.tbl{border-collapse:collapse;background:var(--paper);border-radius:16px;overflow:hidden;font-size:13px;max-width:1100px}
+.tbl td,.tbl th{padding:10px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.5}
+.tbl th{background:var(--track);font-size:12px;letter-spacing:.04em}
+.tbl code{font-size:12px;background:var(--track);border-radius:4px;padding:1px 5px}
+
+/* ---- 2026-12-11 b: ô gọn + chủ đề + JLPT ---- */
+/* A: gộp vào thẻ tổng quan — 4 cột dưới thanh */
+.legend4{display:grid;grid-template-columns:repeat(4,1fr);margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.legend4 div{display:flex;flex-direction:column;gap:2px;padding-left:10px;border-left:1px solid var(--line)}
+.legend4 div:first-child{padding-left:0;border-left:0}
+.legend4 b{font-size:22px;font-weight:900;line-height:24px}
+.legend4 span{font-size:11px;color:var(--stone);display:flex;align-items:center;gap:5px;white-space:nowrap}
+.legend4 .tricky b{color:var(--shu)}
+/* B: 4 ô nhỏ một hàng */
+.quad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.qt{padding:10px 10px 9px;height:66px;display:flex;flex-direction:column;justify-content:space-between;border-radius:18px}
+.qt b{font-size:22px;font-weight:900;line-height:24px}
+.qt span{font-size:11px;color:var(--stone);display:flex;align-items:center;gap:5px;white-space:nowrap}
+.qt.tricky b{color:var(--shu)}
+
+/* list ngang chung */
+.hscroll{display:flex;gap:12px;overflow:hidden;margin:0 -20px;padding:2px 20px 8px}
+/* Chủ đề — giống Daily Reading Card */
+.topic{flex:none;width:236px;padding:12px;display:flex;gap:12px;align-items:center}
+.topic .thumb{width:52px;height:52px;border-radius:14px;background:var(--sunTint);flex:none;display:flex;align-items:center;justify-content:center;font-family:var(--jp);font-weight:800;font-size:24px;color:var(--shuDeep)}
+.topic .t{flex:1;min-width:0}
+.topic b{display:block;font-family:var(--jp);font-size:16px;line-height:20px}
+.topic .en{font-size:12px;color:var(--stone);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topic .meta{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:6px}
+.topic .pbar{height:4px;border-radius:9px;background:var(--track);margin-top:4px;overflow:hidden}
+.topic .pbar i{display:block;height:100%;background:var(--ai);border-radius:9px}
+/* JLPT — ô vuông */
+.lvlist{display:flex;flex-direction:column;gap:8px}
+.lv{padding:12px;display:flex;gap:12px;align-items:center}
+.lv .badge{width:52px;height:52px;border-radius:12px;background:var(--aiTint);display:flex;align-items:center;justify-content:center;flex:none}
+.lv.cur .badge{background:rgba(255,253,248,.12)}
+.lv .t{flex:1;min-width:0}
+.lv .code{font-family:var(--jp);font-weight:800;font-size:24px;line-height:28px;color:var(--ai)}
+.lv .n{font-size:11px;color:var(--stone)}
+.lv .pbar{height:4px;border-radius:9px;background:var(--track);overflow:hidden}
+.lv .pbar i{display:block;height:100%;background:var(--ai)}
+.lv.cur{background:var(--ai);border-color:var(--ai)}
+.lv.cur .code{color:var(--paper)} .lv.cur .n{color:var(--mist)} .lv.cur .pbar{background:rgba(255,253,248,.18)} .lv.cur .pbar i{background:var(--kin)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol></svg>
+<div class="board">
+  <header>
+    <h1>Notebook 手帳 — dashboard</h1>
+    <p>Bám chức năng đã chốt 2026-12-11 và <b>ngôn ngữ của màn Daily (phương án C)</b>: nền Washi, thẻ giấy phẳng, thẻ "Continue" và ô 2×2 dùng lại nguyên component. Không có Daru trong màn, không thêm màu mới. Thứ tự: <b>tổng quan → sổ tay → theo chủ đề → theo JLPT</b>. Chủ đề + JLPT ở đây vì Learn chuyển sang lộ trình (Chương → Bài).</p>
+  </header>
+  <div class="row" id="row"></div>
+
+  <h2 class="sys-h">Dùng lại component</h2>
+  <p class="sys-p">Hầu hết là component sẵn có; chỉ cần 1 component mới nhỏ (thanh chồng nhiều màu). DailyTile đang nằm trong Features/Daily → chuyển vào DesignSystem vì dùng ở ≥ 2 feature (rule ARCHITECTURE).</p>
+  <table class="tbl">
+    <tr><th>Khối trên màn</th><th>Component</th><th>Thay đổi</th></tr>
+    <tr><td>Header 手帳 Notebook + eyebrow</td><td><code>BrandHeader</code></td><td>Giữ, không eyebrow (số từ đã ở thẻ tổng quan)</td></tr>
+    <tr><td>Thẻ tổng quan</td><td><code>ShoCard</code> + <b>mới</b> <code>ShoStackedBar</code></td><td>Thanh 4 đoạn cao 8 (Ai / Ai nhạt / Shu / Line strong)</td></tr>
+    <tr><td>4 số Known · Learning · Tricky · Saved</td><td>trong thẻ tổng quan (A)</td><td>Thay 4 <code>StatTile</code>; StatTile giữ cho Daily</td></tr>
+    <tr><td>By topic (cuộn ngang)</td><td>như <code>DailyReadingCard</code></td><td>Mới: <code>TopicCard</code> (ô chữ 52 Sun tint + tên + "x / y known" + thanh 4)</td></tr>
+    <tr><td>By JLPT level (cuộn ngang)</td><td><code>ShoCard</code></td><td>Mới: <code>LevelCard</code> 96×112, cấp hiện tại nền Ai + thanh Kin</td></tr>
+    <tr><td>Kệ My notebooks</td><td><code>NotebookShelfItem</code> / <code>LeatherNotebookCover</code></td><td>Giữ nguyên</td></tr>
+    <tr><td>Bỏ</td><td><code>NotebookStatTile</code>, <code>NotebookPhraseRow</code>, danh sách All words, ô "to review"</td><td>Phrases ẩn đến khi chốt §12</td></tr>
+  </table>
+</div>
+
+<script>
+const tabbar = `<div class="fade"></div><div class="tabbar"><div class="tab"><i></i>Daily</div><div class="tab"><i></i>Learn</div><div class="tab daru"><i><img src="../../brand/mascot/poses/daruma-front.png" alt=""></i>Daru</div><div class="tab"><i></i>Dictionary</div><div class="tab on"><i></i>Notebook</div></div><div class="home"></div>`;
+const statusBar = `<div class="status"><span>9:41</span><span class="isl"></span><span>●●●</span></div>`;
+const header = eyebrow => `${statusBar}<div class="sunbg"></div>
+  <div class="hrow"><div>${eyebrow?`<div class="eyebrow">${eyebrow}</div>`:''}<div class="title"><span class="jp">手帳</span><span class="en">Notebook</span></div></div><div class="avatar"><svg><use href="#i-person"/></svg></div></div>`;
+
+const C = {known:'var(--ai)', learn:'var(--aiSoft)', tricky:'var(--shu)', saved:'var(--lineStrong)'};
+const stacked = (k,l,t,s) => `<div class="bar"><i style="flex:${k};background:${C.known}"></i><i style="flex:${l};background:${C.learn}"></i><i style="flex:${t};background:${C.tricky}"></i><i style="flex:${s};background:${C.saved}"></i></div>`;
+
+const review = due => due
+  ? `<div class="card continue"><div class="k">復</div><div class="t"><div class="ov">Review · about 3 min</div><b>12 words due today</b></div><div class="play"></div></div>`
+  : `<div class="card continue"><div class="k muted">復</div><div class="t"><div class="ov">Review · next: 6 tomorrow</div><b>All caught up</b></div><span class="chev">›</span></div>`;
+
+const overview = `<div class="card overview"><div class="top"><div class="num">128<small>words</small></div><span class="delta">+14 this week</span></div>${stacked(44,49,9,26)}</div>`;
+
+
+const legend = (k,l,t,sv) => `<div class="legend4">
+  <div><b>${k}</b><span><i class="dot" style="background:${C.known}"></i>Known</span></div>
+  <div><b>${l}</b><span><i class="dot" style="background:${C.learn}"></i>Learning</span></div>
+  <div class="tricky"><b>${t}</b><span><i class="dot" style="background:${C.tricky}"></i>Tricky</span></div>
+  <div><b>${sv}</b><span><i class="dot" style="background:${C.saved}"></i>Saved</span></div></div>`;
+const overviewA = `<div class="card overview"><div class="top"><div class="num">128<small>words</small></div><span class="delta">+14 this week</span></div>${stacked(44,49,9,26)}${legend(44,49,9,26)}</div>`;
+const quad = `<div class="quad">
+  <div class="card qt"><b>44</b><span><i class="dot" style="background:${C.known}"></i>Known</span></div>
+  <div class="card qt"><b>49</b><span><i class="dot" style="background:${C.learn}"></i>Learning</span></div>
+  <div class="card qt tricky"><b>9</b><span><i class="dot" style="background:${C.tricky}"></i>Tricky</span></div>
+  <div class="card qt"><b>26</b><span><i class="dot" style="background:${C.saved}"></i>Saved</span></div></div>`;
+
+const books = [
+  {en:'Travel', jp:'旅行', n:24, c:'#3F6496', band:'#2C4B78'},
+  {en:'Food', jp:'食べ物', n:18, c:'#C0703A', band:'#9E5426'},
+  {en:'Anime lines', jp:'', n:12, c:'#6B6A4E', band:'#56553C'},
+];
+const cover = b => `<div class="cover" style="background:${b.c}"><div class="sheen"></div><div class="stitch"></div><div class="sleeve"><b>${b.en}</b><span>${b.jp||'&nbsp;'}</span></div><div class="elastic" style="background:${b.band}"></div></div>`;
+const shelf = `<div class="sec">My notebooks <a>See all ›</a></div>
+  <div class="shelf">
+    ${books.map(b=>`<div class="nb">${cover(b)}<div class="meta"><b>${b.en}</b><span>${b.n} words</span></div></div>`).join('')}
+    <div class="nb new"><div class="cover"><span class="plus">+</span>New notebook</div></div>
+  </div>`;
+
+const topicsData = [['自然','Nature','4',3,4],['毎日','Everyday','8',5,8],['季節','Seasons & life','5',1,5],['風景','Scenery','6',0,6],['食べ物','Food & drink','12',0,12]];
+const topics = `<div class="sec">By topic <a>See all ›</a></div>
+  <div class="hscroll">${topicsData.map(([g,en,n,k,t])=>`<div class="card topic"><div class="thumb">${g.slice(0,1)}</div><div class="t"><b>${g}</b><div class="en">${en}</div>
+    <div class="meta"><span>${n} words</span><span>${k} / ${t} known</span></div><div class="pbar"><i style="width:${k/t*100}%"></i></div></div></div>`).join('')}</div>`;
+
+const levels = [['N5',800,62,true],['N4',600,8],['N3',1800,0],['N2',1800,0],['N1',3000,0]];
+const jlpt = `<div class="sec">By JLPT level</div>
+  <div class="lvlist">${levels.map(([c,n,k,cur])=>`<div class="card lv ${cur?'cur':''}"><div class="badge"><div class="code">${c}</div></div><div class="t"><div class="n">${k} / ${n.toLocaleString('en')} known</div><div class="pbar" style="margin-top:8px;height:6px"><i style="width:${Math.max(k/n*100, k?3:0)}%"></i></div></div></div>`).join('')}</div>`;
+
+const screens = [
+  ['A · Gộp vào thẻ tổng quan', 'đề xuất', `${header('')}<div class="content">${overviewA}${shelf}${topics}${jlpt}</div>${tabbar}`, 1180,
+   `<ul><li><b>4 ô gộp vào thẻ tổng quan</b>: dưới thanh màu là 4 cột số + chấm màu (đúng là chú thích của thanh) → bớt hẳn 1 khối, gọn nhất.</li>
+   <li>Bỏ dòng phụ ("3+ weeks…", tên từ Tricky) và chữ Nhật mờ. Bỏ Characters.</li>
+   <li><b>By topic</b>: cuộn ngang, thẻ giống Daily reading (ô chữ Sun tint + tên Nhật/Anh + "x / y known").</li>
+   <li><b>By JLPT level</b>: danh sách dọc cố định N5 → N1, mỗi cấp 1 thẻ ngang giãn hết chiều ngang (ô mã cấp + "x / y known" + thanh); cấp hiện tại của người dùng nền Ai; dòng dưới = số từ đã thuộc / tổng từ của cấp.</li></ul>`],
+  ['B · 4 ô nhỏ một hàng', 'phương án', `${header('')}<div class="content">${overview}${quad}${shelf}${topics}${jlpt}</div>${tabbar}`, 1190,
+   `Giữ thẻ tổng quan riêng, 4 ô thu thành 1 hàng cao 66 (số + nhãn). Gọn hơn bản cũ một nửa nhưng vẫn 2 khối.`],
+];
+document.getElementById('row').innerHTML = screens.map(([t,tag,html,h,note])=>`
+  <div class="col"><h3>${t}<small>${tag}</small></h3>
+  <div class="phone" style="height:${h}px">${html}</div><div class="note">${note}</div></div>`).join('');
+</script>
+</body>
+</html>

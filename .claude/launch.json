@@ -4,7 +4,7 @@
     {
       "name": "docs",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "8765", "--directory", "ShoInk/Docs"],
+      "runtimeArgs": ["-m", "http.server", "8765", "--directory", "MyDaru/Docs"],
       "port": 8765
     }
   ]
