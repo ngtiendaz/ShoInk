@@ -15,6 +15,8 @@ struct MockDataDTO: Decodable {
         let phrases: [Phrase]
         /// Bộ từ tab Learn (schema v3).
         let decks: [Deck]
+        /// Lộ trình Learn: chương → bài (schema v4).
+        let chapters: [Chapter]
     }
 
     struct Character: Decodable {
@@ -55,6 +57,27 @@ struct MockDataDTO: Decodable {
         let wordIds: [String]
     }
 
+    struct Chapter: Decodable {
+        let id: String
+        let level: String
+        let number: Int
+        let japanese: String
+        let titles: [String: String]
+        let lessons: [Lesson]
+    }
+
+    struct Lesson: Decodable {
+        let id: String
+        let kind: String
+        let japanese: String
+        let titles: [String: String]
+        let wordIds: [String]
+        let grammar: String?
+        let steps: [String]
+        let minutes: Int
+        let deckId: String?
+    }
+
     struct StudyProgress: Decodable {
         let wordId: String
         let status: String
@@ -81,6 +104,8 @@ struct MockDataDTO: Decodable {
         let journalEntries: [JournalEntry]
         /// Trạng thái học ở tab Learn (schema v3).
         let studyProgress: [StudyProgress]
+        /// Bài đã học xong ở lộ trình Learn (schema v4); thiếu = chưa học bài nào.
+        let completedLessonIds: [String]?
     }
 
     struct Profile: Decodable {

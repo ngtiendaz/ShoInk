@@ -16,6 +16,14 @@ final class MockLearnRepository: LearnRepository {
         return deck
     }
 
+    func chapters(level: JLPTLevel) async throws -> [Chapter] {
+        database.chapters.filter { $0.level == level }.sorted { $0.number < $1.number }
+    }
+
+    func completedLessonIds() async throws -> Set<Lesson.ID> {
+        database.completedLessonIds
+    }
+
     func statuses(for wordIds: [Word.ID]) async throws -> [Word.ID: StudyStatus] {
         Dictionary(
             wordIds.map { ($0, database.studyProgress[$0]?.status ?? .new) },

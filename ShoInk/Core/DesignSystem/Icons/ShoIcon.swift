@@ -7,6 +7,8 @@ enum ShoIcon: String, CaseIterable, Sendable {
     case next          // arrow.right
     case back          // chevron.left
     case forward       // chevron.right
+    case up            // chevron.up (Learn › nút quay về bài hôm nay, 2026-12-11)
+    case down          // chevron.down
     case close         // xmark
     case check         // checkmark
     case add           // plus
@@ -39,6 +41,8 @@ enum ShoIcon: String, CaseIterable, Sendable {
         case .next: "arrow.right"
         case .back: "chevron.left"
         case .forward: "chevron.right"
+        case .up: "chevron.up"
+        case .down: "chevron.down"
         case .close: "xmark"
         case .check: "checkmark"
         case .add: "plus"

@@ -34,6 +34,8 @@ Route mới (`Route`): `.deck(id:)`, `.flashcards(deckId:)`, `.quiz(deckId:)` �
 ## 3. Bố cục từng màn
 
 ### 3.1 Learn (gốc)
+> **Thay bằng lộ trình chương → bài (2026-12-11, `design/screens/LearnPath.html`, DESIGN_SYSTEM.md › Learn).** Màn gốc không còn danh sách bộ từ; bộ từ vẫn mở được từ Notebook › By topic. Mô tả dưới đây là bản cũ (B15).
+
 ```
 学ぶ  Learn                         ☀
 DECKS
@@ -147,7 +149,7 @@ Bộ mock (23 từ hiện có): **自然 Nature** (木 山 川 水) · **毎日 
 | Models | `Deck`, `StudyStatus` (+ `StudyOutcome`), `QuizQuestion` |
 | Repository | `LearnRepository` (`decks()`, `deck(id:)`, `statuses(for:)`, `record(_:for:at:)`) + `MockLearnRepository` |
 | Logic (test) | `StudyProgress`, `QuizGenerator`, `FlashcardRound` (hàng đợi lượt thẻ), `QuizRun` (lượt quiz, câu sai quay lại) |
-| Features/Learn | `LearnView`/`LearnViewModel`, `Deck/DeckView`/`DeckViewModel`, `Flashcards/FlashcardsView`/`FlashcardsViewModel`, `Quiz/QuizView`/`QuizViewModel`, `Components/` (DeckCard, StudyModeCard, QuizOptionButton, FlashcardFace, StudySummaryCard) |
+| Features/Learn | `LearnView`/`LearnViewModel`, `Deck/DeckView`/`DeckViewModel`, `Flashcards/FlashcardsView`/`FlashcardsViewModel`, `Quiz/QuizView`/`QuizViewModel`, `Components/` (ChapterCard, LessonNode, LessonPathView, LessonSheet — lộ trình 2026-12-11; StudyModeCard, QuizOptionButton, FlashcardFace, StudySummaryCard) |
 | App | `Route` +3 case, `ScreenFactory`, `LearnFactory`, `AppContainer.learn` |
 | Test | `ShoInkTests/Logic/*` cho 4 file Logic; `MockLearnRepositoryTests` |
 

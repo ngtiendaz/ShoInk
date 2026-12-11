@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "anchorDate": "2026-12-01",
   "content": {
     "characters": [
@@ -2010,6 +2010,384 @@
           "w-ha"
         ]
       }
+    ],
+    "chapters": [
+      {
+        "id": "ch-n5-1",
+        "level": "N5",
+        "number": 1,
+        "japanese": "基本の言葉",
+        "titles": {
+          "en": "Basic words"
+        },
+        "lessons": [
+          {
+            "id": "l-n5-1-1",
+            "kind": "lesson",
+            "japanese": "木と山",
+            "titles": {
+              "en": "Trees & mountains"
+            },
+            "wordIds": [
+              "w-ki",
+              "w-yama"
+            ],
+            "grammar": "〜は〜です",
+            "steps": [
+              "newWords",
+              "grammar",
+              "writing",
+              "quiz",
+              "listenWrite",
+              "speaking"
+            ],
+            "minutes": 7,
+            "deckId": "d-nature"
+          },
+          {
+            "id": "l-n5-1-2",
+            "kind": "lesson",
+            "japanese": "川と水",
+            "titles": {
+              "en": "Rivers & water"
+            },
+            "wordIds": [
+              "w-kawa",
+              "w-mizu"
+            ],
+            "grammar": "〜も〜です",
+            "steps": [
+              "newWords",
+              "grammar",
+              "writing",
+              "quiz",
+              "listenWrite",
+              "speaking"
+            ],
+            "minutes": 7,
+            "deckId": "d-nature"
+          },
+          {
+            "id": "l-n5-1-3",
+            "kind": "lesson",
+            "japanese": "人",
+            "titles": {
+              "en": "People"
+            },
+            "wordIds": [
+              "w-hito",
+              "w-otona",
+              "w-ookii"
+            ],
+            "grammar": "〜の〜",
+            "steps": [
+              "newWords",
+              "grammar",
+              "writing",
+              "quiz",
+              "listenWrite",
+              "speaking"
+            ],
+            "minutes": 8,
+            "deckId": "d-everyday"
+          },
+          {
+            "id": "l-n5-1-cp",
+            "kind": "checkpoint",
+            "japanese": "関",
+            "titles": {
+              "en": "Checkpoint"
+            },
+            "wordIds": [
+              "w-ki",
+              "w-yama",
+              "w-kawa",
+              "w-mizu",
+              "w-hito",
+              "w-otona",
+              "w-ookii"
+            ],
+            "steps": [
+              "quiz",
+              "listenWrite"
+            ],
+            "minutes": 5,
+            "deckId": "d-everyday"
+          },
+          {
+            "id": "l-n5-1-4",
+            "kind": "lesson",
+            "japanese": "朝の駅",
+            "titles": {
+              "en": "Morning at the station"
+            },
+            "wordIds": [
+              "w-kesa",
+              "w-eki",
+              "w-aruku"
+            ],
+            "grammar": "〜に行きます",
+            "steps": [
+              "newWords",
+              "grammar",
+              "writing",
+              "quiz",
+              "listenWrite",
+              "speaking"
+            ],
+            "minutes": 8,
+            "deckId": "d-everyday"
+          },
+          {
+            "id": "l-n5-1-5",
+            "kind": "lesson",
+            "japanese": "静かな町",
+            "titles": {
+              "en": "A quiet town"
+            },
+            "wordIds": [
+              "w-shizuka",
+              "w-ue"
+            ],
+            "grammar": "〜な〜",
+            "steps": [
+              "newWords",
+              "grammar",
+              "writing",
+              "quiz",
+              "listenWrite",
+              "speaking"
+            ],
+            "minutes": 8,
+            "deckId": "d-everyday"
+          },
+          {
+            "id": "l-n5-1-test",
+            "kind": "chapterTest",
+            "japanese": "試",
+            "titles": {
+              "en": "Chapter test"
+            },
+            "wordIds": [
+              "w-ki",
+              "w-yama",
+              "w-kawa",
+              "w-mizu",
+              "w-hito",
+              "w-otona",
+              "w-ookii",
+              "w-kesa",
+              "w-eki",
+              "w-aruku",
+              "w-shizuka",
+              "w-ue"
+            ],
+            "steps": [
+              "quiz",
+              "listenWrite"
+            ],
+            "minutes": 10,
+            "deckId": "d-everyday"
+          }
+        ]
+      },
+      {
+        "id": "ch-n5-2",
+        "level": "N5",
+        "number": 2,
+        "japanese": "毎日の生活",
+        "titles": {
+          "en": "Daily life"
+        },
+        "lessons": [
+          {
+            "id": "l-n5-2-1",
+            "kind": "lesson",
+            "japanese": "約束",
+            "titles": {
+              "en": "Making plans"
+            },
+            "wordIds": [
+              "w-yakusoku",
+              "w-kisetsu"
+            ],
+            "grammar": "〜ましょう",
+            "steps": [
+              "newWords",
+              "grammar",
+              "writing",
+              "quiz",
+              "listenWrite",
+              "speaking"
+            ],
+            "minutes": 8,
+            "deckId": "d-seasons"
+          },
+          {
+            "id": "l-n5-2-2",
+            "kind": "lesson",
+            "japanese": "空気",
+            "titles": {
+              "en": "Weather"
+            },
+            "wordIds": [
+              "w-kuuki",
+              "w-tsumetai"
+            ],
+            "grammar": "〜い〜",
+            "steps": [
+              "newWords",
+              "grammar",
+              "writing",
+              "quiz",
+              "listenWrite",
+              "speaking"
+            ],
+            "minutes": 8,
+            "deckId": "d-seasons"
+          },
+          {
+            "id": "l-n5-2-cp",
+            "kind": "checkpoint",
+            "japanese": "関",
+            "titles": {
+              "en": "Checkpoint"
+            },
+            "wordIds": [
+              "w-yakusoku",
+              "w-kisetsu",
+              "w-kuuki",
+              "w-tsumetai"
+            ],
+            "steps": [
+              "quiz",
+              "listenWrite"
+            ],
+            "minutes": 5,
+            "deckId": "d-seasons"
+          },
+          {
+            "id": "l-n5-2-3",
+            "kind": "lesson",
+            "japanese": "人口",
+            "titles": {
+              "en": "Towns & people"
+            },
+            "wordIds": [
+              "w-jinkou"
+            ],
+            "grammar": "〜が〜あります",
+            "steps": [
+              "newWords",
+              "grammar",
+              "writing",
+              "quiz",
+              "listenWrite",
+              "speaking"
+            ],
+            "minutes": 8,
+            "deckId": "d-seasons"
+          },
+          {
+            "id": "l-n5-2-test",
+            "kind": "chapterTest",
+            "japanese": "試",
+            "titles": {
+              "en": "Chapter test"
+            },
+            "wordIds": [
+              "w-yakusoku",
+              "w-kisetsu",
+              "w-kuuki",
+              "w-tsumetai",
+              "w-jinkou"
+            ],
+            "steps": [
+              "quiz",
+              "listenWrite"
+            ],
+            "minutes": 10,
+            "deckId": "d-seasons"
+          }
+        ]
+      },
+      {
+        "id": "ch-n5-3",
+        "level": "N5",
+        "number": 3,
+        "japanese": "町と旅行",
+        "titles": {
+          "en": "Town & travel"
+        },
+        "lessons": [
+          {
+            "id": "l-n5-3-1",
+            "kind": "lesson",
+            "japanese": "木漏れ日",
+            "titles": {
+              "en": "In the forest"
+            },
+            "wordIds": [
+              "w-komorebi",
+              "w-kokage"
+            ],
+            "grammar": "〜で〜",
+            "steps": [
+              "newWords",
+              "grammar",
+              "writing",
+              "quiz",
+              "listenWrite",
+              "speaking"
+            ],
+            "minutes": 8,
+            "deckId": "d-scenery"
+          },
+          {
+            "id": "l-n5-3-2",
+            "kind": "lesson",
+            "japanese": "川沿い",
+            "titles": {
+              "en": "Along the river"
+            },
+            "wordIds": [
+              "w-kawazoi",
+              "w-sanroku"
+            ],
+            "grammar": "〜を歩きます",
+            "steps": [
+              "newWords",
+              "grammar",
+              "writing",
+              "quiz",
+              "listenWrite",
+              "speaking"
+            ],
+            "minutes": 8,
+            "deckId": "d-scenery"
+          },
+          {
+            "id": "l-n5-3-test",
+            "kind": "chapterTest",
+            "japanese": "試",
+            "titles": {
+              "en": "Chapter test"
+            },
+            "wordIds": [
+              "w-komorebi",
+              "w-kokage",
+              "w-kawazoi",
+              "w-sanroku"
+            ],
+            "steps": [
+              "quiz",
+              "listenWrite"
+            ],
+            "minutes": 10,
+            "deckId": "d-scenery"
+          }
+        ]
+      }
     ]
   },
   "user": {
@@ -2899,6 +3277,12 @@
         "status": "learning",
         "updatedAt": "2026-11-30T08:02:00Z"
       }
+    ],
+    "completedLessonIds": [
+      "l-n5-1-1",
+      "l-n5-1-2",
+      "l-n5-1-3",
+      "l-n5-1-cp"
     ]
   },
   "mockBehavior": {

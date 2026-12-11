@@ -60,6 +60,8 @@ struct ShoColors {
     let bgBrandTint = ShoPalette.aiTint
     let bgAccentTint = ShoPalette.shuTint
     let bgSunTint = ShoPalette.sunTint
+    /// Huy hiệu ✓ bài đã xong ở lộ trình Learn (Kin).
+    let bgGold = ShoPalette.kin
     /// Ai — splash Daruma, trùng màu `LaunchBackground` của launch screen hệ thống để không bị chớp.
     let bgSplash = ShoPalette.ai
     let bgInactive = ShoPalette.lineStrong

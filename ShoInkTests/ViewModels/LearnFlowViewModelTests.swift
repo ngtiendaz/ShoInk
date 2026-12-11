@@ -15,16 +15,54 @@ struct LearnFlowViewModelTests {
         try await container.learn.statuses(for: ["w-ki", "w-yama", "w-kawa", "w-mizu"])
     }
 
-    @Test func learnRootListsDecksAndOpensDeck() async throws {
+    /// MockData: N5 có 3 chương (7 + 5 + 3 bài); đã xong 3 bài đầu + checkpoint chương 1 → bài kế là Lesson 4.
+    @Test func learnRootShowsPathWithNextLesson() async throws {
         router.select(.learn)
         let viewModel = LearnViewModel(learn: container.learn, words: container.words, router: router)
         await viewModel.load()
-        #expect(viewModel.decks.count == 4)
-        let nature = try #require(viewModel.decks.first { $0.id == deckId })
-        #expect(nature.level == "N5")
-        #expect(nature.knownCount == 2)
-        viewModel.open(nature)
-        #expect(router.path(for: .learn).wrappedValue == [.deck(id: deckId)])
+        #expect(viewModel.chapters.map(\.number) == [1, 2, 3])
+        #expect(viewModel.doneCount == 4)
+        #expect(viewModel.totalCount == 15)
+        #expect(viewModel.chapters.map(\.state) == [.current, .locked, .locked])
+        let first = try #require(viewModel.chapters.first)
+        #expect(first.nodes.map(\.glyph) == ["一", "二", "三", "関", "四", "五", "試"])
+        #expect(first.nodes.map(\.state) == [.done, .done, .done, .done, .current, .locked, .locked])
+        let next = try #require(first.next)
+        #expect(next.ordinal == 4)
+        #expect(viewModel.currentLessonId == next.id)
+        #expect(viewModel.chapters.dropFirst().allSatisfy { $0.next == nil })
+    }
+
+    @Test func tappingLessonOpensSheetAndStartPushesInLearnStack() async throws {
+        router.select(.learn)
+        let viewModel = LearnViewModel(learn: container.learn, words: container.words, router: router)
+        await viewModel.load()
+        let next = try #require(viewModel.currentLessonId)
+        viewModel.select(next)
+        let sheet = try #require(viewModel.selectedLesson)
+        #expect(sheet.state == .current)
+        #expect(!sheet.words.isEmpty)
+        #expect(!sheet.steps.isEmpty)
+        viewModel.start()
+        #expect(viewModel.selectedLesson == nil)
+        #expect(router.selectedTab == .learn)
+        let deckId = try #require(sheet.deckId)
+        #expect(router.path(for: .learn).wrappedValue == [.flashcards(deckId: deckId)])
+    }
+
+    @Test func lockedLessonOpensSheetButCannotStart() async throws {
+        router.select(.learn)
+        let viewModel = LearnViewModel(learn: container.learn, words: container.words, router: router)
+        await viewModel.load()
+        let locked = try #require(viewModel.chapters.last?.nodes.first)
+        #expect(locked.state == .locked)
+        viewModel.select(locked.id)
+        #expect(viewModel.selectedLesson?.state == .locked)
+        viewModel.start()
+        #expect(viewModel.selectedLesson != nil)
+        #expect(router.path(for: .learn).wrappedValue.isEmpty)
+        viewModel.closeLesson()
+        #expect(viewModel.selectedLesson == nil)
     }
 
     @Test func deckStartsStudyModes() async throws {

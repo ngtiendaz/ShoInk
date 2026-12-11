@@ -48,7 +48,9 @@ struct MainTabView: View {
                     .transition(.opacity)
             }
         }
-        .animation(.easeOut(duration: 0.2), value: router.isAtRoot(router.selectedTab))
+        // Theo dõi cả việc màn gốc xin ẩn tab bar (vd. Learn mở bottom sheet) để tab bar trượt ra / vào mượt
+        // cùng lúc với sheet, không bật / tắt đột ngột.
+        .animation(Metrics.chromeAnimation, value: showsRootChrome)
         .background(Color.sho.bgApp)
         // 7 · Session complete: toàn màn hình, mở được từ bất kỳ tab nào (Router.continueSession);
         // vừa giữ chuỗi → màn ăn mừng streak trước (SessionCompleteFlow).
@@ -78,6 +80,7 @@ struct MainTabView: View {
     private enum Metrics {
         /// Avatar 40 trong vùng chạm 44: lùi 2 để mép tròn thẳng lề màn hình.
         static let avatarTouchInset: CGFloat = 2
+        static let chromeAnimation: Animation = .spring(response: 0.38, dampingFraction: 0.9)
     }
 
     /// Chạm lại tab đang mở → quay về màn gốc.

@@ -15,6 +15,7 @@ final class MockDatabase {
     private(set) var words: [Word.ID: Word] = [:]
     private(set) var phrases: [Phrase] = []
     private(set) var decks: [Deck] = []
+    private(set) var chapters: [Chapter] = []
 
     // Dữ liệu người dùng (thay đổi được)
     var profile: UserProfile
@@ -25,6 +26,8 @@ final class MockDatabase {
     var journalEntries: [JournalEntry]
     /// Trạng thái học ở tab Learn; từ không có bản ghi là `.new`.
     var studyProgress: [Word.ID: StudyRecord]
+    /// Bài đã học xong ở lộ trình Learn.
+    var completedLessonIds: Set<Lesson.ID>
 
     // Hành vi giả lập
     let translateDelay: Duration
@@ -52,6 +55,7 @@ final class MockDatabase {
         phrases = dto.content.phrases.map(mapper.phrase)
         let wordIds = Set(words.keys)
         decks = dto.content.decks.map { mapper.deck($0, knownWordIds: wordIds) }
+        chapters = dto.content.chapters.compactMap { mapper.chapter($0, knownWordIds: wordIds) }
 
         profile = mapper.profile(dto.user.profile)
         settings = mapper.settings(dto.user.settings)
@@ -61,6 +65,7 @@ final class MockDatabase {
         journalEntries = dto.user.journalEntries.map(mapper.journal).sorted { $0.date > $1.date }
         studyProgress = Dictionary(
             dto.user.studyProgress.compactMap(mapper.studyRecord), uniquingKeysWith: { _, latest in latest })
+        completedLessonIds = Set(dto.user.completedLessonIds ?? [])
 
         translateDelay = .milliseconds(dto.mockBehavior.translateDelayMs)
         signInDelay = .milliseconds(dto.mockBehavior.signInDelayMs)
@@ -152,6 +157,22 @@ private struct MockMapper {
         Deck(
             id: dto.id, japanese: dto.japanese, title: Localized(dto.titles), summary: Localized(dto.descriptions),
             wordIds: dto.wordIds.filter(knownWordIds.contains))
+    }
+
+    /// Bỏ chương có cấp không hợp lệ và bài có loại / bước không hợp lệ; lọc từ không có trong kho.
+    func chapter(_ dto: MockDataDTO.Chapter, knownWordIds: Set<String>) -> Chapter? {
+        guard let level = JLPTLevel(rawValue: dto.level) else { return nil }
+        let lessons = dto.lessons.compactMap { lesson -> Lesson? in
+            guard let kind = Lesson.Kind(rawValue: lesson.kind) else { return nil }
+            return Lesson(
+                id: lesson.id, kind: kind, japanese: lesson.japanese, title: Localized(lesson.titles),
+                wordIds: lesson.wordIds.filter(knownWordIds.contains), grammar: lesson.grammar,
+                steps: lesson.steps.compactMap(LessonStep.init(rawValue:)), minutes: lesson.minutes,
+                deckId: lesson.deckId)
+        }
+        return Chapter(
+            id: dto.id, level: level, number: dto.number, japanese: dto.japanese, title: Localized(dto.titles),
+            lessons: lessons)
     }
 
     func studyRecord(_ dto: MockDataDTO.StudyProgress) -> (String, MockDatabase.StudyRecord)? {
